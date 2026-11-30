@@ -570,7 +570,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261130170315"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261130210208"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -1268,7 +1268,7 @@ const RANK_THEMES={
     {n:"Lochage",c:"#ff7a4a",c2:"#4a1000"},{n:"Polémarque",c:"#ff4040",c2:"#4a0006"},{n:"Les 300",c:"#ff2a2a",c2:"#2a0000"},{n:"Léonidas",c:"#ffc93a",c2:"#e5202e",ultime:true,fixed:true}]},
   reinc:{l:"Réincarnation",d:"Du rang F à Raphaël",tiers:[
     {n:"Rang F",lore:"Un monstre faible parmi tant d'autres. Tout commence ici.",c:"#9fb3a8",c2:"#1e2a24"},{n:"Rang D",lore:"On commence à te remarquer. Rien d'inquiétant… pour l'instant.",c:"#5fd88a",c2:"#0b3a1e"},{n:"Rang B",lore:"Une menace sérieuse pour un aventurier isolé.",c:"#3fd4d4",c2:"#063a3a"},{n:"Rang A",lore:"Il faut une équipe entière pour te tenir tête.",c:"#5b9dff",c2:"#0d2160"},
-    {n:"Spécial A",lore:"Au-delà des catégories normales. Peu osent t'affronter.",c:"#b06bff",c2:"#2c0b5c"},{n:"Désastre",lore:"Une région entière se prépare quand tu approches.",c:"#ff7a2e",c2:"#4a1600"},{n:"Grand Sage",lore:"Plus rien ne t'échappe : tu analyses, tu optimises, tu progresses.",c:"#4fe3ff",c2:"#03283a"},{n:"Raphaël",lore:"La sagesse absolue. Chaque série est calculée, chaque rep est parfaite.",c:"#eaf6ff",c2:"#ffd24a",ultime:true,fixed:true}]},
+    {n:"Spécial A",lore:"Au-delà des catégories normales. Peu osent t'affronter.",c:"#b06bff",c2:"#2c0b5c"},{n:"Désastre",lore:"Une région entière se prépare quand tu approches.",c:"#ff7a2e",c2:"#4a1600"},{n:"Grand Sage",lore:"Plus rien ne t'échappe : tu analyses, tu optimises, tu progresses.",c:"#4fe3ff",c2:"#03283a"},{n:"Raphaël",lore:"La sagesse absolue. Chaque série est calculée, chaque rep est parfaite.",c:"#ffcf5a",c2:"#ff8a1a",ultime:true,fixed:true}]},
   cosmos:{l:"Cosmique",d:"De l'astéroïde au trou noir",tiers:[
     {n:"Astéroïde",c:"#b0b6c3",c2:"#3a3d44"},{n:"Lune",c:"#f4f1c9",c2:"#8a855a"},{n:"Planète",c:"#4fd1c5",c2:"#145c57"},{n:"Étoile",c:"#ffd75e",c2:"#a8740c"},
     {n:"Nébuleuse",c:"#ff7ad9",c2:"#6a1a5a"},{n:"Galaxie",c:"#a58bff",c2:"#33207a"},{n:"Trou noir",c:"#ff8a3d",c2:"#5a1d00"},{n:"Big Bang",c:"#ff7ae0",c2:"#3a0a7a",ultime:true}]},
@@ -1404,7 +1404,40 @@ function drawMedieval(t,T,id){
 }
 // --- Sparte : hoplon ---
 // --- Réincarnation : cercle magique + noyau qui évolue ---
+function drawRaphael(id){
+  const G=["M0,-2.6 L0,2.6 M0,-2.6 L1.9,-1","M0,-2.6 L0,2.6 M-1.6,-1 L1.6,1","M-1.6,2.6 L0,-2.6 L1.6,2.6","M0,-2.6 L0,2.6 M0,0 L1.7,-1.7 M0,0 L1.7,1.7","M-1.6,-2.6 L1.6,2.6 M1.6,-2.6 L-1.6,2.6","M-1.4,-2.6 L-1.4,2.6 M1.4,-2.6 L1.4,2.6 M-1.4,0 L1.4,0","M0,-2.6 L1.6,0 L0,2.6 L-1.6,0Z","M-1.6,-2.6 L1.6,-2.6 L-1.6,2.6 L1.6,2.6","M-1.6,-2.6 C1.6,-2.6 1.6,0 -1,0 C1.6,0 1.6,2.6 -1.6,2.6","M1.6,-2.6 L-1.2,-2.6 L-1.2,2.6 L1.6,2.6 M-1.2,0 L1,0"];
+  const ring=(r,n,sz,col,sw,op,seed)=>Array.from({length:n},(_,i)=>{ const a=i*360/n, x=50+r*Math.cos(a*Math.PI/180), y=50+r*Math.sin(a*Math.PI/180); return `<path d="${G[(i*7+seed)%G.length]}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(a+90).toFixed(0)}) scale(${sz})" stroke="${col}" stroke-width="${sw}" fill="none" stroke-linecap="round" opacity="${op}"/>`; }).join("");
+  const sq=(r,rot)=>{ let d=""; for(let i=0;i<4;i++){ const a=(rot+i*90)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(2)+","+(50+r*Math.sin(a)).toFixed(2); } return d+"Z"; };
+  // inscriptions le long des bords des losanges
+  const edgeGlyphs=(r,n,seed)=>{ let out=""; for(let k=0;k<4;k++){ const a0=(-90+k*90)*Math.PI/180, a1=(-90+(k+1)*90)*Math.PI/180, x0=50+r*Math.cos(a0), y0=50+r*Math.sin(a0), x1=50+r*Math.cos(a1), y1=50+r*Math.sin(a1), ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;
+    for(let i=1;i<=n;i++){ const f=i/(n+1); out+=`<path d="${G[(i*3+k*5+seed)%G.length]}" transform="translate(${(x0+(x1-x0)*f).toFixed(2)} ${(y0+(y1-y0)*f).toFixed(2)}) rotate(${ang.toFixed(0)}) scale(.55)" stroke="#fff2c4" stroke-width=".7" fill="none" opacity=".85"/>`; } } return out; };
+  const rays=Array.from({length:44},(_,i)=>{ const a=(i*360/44+(i%3)*2)*Math.PI/180, l=[44,30,38,24][i%4], w=[.9,.45,.7,.35][i%4]; return `<line x1="${(50+6*Math.cos(a)).toFixed(1)}" y1="${(50+6*Math.sin(a)).toFixed(1)}" x2="${(50+l*Math.cos(a)).toFixed(1)}" y2="${(50+l*Math.sin(a)).toFixed(1)}" stroke="url(#${id}ray)" stroke-width="${w}"/>`; }).join("");
+  const feathers=[[18,26,-30],[80,22,40],[84,74,120],[22,78,200],[66,12,70],[12,56,-80]].map(([x,y,r])=>`<path d="M0,-3.2 C1.6,-1 1.6,1.6 0,3.2 C-1.6,1.6 -1.6,-1 0,-3.2Z M0,-3.2 L0,3.2" transform="translate(${x} ${y}) rotate(${r})" fill="#fff6e0" stroke="#ffd98a" stroke-width=".3" opacity=".7"/>`).join("");
+  return `<defs>
+    <radialGradient id="${id}bg" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#7a3a00"/><stop offset=".55" stop-color="#2a1000"/><stop offset="1" stop-color="#050200"/></radialGradient>
+    <radialGradient id="${id}sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#fff3c0"/><stop offset=".7" stop-color="#ffb43a" stop-opacity=".85"/><stop offset="1" stop-color="#ff8a1a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${id}glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd47a" stop-opacity=".9"/><stop offset="1" stop-color="#ff8a1a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}ray" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffb43a"/></linearGradient>
+    <linearGradient id="${id}gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".5" stop-color="#ffbf3a"/><stop offset="1" stop-color="#b8650a"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="46" fill="url(#${id}bg)" stroke="url(#${id}gold)" stroke-width="2.4"/>
+    <circle cx="50" cy="50" r="44.6" fill="none" stroke="#ffcf5a" stroke-width=".5" opacity=".8"/>
+    <g>${ring(42,34,.9,"#ffcf5a",.8,.95,1)}<animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="60s" repeatCount="indefinite"/></g>
+    <circle cx="50" cy="50" r="39" fill="none" stroke="#ffcf5a" stroke-width=".7" opacity=".9"/>
+    <g opacity=".55">${ring(35.5,30,.6,"#c79bff",.6,.9,4)}<animateTransform attributeName="transform" type="rotate" from="360 50 50" to="0 50 50" dur="80s" repeatCount="indefinite"/></g>
+    <circle cx="50" cy="50" r="32" fill="url(#${id}glow)" opacity=".55"/>
+    <g>${rays}</g>
+    <g><path d="${sq(36,-90)}" fill="none" stroke="url(#${id}gold)" stroke-width="2.4"/><path d="${sq(32.5,-90)}" fill="rgba(40,16,0,.35)" stroke="#ffcf5a" stroke-width=".7"/>${edgeGlyphs(34.2,5,2)}
+      <path d="${sq(24,-90)}" fill="none" stroke="url(#${id}gold)" stroke-width="1.6"/><path d="${sq(21.5,-90)}" fill="none" stroke="#fff2c4" stroke-width=".5" opacity=".8"/>
+      <path d="M50,14 L50,8 M86,50 L92,50 M50,86 L50,92 M14,50 L8,50" stroke="#fff2c4" stroke-width="1.2"/>
+      <animateTransform attributeName="transform" type="rotate" values="0 50 50;4 50 50;0 50 50;-4 50 50;0 50 50" dur="12s" repeatCount="indefinite"/></g>
+    ${feathers}
+    <circle cx="50" cy="50" r="15" fill="url(#${id}sun)"><animate attributeName="r" values="14;16.5;14" dur="3.2s" repeatCount="indefinite"/></circle>
+    <path d="${(()=>{ let d=""; for(let i=0;i<12;i++){ const a=(i*30-90)*Math.PI/180; d+=(i?"L":"M")+(50+10.5*Math.cos(a)).toFixed(2)+","+(50+10.5*Math.sin(a)).toFixed(2); } return d+"Z"; })()}" fill="none" stroke="#fff" stroke-width="1.2"/>
+    <path d="M50,30 L52,48 L70,50 L52,52 L50,70 L48,52 L30,50 L48,48Z" fill="#fff" opacity=".95"/>
+    <circle cx="50" cy="50" r="4.2" fill="#fff"/>`;
+}
 function drawReinc(t,T,id){
+  if(t===7) return {art:drawRaphael(id),clip:CIRC,pipY:88};
   const c=T.c, gold="#ffd24a", D="rgba(0,0,0,.5)";
   const runes=(r,n,len,w,op)=>Array.from({length:n},(_,i)=>{ const a=i*360/n*Math.PI/180; return `<line x1="${(50+r*Math.cos(a)).toFixed(1)}" y1="${(50+r*Math.sin(a)).toFixed(1)}" x2="${(50+(r-len)*Math.cos(a)).toFixed(1)}" y2="${(50+(r-len)*Math.sin(a)).toFixed(1)}" stroke="${c}" stroke-width="${w}" opacity="${op}"/>`; }).join("");
   const poly=(n,r,rot)=>{ let d=""; for(let i=0;i<n;i++){ const a=(rot+i*360/n)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+","+(50+r*Math.sin(a)).toFixed(1); } return d+"Z"; };
