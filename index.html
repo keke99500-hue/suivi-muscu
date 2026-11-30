@@ -2531,6 +2531,17 @@ async function shareCode(code,name){
   try{ if(navigator.share){ await navigator.share({text:txt}); return; } }catch(e){ return; }
   try{ await navigator.clipboard.writeText(txt); toast("Invitation copiée"); }catch(e){ toast("Code : "+code); }
 }
+/* ---------- APK Android (Capacitor) : bouton retour ---------- */
+(function(){ const C=window.Capacitor, A=C&&C.Plugins&&C.Plugins.App; if(!A||!A.addListener) return;
+  A.addListener("backButton",()=>{
+    const ov=$("#overlay"), rk=$("#rkLayer");
+    if(rk&&rk.innerHTML.trim()){ if(typeof skipRanks==="function") skipRanks(); return; }
+    if(ov&&ov.innerHTML.trim()){ closeModal(); return; }
+    if(tab==="reglages"||tab==="auth"){ go(prevTab||"home"); return; }
+    if(tab!=="home"){ go("home"); return; }
+    A.minimizeApp?A.minimizeApp():A.exitApp();
+  });
+})();
 /* ---------- App installable ---------- */
 if(CFG){
   const add=(tag,attrs)=>{ const e=document.createElement(tag); Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v)); document.head.appendChild(e); };

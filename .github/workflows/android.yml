@@ -1,0 +1,86 @@
+# Fabrique l'APK Android de Suivi Muscu et le publie dans « Releases ».
+# L'APK ouvre la version en ligne (GitHub Pages) : les mises à jour de l'app
+# arrivent sans réinstaller. À relancer seulement si l'icône ou le nom changent :
+# onglet Actions › « APK Android » › Run workflow.
+name: APK Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/android.yml"
+      - "icon-512.png"
+      - "icon-maskable.png"
+permissions:
+  contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: https://keke99500-hue.github.io/suivi-muscu/
+      APP_ID: io.github.keke99500.suivimuscu
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Préparer le projet Capacitor
+        run: |
+          set -e
+          mkdir -p apk/www apk/assets
+          cp index.html config.js manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable.png apk/www/
+          cp icon-512.png apk/assets/icon-only.png
+          cp icon-maskable.png apk/assets/icon-foreground.png
+          cd apk
+          cat > package.json <<'EOF'
+          { "name": "suivi-muscu-apk", "private": true, "version": "1.0.0" }
+          EOF
+          npm install --no-audit --no-fund @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/assets@3
+          cat > capacitor.config.json <<EOF
+          {
+            "appId": "${APP_ID}",
+            "appName": "Suivi Muscu",
+            "webDir": "www",
+            "server": { "url": "${APP_URL}", "cleartext": false, "androidScheme": "https" },
+            "android": { "backgroundColor": "#0a0a0b" }
+          }
+          EOF
+          npx cap add android
+          npx cap sync android
+
+      - name: Icônes et écran de démarrage
+        working-directory: apk
+        run: |
+          npx @capacitor/assets generate --android \
+            --iconBackgroundColor '#0a0a0b' --iconBackgroundColorDark '#0a0a0b' \
+            --splashBackgroundColor '#0a0a0b' --splashBackgroundColorDark '#0a0a0b' || echo "icônes par défaut"
+
+      - name: Compiler l'APK
+        working-directory: apk/android
+        run: |
+          set -e
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon -q
+          mkdir -p ../../out
+          cp app/build/outputs/apk/debug/app-debug.apk ../../out/SuiviMuscu.apk
+          ls -la ../../out
+
+      - name: Publier dans Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release delete apk --yes --cleanup-tag 2>/dev/null || true
+          gh release create apk out/SuiviMuscu.apk \
+            --title "Suivi Muscu – APK Android" \
+            --notes "Télécharge **SuiviMuscu.apk** depuis ton téléphone Android et ouvre-le pour l'installer (autorise l'installation depuis cette source si Android le demande). L'app se met à jour toute seule : pas besoin de réinstaller à chaque nouveauté. Fabriqué le $(date -u +'%d/%m/%Y à %H:%M') UTC."
