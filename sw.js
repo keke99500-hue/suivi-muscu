@@ -1,11 +1,20 @@
-// Service worker : réseau d'abord (les mises à jour arrivent tout de suite), cache si hors ligne
-const CACHE = "suivi-muscu-v1";
+// Service worker : toujours la dernière version en ligne, le cache ne sert que hors ligne.
+// Les requêtes contournent le cache HTTP et le cache du CDN de GitHub Pages (≈10 min)
+// grâce à un paramètre unique, sinon les mises à jour mettraient plusieurs minutes à arriver.
+const CACHE = "suivi-muscu-v2";
 const FILES = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+const fresh = req => { const u = new URL(req.url); u.searchParams.set("_", Date.now()); return fetch(u.toString(), { cache: "no-store", credentials: "same-origin" }); };
+const timeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return; // Supabase, polices… : pas de cache
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; })
-    .catch(() => caches.match(e.request).then(r => r || caches.match("index.html"))));
+  const key = e.request.mode === "navigate" ? "index.html" : e.request;
+  e.respondWith(
+    timeout(fresh(e.request), 6000)
+      .then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); } return r; })
+      .catch(() => caches.match(key).then(r => r || caches.match("index.html")))
+  );
 });
+self.addEventListener("message", e => { if (e.data === "skipWaiting") self.skipWaiting(); });
