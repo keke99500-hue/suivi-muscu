@@ -570,7 +570,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261130210208"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261130210356"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -1436,8 +1436,38 @@ function drawRaphael(id){
     <path d="M50,30 L52,48 L70,50 L52,52 L50,70 L48,52 L30,50 L48,48Z" fill="#fff" opacity=".95"/>
     <circle cx="50" cy="50" r="4.2" fill="#fff"/>`;
 }
+function drawSage(id){
+  // réseau d'analyse : nœuds reliés, arcs lumineux, noyau octogonal, fragments de données
+  const N=[[50,8],[78,16],[92,40],[88,70],[66,90],[34,92],[12,72],[8,42],[22,16],[64,30],[72,58],[40,74],[26,46],[44,26]];
+  const L=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,0],[0,13],[13,9],[9,1],[9,2],[9,10],[10,3],[10,4],[10,11],[11,5],[11,6],[11,12],[12,7],[12,8],[12,13],[13,8],[1,13],[3,11],[2,10],[6,12]];
+  const lines=L.map(([a,b],i)=>`<line x1="${N[a][0]}" y1="${N[a][1]}" x2="${N[b][0]}" y2="${N[b][1]}" stroke="${i%3?"#7fe8ff":"#d9ff7a"}" stroke-width="${i%4?.45:.7}" opacity="${i%3?.75:.6}"/>`).join("")
+    +N.map((n,i)=>`<line x1="50" y1="50" x2="${n[0]}" y2="${n[1]}" stroke="#bff6ff" stroke-width=".3" opacity=".45"/>`).join("");
+  const nodes=N.map((n,i)=>`<circle cx="${n[0]}" cy="${n[1]}" r="${i%3?1.1:1.6}" fill="#fff"/>`).join("");
+  const frags=Array.from({length:18},(_,i)=>{ const a=(i*137.5)%360*Math.PI/180, r=14+(i*7)%30, x=50+r*Math.cos(a), y=50+r*Math.sin(a), w=1.4+(i%4)*.8, h=w*.75;
+    return `<rect x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#fff" opacity="${(.5+(i%3)*.2).toFixed(2)}" transform="rotate(${(i*29)%90} ${x.toFixed(1)} ${y.toFixed(1)})"><animate attributeName="opacity" values="0;.9;0" dur="${(2.4+(i%5)*.5).toFixed(1)}s" begin="${((i*.37)%3).toFixed(2)}s" repeatCount="indefinite"/></rect>`; }).join("");
+  const oct=r=>{ let d=""; for(let i=0;i<8;i++){ const a=(i*45-22.5)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(2)+","+(50+r*Math.sin(a)).toFixed(2); } return d+"Z"; };
+  const rays=Array.from({length:28},(_,i)=>{ const a=(i*360/28)*Math.PI/180, l=[22,14,18,12][i%4]; return `<line x1="50" y1="50" x2="${(50+l*Math.cos(a)).toFixed(1)}" y2="${(50+l*Math.sin(a)).toFixed(1)}" stroke="#fff" stroke-width="${i%2?.35:.6}" opacity=".7"/>`; }).join("");
+  return `<defs>
+    <radialGradient id="${id}bg" cx=".5" cy=".5" r=".62"><stop offset="0" stop-color="#3f8a5a"/><stop offset=".28" stop-color="#0f4a6a"/><stop offset=".7" stop-color="#03183a"/><stop offset="1" stop-color="#01060f"/></radialGradient>
+    <radialGradient id="${id}core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#f2fff0"/><stop offset=".75" stop-color="#bfffd0" stop-opacity=".7"/><stop offset="1" stop-color="#4fe3ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6fbff"/><stop offset=".5" stop-color="#4fe3ff"/><stop offset="1" stop-color="#0a5a8a"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="46" fill="url(#${id}bg)" stroke="url(#${id}rim)" stroke-width="2.4"/>
+    <g>${lines}${nodes}<animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="90s" repeatCount="indefinite"/></g>
+    <g fill="none" stroke="#f4fbff" stroke-linecap="round">
+      <path d="M26,34 A28,28 0 0,1 66,22" stroke-width="2.6" opacity=".85"/><path d="M78,58 A30,30 0 0,1 40,79" stroke-width="2.2" opacity=".75"/>
+      <path d="M22,58 A30,30 0 0,1 24,40" stroke-width="1.2" opacity=".55"/>
+      <animateTransform attributeName="transform" type="rotate" from="360 50 50" to="0 50 50" dur="40s" repeatCount="indefinite"/></g>
+    ${frags}
+    <circle cx="50" cy="50" r="22" fill="#4fe3ff" opacity=".12"/>
+    <path d="${oct(16)}" fill="none" stroke="#e8fff4" stroke-width="2.4" opacity=".95"/>
+    <path d="${oct(12.5)}" fill="none" stroke="#bff6ff" stroke-width=".8" opacity=".8"/>
+    <g>${rays}</g>
+    <circle cx="50" cy="50" r="11" fill="url(#${id}core)"><animate attributeName="r" values="10;12.5;10" dur="2.6s" repeatCount="indefinite"/></circle>
+    <circle cx="50" cy="50" r="4.5" fill="#fff"/>`;
+}
 function drawReinc(t,T,id){
   if(t===7) return {art:drawRaphael(id),clip:CIRC,pipY:88};
+  if(t===6) return {art:drawSage(id),clip:CIRC,pipY:88};
   const c=T.c, gold="#ffd24a", D="rgba(0,0,0,.5)";
   const runes=(r,n,len,w,op)=>Array.from({length:n},(_,i)=>{ const a=i*360/n*Math.PI/180; return `<line x1="${(50+r*Math.cos(a)).toFixed(1)}" y1="${(50+r*Math.sin(a)).toFixed(1)}" x2="${(50+(r-len)*Math.cos(a)).toFixed(1)}" y2="${(50+(r-len)*Math.sin(a)).toFixed(1)}" stroke="${c}" stroke-width="${w}" opacity="${op}"/>`; }).join("");
   const poly=(n,r,rot)=>{ let d=""; for(let i=0;i<n;i++){ const a=(rot+i*360/n)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+","+(50+r*Math.sin(a)).toFixed(1); } return d+"Z"; };
