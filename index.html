@@ -545,9 +545,10 @@ const CARDIO={
 const isCardio=n=>!!CARDIO[n];
 const isMinEx=n=>/\(min\)$/.test(n);
 // points du rang Cardio : vitesse au-dessus d'une base × facteur de durée (30 min = 1)
-// repères 30 min — course : 10 km/h ≈ Or I, 15 km/h ≈ Légende, 17 km/h ≈ ultime
+// repères 30 min — course : 10 km/h ≈ Or I, 15 km/h ≈ Légende, 17 km/h ≈ ultime ; 2 h à 11,5 ≈ Légende
 function cardioPts(name,v,min){ const c=CARDIO[name]; v=num(v); min=num(min); if(!c||!c.rank||v<=0||min<3) return 0;
-  const df=Math.max(.5,Math.min(1.5,Math.pow(min/30,.3))); return Math.max(0,(v-c.b)*c.m*df); }
+  // vitesse + endurance à part égale : chaque doublement de durée (réf. 30 min) vaut +10 pts, comme ~1,6 km/h de plus en course
+  return Math.max(0,(v-c.b)*c.m+10*Math.log2(Math.min(300,min)/30)); }
 const cardioKm=(v,min)=>num(v)*num(min)/60;
 // performance d'une série (records / progression) : 1RM estimé, ou distance pour le cardio
 function perf(name,kg,reps){ return isCardio(name)?cardioKm(kg,reps):e1rm(num(kg),num(reps)); }
