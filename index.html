@@ -112,6 +112,7 @@ svg.chart text{fill:var(--mut);font-size:11px;font-family:Inter,sans-serif}
 .pr{color:var(--org);font-weight:800}
 .note{font-size:12px;color:var(--mut);line-height:1.45;margin-top:10px}
 .restsel{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);margin:-8px 0 14px;flex-wrap:wrap}
+.restsel .chip{padding:6px 4px;font-size:12px;flex:1;text-align:center;min-width:0;white-space:nowrap}.restsel{gap:5px;flex-wrap:nowrap}
 /* Programmes */
 .hscroll{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
@@ -1492,7 +1493,7 @@ function viewWorkout(){
     <div class="small mut"><span id="elapsed">${elapsed()}</span> · ${done}/${total} séries${vol(c)?` · ${fr(vol(c))} kg`:""}${sessKm(c)?` · ${fr1(sessKm(c))} km`:""} · <b style="color:var(--acc)">+${fr(curXP())} XP</b></div></div>
   <button class="btn sm" onclick="finishWorkout()">Terminer</button></header>
   <div class="bar" style="margin:-8px 0 14px"><i style="width:${total?done/total*100:0}%"></i></div>
-  <div class="restsel">Repos :${[60,90,120,180].map(s=>`<button class="chip ${rest===s?"on":""}" onclick="setRest(${s})">${s<120?s+" s":(s/60)+" min"}</button>`).join("")}</div>
+  <div class="restsel"><span title="Temps de repos">⏱️</span>${[30,45,60,90,120,180].map(s=>`<button class="chip ${rest===s?"on":""}" onclick="setRest(${s})">${s<60?s+"s":s%60?Math.floor(s/60)+"m"+(s%60):(s/60)+"min"}</button>`).join("")}</div>
   ${c.exercises.map((e,i)=>exBlock(e,i)).join("")||`<div class="empty">Ajoute ton premier exercice ⬇️</div>`}
   <button class="btn sec" onclick="pickerTarget='workout';openPicker()">+ Ajouter un exercice</button>
   <div style="height:10px"></div>
@@ -1955,7 +1956,7 @@ function viewSettings(){
   const general=`${accountCard()}
   <h2>Entraînement</h2>
   <div class="card"><label class="l">Temps de repos par défaut</label>
-    <div class="seg">${[45,60,90,120,180].map(s=>`<button class="${(S.profile.rest||90)===s?"on":""}" onclick="S.profile.rest=${s};saveMeta();render()">${s<120?s+" s":(s/60)+" min"}</button>`).join("")}</div></div>
+    <div class="seg">${[30,45,60,90,120,180].map(s=>`<button class="${(S.profile.rest||90)===s?"on":""}" onclick="S.profile.rest=${s};saveMeta();render()">${s<120?s+" s":(s/60)+"min"}</button>`).join("")}</div></div>
   <h2>Sauvegarde</h2>
   <div class="card">
     <div class="small mut" style="margin-bottom:10px">Pour transférer tes données (vers l'app Android par ex.) : copie la sauvegarde ici, puis colle-la dans « Importer » sur l'autre appareil.</div>
