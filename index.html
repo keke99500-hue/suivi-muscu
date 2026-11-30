@@ -567,7 +567,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261130164255"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261130164759"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -1419,15 +1419,33 @@ function drawReinc(t,T,id){
     // Raphaël : archange de la sagesse — halo, six ailes, œil radieux
     `<ellipse cx="50" cy="15" rx="13" ry="3.6" fill="none" stroke="#ffd24a" stroke-width="2"/><g>${[1,-1].map(k=>`<g transform="translate(50 0) scale(${k},1) translate(-50 0)"><path d="M56,46 C64,30 78,20 94,16 C88,24 86,28 90,31 C82,33 80,37 85,40 C77,42 75,46 80,49 C72,51 66,54 58,54 Z" fill="#eef6ff" stroke="#ffd24a" stroke-width="1.1"/><path d="M62,44 C70,36 78,30 88,26 M64,48 C72,44 78,41 84,39" stroke="#9cc8ff" stroke-width=".8" fill="none"/></g>`).join("")}</g><path d="${star(8,24,10,-90)}" fill="url(#${id}c)" stroke="#ffd24a" stroke-width="1.4"/><circle cx="50" cy="50" r="12" fill="#fff" opacity=".95"/><path d="M40,50 Q50,42 60,50 Q50,58 40,50Z" fill="#cfeaff" stroke="#ffd24a" stroke-width="1"/><circle cx="50" cy="50" r="3.6" fill="#1b5fff"/><circle cx="50" cy="50" r="1.4" fill="#fff"/><path d="M50,30 L50,24 M50,70 L50,76" stroke="#ffd24a" stroke-width="1.4"/>`
   ][t];
-  const outerR=t>=4?44:42;
-  const art=`<defs><radialGradient id="${id}c" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${t===7?"#bfe6ff":c}"/><stop offset="1" stop-color="${t===7?"#1b5fff":T.c2}"/></radialGradient><linearGradient id="${id}w" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d6ecff"/><stop offset="1" stop-color="#8fc4ff"/></linearGradient>
-    <radialGradient id="${id}bg" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="${t===7?"#0d2a66":T.c2}"/><stop offset="1" stop-color="#050507"/></radialGradient></defs>
-    <circle cx="50" cy="50" r="46" fill="url(#${id}bg)" stroke="${t===7?gold:c}" stroke-width="2.6"/>
-    <circle cx="50" cy="50" r="${outerR}" fill="none" stroke="${c}" stroke-width=".9" opacity=".7"/>
-    ${runes(outerR,t>=2?36:24,4,1.1,.8)}
-    ${t>=1?`<circle cx="50" cy="50" r="34" fill="none" stroke="${c}" stroke-width=".8" stroke-dasharray="${t>=3?"6 2 1 2":"3 3"}" opacity=".8"/>`:""}
-    ${t>=3?`<path d="${star(t>=5?6:5,34,34*Math.cos(Math.PI/(t>=5?3:2.5))/Math.cos(Math.PI/(t>=5?6:5)),-90)}" fill="none" stroke="${c}" stroke-width=".9" opacity=".55"/>`:""}
-    ${t>=5?`<circle cx="50" cy="50" r="28" fill="none" stroke="${t===7?gold:c}" stroke-width="1.2" opacity=".8"/>${runes(28,12,3,1.4,.9)}`:""}
+  const ring=t===7?gold:c, G=["M0,-2.6 L0,2.6 M0,-2.6 L1.9,-1","M0,-2.6 L0,2.6 M-1.6,-1 L1.6,1","M-1.6,2.6 L0,-2.6 L1.6,2.6","M0,-2.6 L0,2.6 M0,0 L1.7,-1.7 M0,0 L1.7,1.7","M-1.6,-2.6 L1.6,2.6 M1.6,-2.6 L-1.6,2.6","M-1.4,-2.6 L-1.4,2.6 M1.4,-2.6 L1.4,2.6 M-1.4,0 L1.4,0","M0,-2.6 L1.6,0 L0,2.6 L-1.6,0Z","M-1.6,-2.6 L1.6,-2.6 L-1.6,2.6 L1.6,2.6"];
+  // anneau de runes (pseudo-glyphes dessinés : pas de police nécessaire)
+  const glyphs=(r,n)=>Array.from({length:n},(_,i)=>{ const a=i*360/n, x=50+r*Math.cos(a*Math.PI/180), y=50+r*Math.sin(a*Math.PI/180); return `<path d="${G[(i*5+t*3)%G.length]}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a+90).toFixed(0)})" stroke="${ring}" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".9"/>`; }).join("");
+  const nodes=(r,n,rot,sz)=>Array.from({length:n},(_,i)=>{ const a=(rot+i*360/n)*Math.PI/180; return `<circle cx="${(50+r*Math.cos(a)).toFixed(1)}" cy="${(50+r*Math.sin(a)).toFixed(1)}" r="${sz}" fill="#fff" stroke="${ring}" stroke-width="1"/>`; }).join("");
+  const tri=(r,rot)=>poly(3,r,rot);
+  const geo=[
+    "",
+    `<circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width=".8" stroke-dasharray="2 3" opacity=".7"/>`,
+    `<path d="${tri(33,-90)}" fill="none" stroke="${c}" stroke-width=".9" opacity=".6"/><circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width=".7" opacity=".6"/>`,
+    `<path d="${tri(33,-90)} ${tri(33,90)}" fill="none" stroke="${c}" stroke-width=".9" opacity=".65"/><circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width=".8" opacity=".7"/>`,
+    `<path d="${poly(4,33,-90)} ${poly(4,33,-45)}" fill="none" stroke="${c}" stroke-width=".9" opacity=".65"/><circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width=".9" opacity=".8"/><circle cx="50" cy="50" r="23.3" fill="none" stroke="${c}" stroke-width=".6" opacity=".5"/>`,
+    `<path d="${tri(33,-90)} ${tri(33,90)}" fill="none" stroke="${c}" stroke-width="1" opacity=".75"/><path d="${star(12,33,28,-90)}" fill="none" stroke="${c}" stroke-width=".7" opacity=".5"/><circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width="1" opacity=".85"/>`,
+    `<circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width="1" opacity=".85"/>${[0,1,2,3,4,5].map(k=>{ const a0=k*60+8, a1=k*60+52, P=a=>`${(50+29*Math.cos(a*Math.PI/180)).toFixed(1)},${(50+29*Math.sin(a*Math.PI/180)).toFixed(1)}`; return `<path d="M${P(a0)} A29,29 0 0,1 ${P(a1)}" fill="none" stroke="${c}" stroke-width="2.2" opacity="${k%2?.45:.9}"/>`; }).join("")}`,
+    `<circle cx="50" cy="50" r="33" fill="none" stroke="${gold}" stroke-width="1" opacity=".9"/><path d="${poly(4,33,-90)} ${poly(4,33,-45)}" fill="none" stroke="${gold}" stroke-width=".8" opacity=".55"/>`
+  ][t];
+  const rays=t>=4?`<g opacity="${t>=6?.55:.35}">${Array.from({length:16},(_,i)=>{ const a=i*22.5*Math.PI/180, l=i%2?24:30; return `<line x1="50" y1="50" x2="${(50+l*Math.cos(a)).toFixed(1)}" y2="${(50+l*Math.sin(a)).toFixed(1)}" stroke="${t===7?"#fff":c}" stroke-width="${i%2?.5:.9}"/>`; }).join("")}</g>`:"";
+  const art=`<defs><radialGradient id="${id}c" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="${t===7?"#bfe6ff":c}"/><stop offset="1" stop-color="${t===7?"#1b5fff":T.c2}"/></radialGradient>
+    <linearGradient id="${id}w" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d6ecff"/><stop offset="1" stop-color="#8fc4ff"/></linearGradient>
+    <radialGradient id="${id}bg" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="${t===7?"#0d2a66":T.c2}"/><stop offset="1" stop-color="#040406"/></radialGradient>
+    <radialGradient id="${id}m" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${t===7?"#fff":c}" stop-opacity="${.25+t*.06}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="50" cy="50" r="46" fill="url(#${id}bg)" stroke="${ring}" stroke-width="2.4"/>
+    <circle cx="50" cy="50" r="38" fill="url(#${id}m)"/>
+    <circle cx="50" cy="50" r="45" fill="none" stroke="${ring}" stroke-width=".6" opacity=".8"/>
+    <circle cx="50" cy="50" r="38.5" fill="none" stroke="${ring}" stroke-width="${t>=2?1:.6}" opacity=".85"/>
+    ${t>=2?glyphs(41.8,t>=5?30:24):Array.from({length:24},(_,i)=>{ const a=i*15*Math.PI/180; return `<line x1="${(50+44*Math.cos(a)).toFixed(1)}" y1="${(50+44*Math.sin(a)).toFixed(1)}" x2="${(50+40*Math.cos(a)).toFixed(1)}" y2="${(50+40*Math.sin(a)).toFixed(1)}" stroke="${ring}" stroke-width="${i%3?.6:1.2}" opacity=".8"/>`; }).join("")}
+    ${geo}${rays}
+    ${t>=1?nodes(38.5,t>=4?6:3,-90,t>=4?1.8:1.4):""}
     ${core}`;
   return {art,clip:CIRC,pipY:86};
 }
