@@ -578,21 +578,23 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 /* =====================  THÈME D'APP RÉINCARNATION  ===================== */
 body.th-reinc{--bg:#020611;--card:rgba(6,22,40,.66);--card2:rgba(8,30,52,.8);--line:rgba(79,227,255,.22);--txt:#e8f8ff;--mut:#86aec4;--acc:#4fe3ff;--acc-soft:rgba(79,227,255,.14);--acc-line:rgba(79,227,255,.5);--acc-ink:#02121c;--gold:#ffcf5a;background:#020611}
 #rcWorld{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,#0b2a4a 0%,#041024 45%,#01040c 100%)}
-.rw-aurora{position:absolute;inset:-30vmax;will-change:transform;animation:rwfloat 22s ease-in-out infinite alternate;background:radial-gradient(closest-side at 22% 18%,rgba(26,138,168,.42),transparent),radial-gradient(closest-side at 85% 45%,rgba(90,42,168,.36),transparent),radial-gradient(closest-side at 35% 95%,rgba(168,112,26,.22),transparent)}
-@keyframes rwfloat{to{transform:translate3d(6vmax,5vmax,0) scale(1.08)}}
-.rw-stars{position:absolute;inset:0;will-change:opacity;background-image:radial-gradient(1px 1px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#bff,transparent),radial-gradient(1.5px 1.5px at 55% 35%,#fff,transparent),radial-gradient(1px 1px at 75% 15%,#fff,transparent),radial-gradient(1px 1px at 85% 80%,#bff,transparent),radial-gradient(1.5px 1.5px at 20% 90%,#fff,transparent),radial-gradient(1px 1px at 65% 55%,#fff,transparent),radial-gradient(1px 1px at 40% 10%,#fff,transparent),radial-gradient(1px 1px at 92% 45%,#fff,transparent);animation:rwtw 4s ease-in-out infinite alternate}
-@keyframes rwtw{from{opacity:.35}to{opacity:1}}
+.rw-aurora{position:absolute;inset:0;background:radial-gradient(closest-side at 22% 18%,rgba(26,138,168,.42),transparent),radial-gradient(closest-side at 85% 45%,rgba(90,42,168,.36),transparent),radial-gradient(closest-side at 35% 95%,rgba(168,112,26,.22),transparent)}
+.rw-stars{position:absolute;inset:0;opacity:.8;background-image:radial-gradient(1px 1px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#bff,transparent),radial-gradient(1.5px 1.5px at 55% 35%,#fff,transparent),radial-gradient(1px 1px at 75% 15%,#fff,transparent),radial-gradient(1px 1px at 85% 80%,#bff,transparent),radial-gradient(1.5px 1.5px at 20% 90%,#fff,transparent),radial-gradient(1px 1px at 65% 55%,#fff,transparent),radial-gradient(1px 1px at 40% 10%,#fff,transparent),radial-gradient(1px 1px at 92% 45%,#fff,transparent)}
 .rw-circle{position:absolute;left:50%;top:44%;width:150vmin;height:150vmin;margin:-75vmin 0 0 -75vmin;opacity:.24}
 .rw-circle.rw-c2{left:92%;top:96%;width:90vmin;height:90vmin;margin:-45vmin 0 0 -45vmin;opacity:.15}
 .rw-l{position:absolute;inset:0;will-change:transform;animation:rwspin 100s linear infinite}
-.rw-l.b{animation-duration:140s;animation-direction:reverse}
+.rw-c2 .rw-l{animation:none;will-change:auto}
 .rw-l svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rw-l svg *{fill:none;stroke:#4fe3ff;stroke-width:1.1}
 .rw-l svg .gold{stroke:#ffcf5a}
 @keyframes rwspin{to{transform:rotate(360deg)}}
-.rw-mana i{position:absolute;left:0;right:0;top:0;height:200vh;will-change:transform;animation:rwrise 16s linear infinite;background-size:100% 100vh;background-repeat:repeat-y;background-image:radial-gradient(circle 2.5px at 8% 12%,rgba(150,240,255,.9),transparent),radial-gradient(circle 2px at 23% 64%,rgba(150,240,255,.9),transparent),radial-gradient(circle 3px at 37% 30%,rgba(150,240,255,.9),transparent),radial-gradient(circle 2px at 52% 88%,rgba(150,240,255,.9),transparent),radial-gradient(circle 2.5px at 66% 8%,rgba(150,240,255,.9),transparent),radial-gradient(circle 2px at 79% 52%,rgba(150,240,255,.9),transparent),radial-gradient(circle 3px at 91% 26%,rgba(150,240,255,.9),transparent),radial-gradient(circle 2px at 14% 41%,rgba(150,240,255,.9),transparent),radial-gradient(circle 2.5px at 45% 57%,rgba(150,240,255,.9),transparent),radial-gradient(circle 2px at 72% 79%,rgba(150,240,255,.9),transparent),radial-gradient(circle 2px at 30% 95%,rgba(150,240,255,.9),transparent),radial-gradient(circle 2px at 60% 40%,rgba(150,240,255,.9),transparent)}
-.rw-mana i+i{animation-duration:27s;opacity:.85;background-image:radial-gradient(circle 3px at 17% 22%,rgba(255,215,120,.95),transparent),radial-gradient(circle 2.5px at 48% 72%,rgba(255,215,120,.95),transparent),radial-gradient(circle 2.5px at 83% 10%,rgba(255,215,120,.95),transparent),radial-gradient(circle 2px at 5% 85%,rgba(255,215,120,.95),transparent),radial-gradient(circle 3px at 64% 58%,rgba(255,215,120,.95),transparent),radial-gradient(circle 2px at 33% 48%,rgba(255,215,120,.95),transparent)}
-@keyframes rwrise{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-100vh,0)}}
+.rw-mana i{position:absolute;bottom:-12px;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle,#fff 0,#7af0ff 30%,rgba(79,227,255,.3) 55%,transparent 72%);will-change:transform;animation:rwriseL 14s linear infinite}
+.rw-mana i:nth-child(even){animation-name:rwriseR}
+.rw-mana i:nth-child(3n){background:radial-gradient(circle,#fff 0,#ffe7a0 30%,rgba(255,180,58,.3) 55%,transparent 72%)}
+@keyframes rwriseL{0%{transform:translate3d(0,0,0);opacity:0}10%{opacity:1}100%{transform:translate3d(-30px,-105vh,0);opacity:0}}
+@keyframes rwriseR{0%{transform:translate3d(0,0,0);opacity:0}10%{opacity:1}100%{transform:translate3d(30px,-105vh,0);opacity:0}}
+body.modal-open #rcWorld *{animation:none!important;will-change:auto!important}
+body.modal-open .rw-mana{display:none}
 .rw-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55))}
 body.th-reinc #bgLayer{display:none}
 /* titres */
@@ -632,7 +634,7 @@ body.th-reinc #bgLayer{display:none}
 .th-reinc .toast::before{content:"Annonce. ";color:#fff;font-weight:800}
 .th-reinc .toast::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#4fe3ff;box-shadow:0 0 8px #4fe3ff}
 /* modales */
-.th-reinc .sheet,.th-reinc .modal{background:linear-gradient(180deg,rgba(8,28,48,.96),rgba(2,8,18,.98))!important;border-top:1px solid #4fe3ff88;box-shadow:0 -10px 40px rgba(79,227,255,.18)}
+.th-reinc .sheet{background:linear-gradient(180deg,rgba(8,28,48,.96),rgba(2,8,18,.98))!important;border-top:1px solid #4fe3ff88;box-shadow:0 -10px 40px rgba(79,227,255,.18)}
 /* transitions de page : cercle magique */
 .rc-trans{position:fixed;left:50%;top:45%;width:140vmin;height:140vmin;margin:-70vmin 0 0 -70vmin;z-index:55;pointer-events:none;border-radius:50%;border:2px solid #4fe3ff;background:radial-gradient(closest-side,transparent 80%,rgba(79,227,255,.25) 95%,transparent);opacity:0;will-change:transform,opacity;animation:rctrans .55s ease-out}
 .rc-trans::before{content:"";position:absolute;inset:12%;border-radius:50%;border:1px dashed #ffcf5a}
@@ -663,7 +665,7 @@ body.th-reinc #bgLayer{display:none}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261130214119"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261130214824"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -3051,8 +3053,8 @@ function renderTimer(){
 setInterval(()=>{ const el=$("#elapsed"); if(el&&S.current) el.textContent=elapsed(); },20000);
 
 /* ================= Modales ================= */
-function closeModal(){ $("#overlay").innerHTML=""; }
-function modal(html){ $("#overlay").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`; }
+function closeModal(){ $("#overlay").innerHTML=""; document.body.classList.remove("modal-open"); watchAnims(); }
+function modal(html){ $("#overlay").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`; document.body.classList.add("modal-open"); watchAnims(); }
 function confirmBox(msg,action){ modal(`<h3>${msg}</h3><div class="row"><button class="btn sec" onclick="closeModal()">Annuler</button><button class="btn" onclick="closeModal();${action}">Confirmer</button></div>`); }
 function openPicker(){
   const recent=usedExercises().slice(0,8);
@@ -3318,9 +3320,9 @@ function rcWorld(on){
   const sv=b=>`<svg viewBox="0 0 400 400">${b}</svg>`;
   const ringA=sv(`<circle cx="200" cy="200" r="190"/><circle cx="200" cy="200" r="172"/><g>${runes(181,64)}</g><circle cx="200" cy="200" r="78"/><g>${runes(68,32)}</g><circle cx="200" cy="200" r="58"/>`);
   const ringB=sv(`<path d="${poly(3,160,-90)} ${poly(3,160,90)}"/><circle cx="200" cy="200" r="120" stroke-dasharray="4 8"/><path d="${poly(4,110,-90)} ${poly(4,110,-45)}" class="gold"/>`);
-  const circ=c=>c?`<div class="rw-circle ${c}"><div class="rw-l a">${ringA}${ringB}</div></div>`:`<div class="rw-circle"><div class="rw-l a">${ringA}</div><div class="rw-l b">${ringB}</div></div>`;
+  const circ=c=>`<div class="rw-circle ${c}"><div class="rw-l">${ringA}${ringB}</div></div>`;
   W.innerHTML=`<div class="rw-aurora"></div><div class="rw-stars"></div>${circ("")}${circ("rw-c2")}
-    <div class="rw-mana"><i></i><i></i></div><div class="rw-vignette"></div>`;
+    <div class="rw-mana">${Array.from({length:14},(_,i)=>`<i style="left:${(i*37+5)%100}%;animation-duration:${10+(i%5)*2.3}s;animation-delay:-${((i*2.9)%14).toFixed(1)}s"></i>`).join("")}</div><div class="rw-vignette"></div>`;
   document.body.insertBefore(W,document.body.firstChild);
 }
 function rcBurst(x,y,big){
@@ -3337,7 +3339,7 @@ function smilTick(ts){ smilRaf=0; if(!smilVis.size) return; const dt=ts-smilLast
 function smilKick(){ if(!smilRaf&&smilVis.size&&!document.hidden){ smilLast=performance.now(); smilRaf=requestAnimationFrame(smilTick); } }
 const animIO="IntersectionObserver" in window?new IntersectionObserver(es=>{ es.forEach(e=>{ const el=e.target; el.classList.toggle("offscreen",!e.isIntersecting); if(smilOwn.has(el)){ e.isIntersecting?smilVis.add(el):smilVis.delete(el); } }); smilKick(); },{rootMargin:"80px"}):null;
 function watchAnims(){ if(!animIO) return; animIO.disconnect(); smilVis.clear();
-  document.querySelectorAll("#app svg,.relic,.lvb,.rk-card .glow,.df-beam").forEach(el=>{ if(el.tagName==="svg"){ if(el.ownerSVGElement||!el.querySelector("animate,animateTransform,animateMotion")) return; try{ el.pauseAnimations(); smilOwn.add(el); }catch(_){ return; } } animIO.observe(el); });
+  document.querySelectorAll(document.body.classList.contains("modal-open")?"#overlay svg":"#app svg,.relic,.lvb,.rk-card .glow,.df-beam").forEach(el=>{ if(el.tagName==="svg"){ if(el.ownerSVGElement||!el.querySelector("animate,animateTransform,animateMotion")) return; try{ el.pauseAnimations(); smilOwn.add(el); }catch(_){ return; } } animIO.observe(el); });
   smilKick(); }
 document.addEventListener("visibilitychange",()=>{ document.querySelectorAll("svg").forEach(s=>{ if(smilOwn.has(s)) return; try{ document.hidden?s.pauseAnimations():s.unpauseAnimations(); }catch(_){} }); smilKick(); });
 /* ---------- Mises à jour rapides ---------- */
