@@ -355,10 +355,11 @@ svg.ultime{animation:hueSpin 7s linear infinite}
 /* ================= Données de base ================= */
 const PRESETS = {
   "Pecs / Épaules / Triceps":["Développé couché","Développé incliné","Développé militaire","Élévations latérales","Pompes","Dips","Extension triceps barre (skull crusher)","Développé serré","Extension nuque (haltère)","Extension nuque (barre)","Extension couchée haltères","Kickback haltère","Extension triceps poulie (corde)","Pushdown barre (poulie)","Extension un bras (poulie)","JM press","Tate press","Pompes triceps (coudes serrés)"],
-  "Dos / Biceps":["Rowing barre","Rowing un bras","Tractions","Tirage vertical (prise large)","Tirage vertical (prise serrée)","Tirage vertical (supination)","Tirage vertical unilatéral","Tirage horizontal (poulie)","Tirage bras tendus (poulie)","Soulevé de terre","Pull-over","Curl barre","Curl haltère","Curl marteau","Curl inversé","Curl poignets","Suspension à la barre (sec)","Shrugs"],
+  "Dos / Biceps":["Rowing barre","Rowing un bras","Tractions","Tractions prise large","Tirage vertical (prise large)","Tirage vertical (prise serrée)","Tirage vertical (supination)","Tirage vertical unilatéral","Tirage horizontal (poulie)","Tirage bras tendus (poulie)","Soulevé de terre","Pull-over","Curl barre","Curl haltère","Curl marteau","Curl inversé","Curl poignets","Suspension à la barre (sec)","Shrugs"],
   "Jambes":["Squat","Soulevé de terre roumain","Fentes","Hip thrust","Split squat bulgare","Mollets debout","Good morning"],
   "Street workout":["Tractions australiennes","Tractions supination (chin-up)","Tractions lestées","Muscle-up","Dips sur banc","Dips lestés","Pompes diamant","Pompes militaires","Pompes en suspension","Pompes déclinées","Pompes archer","Pompes claquées","Pike push-up","Handstand (sec)","Handstand push-up","Squat sauté","Pistol squat","Relevés de jambes à la barre","Toes to bar","Dragon flag","L-sit (sec)","Hollow body (sec)","Front lever tuck (sec)","Front lever (sec)","Planche tuck (sec)","Planche (sec)","Mountain climbers"],
-  "Abdos / Cardio":["Gainage (sec)","Crunch","Relevés de jambes","Ab wheel","Corde à sauter (min)","Burpees"]
+  "Abdos":["Gainage (sec)","Crunch","Relevés de jambes","Ab wheel"],
+  "Cardio":["Course","Marche rapide","Vélo","Rameur","Natation","Elliptique (min)","HIIT (min)","Escaliers / stepper (min)","Shadow boxing (min)","Corde à sauter (min)","Burpees","Jumping jacks","Mountain climbers"]
 };
 const DIFF=[null,{n:"Facile",c:"#3ddc84"},{n:"Moyen",c:"#f5c542"},{n:"Difficile",c:"#ff8a3d"},{n:"Très dur",c:"#ff3b4e"},{n:"Inhumain",c:"#b05cff"}];
 const BUILTIN = [
@@ -382,6 +383,8 @@ const BUILTIN = [
   {id:"b-fbb",ty:"fullbody",tag:"Full body",d:3,name:"Full body B",ex:[["Soulevé de terre",3],["Développé incliné",4],["Rowing un bras",3],["Fentes",3],["Extension triceps barre (skull crusher)",3],["Relevés de jambes",3]]},
   {id:"b-up",ty:"haut",tag:"Upper / Lower",d:3,name:"Haut du corps",ex:[["Développé couché",4],["Rowing barre",4],["Développé militaire",3],["Tractions",3],["Curl barre",3],["Dips",3]]},
   {id:"b-low",ty:"bas",tag:"Upper / Lower",d:3,name:"Bas du corps",ex:[["Squat",4],["Soulevé de terre",3],["Split squat bulgare",3],["Hip thrust",3],["Mollets debout",4],["Ab wheel",3]]},
+  {id:"b-run",ty:"cardio",tag:"Cardio",d:1,name:"Footing + gainage",ex:[["Course",1],["Gainage (sec)",3]]},
+  {id:"b-endu",ty:"cardio",tag:"Cardio",d:2,name:"Endurance mix",ex:[["Vélo",1],["Rameur",1],["Jumping jacks",3],["Mountain climbers",3]]},
   {id:"b-hiit",ty:"cardio",tag:"Cardio",d:2,name:"Circuit cardio",ex:[["Burpees",4],["Corde à sauter (min)",4],["Pompes",3],["Fentes",3],["Gainage (sec)",3]]}
 ];
 // Valeurs moyennes pour 100 g (ou 100 ml) : [nom, catégorie, kcal, protéines, glucides, lipides, portion en g, libellé portion]
@@ -483,6 +486,24 @@ const CLASSIC = [
 ];
 let TIERS = CLASSIC;
 // src : [exercice, type, multiplicateur]  type: e1 = 1RM estimé, reps = reps max sur une série, val = valeur brute (sec / min)
+/* ---- Cardio vitesse + durée : champ kg = vitesse (km/h), champ reps = durée (min) ---- */
+const CARDIO={
+  "Course":{ref:10,b:4,m:3,coef:1.6,rank:1,ic:"🏃"},
+  "Marche rapide":{ref:6,b:4,m:1,coef:.8,ic:"🚶"},
+  "Vélo":{ref:22,b:10,m:1.5,coef:1.3,rank:1,ic:"🚴"},
+  "Rameur":{ref:13,b:7,m:2.5,coef:1.5,rank:1,ic:"🚣"},
+  "Natation":{ref:2.5,b:1,m:15,coef:1.6,rank:1,ic:"🏊"}
+};
+const isCardio=n=>!!CARDIO[n];
+const isMinEx=n=>/\(min\)$/.test(n);
+// points du rang Cardio : vitesse au-dessus d'une base × facteur de durée (20 min = 1)
+function cardioPts(name,v,min){ const c=CARDIO[name]; v=num(v); min=num(min); if(!c||!c.rank||v<=0||min<3) return 0;
+  const df=Math.max(.5,Math.min(1.25,Math.pow(min/20,.25))); return Math.max(0,(v-c.b)*c.m*df); }
+const cardioKm=(v,min)=>num(v)*num(min)/60;
+// performance d'une série (records / progression) : 1RM estimé, ou distance pour le cardio
+function perf(name,kg,reps){ return isCardio(name)?cardioKm(kg,reps):e1rm(num(kg),num(reps)); }
+function fmtSet(name,x){ if(isCardio(name)){ const v=num(x.kg),m=num(x.reps); return `${m} min${v?` · ${fr1(v)} km/h · ${fr1(cardioKm(v,m))} km`:""}`; }
+  const u=unitFor(name); return u==="reps"?`${num(x.kg)} kg × ${num(x.reps)}`:`${num(x.kg)?num(x.kg)+" kg · ":""}${num(x.reps)} ${u}`; }
 const CATS = [
   {id:"bras",name:"Bras",ic:"💪",unit:"pts",desc:"Moyenne de tes 3 sous-rangs : Biceps, Triceps et Avant-bras",composite:["biceps","triceps","avantbras"],_st:Array.from({length:24},(_,i)=>i+1),th:[1,4,7,10,13,16,19,22]},
   {id:"biceps",parent:"bras",name:"Biceps",ic:"💪",unit:"kg / bras",desc:"1RM estimé au curl, ramené par bras (ou équivalent poids de corps : ton poids + lest)",src:[["Curl barre","e1",.5],["Curl haltère","e1",1],["Curl marteau","e1",.9],["Tractions supination (chin-up)","bw",.15],["Muscle-up","bw",.17]],th:[6,9,12,15,19,24,30]},
@@ -490,13 +511,13 @@ const CATS = [
   {id:"triceps",parent:"bras",name:"Triceps",ic:"🔱",unit:"kg",desc:"1RM estimé à l'extension barre (ou équivalent poids de corps : ton poids + lest)",src:[["Extension triceps barre (skull crusher)","e1",1],["Extension nuque (barre)","e1",1],["JM press","e1",.8],["Développé serré","e1",.55],["Extension couchée haltères","e1",1.6],["Extension nuque (haltère)","e1",1.1],["Pushdown barre (poulie)","e1",.75],["Extension triceps poulie (corde)","e1",.7],["Dips","bw",.35],["Dips lestés","bw",.35],["Dips sur banc","bw",.35],["Pompes diamant","bw",.35],["Pompes militaires","bw",.3],["Handstand push-up","bw",.3],["Muscle-up","bw",.3],["Pompes triceps (coudes serrés)","bw",.35]],th:[10,15,22,30,40,50,62]},
   {id:"pecs",name:"Pecs",ic:"🛡️",unit:"kg",desc:"1RM estimé au développé couché (ou équivalent poids de corps : ton poids + lest)",src:[["Développé couché","e1",1],["Développé incliné","e1",1.15],["Dips","bw",.75],["Dips lestés","bw",.75],["Pompes","bw",.7],["Pompes militaires","bw",.7],["Pompes en suspension","bw",.8],["Pompes déclinées","bw",.7],["Pompes claquées","bw",.75],["Pompes archer","bw",.85]],th:[30,45,60,80,100,120,145]},
   {id:"epaules",name:"Épaules",ic:"🏔️",unit:"kg",desc:"1RM estimé au développé militaire (ou équivalent poids de corps : ton poids + lest)",src:[["Développé militaire","e1",1],["Handstand push-up","bw",.75],["Pike push-up","bw",.6]],th:[20,30,40,52,65,80,95]},
-  {id:"dos",name:"Dos",ic:"🦅",unit:"kg",desc:"1RM estimé au rowing ou au tirage (vertical / horizontal) (ou équivalent poids de corps : ton poids + lest)",src:[["Rowing barre","e1",1],["Rowing un bras","e1",1.5],["Tirage vertical (prise large)","e1",.95],["Tirage vertical (prise serrée)","e1",.95],["Tirage vertical (supination)","e1",.95],["Tirage horizontal (poulie)","e1",.9],["Tirage vertical unilatéral","e1",1.5],["Tractions","bw",.9],["Tractions lestées","bw",.9],["Tractions supination (chin-up)","bw",.85],["Muscle-up","bw",1],["Tractions australiennes","bw",.9]],th:[30,45,60,78,95,115,135]},
+  {id:"dos",name:"Dos",ic:"🦅",unit:"kg",desc:"1RM estimé au rowing ou au tirage (vertical / horizontal) (ou équivalent poids de corps : ton poids + lest)",src:[["Rowing barre","e1",1],["Rowing un bras","e1",1.5],["Tirage vertical (prise large)","e1",.95],["Tirage vertical (prise serrée)","e1",.95],["Tirage vertical (supination)","e1",.95],["Tirage horizontal (poulie)","e1",.9],["Tirage vertical unilatéral","e1",1.5],["Tractions","bw",.9],["Tractions prise large","bw",.95],["Tractions lestées","bw",.9],["Tractions supination (chin-up)","bw",.85],["Muscle-up","bw",1],["Tractions australiennes","bw",.9]],th:[30,45,60,78,95,115,135]},
   {id:"jambes",name:"Jambes",ic:"🦵",unit:"kg",desc:"1RM estimé au squat (ou équivalent poids de corps : ton poids + lest)",src:[["Squat","e1",1],["Split squat bulgare","e1",1.8],["Pistol squat","bw",1.5],["Squat sauté","bw",1],["Fentes","bw",.8]],th:[40,60,80,105,130,160,190]},
   {id:"force",name:"Force brute",ic:"⚒️",unit:"kg",desc:"1RM estimé au soulevé de terre",src:[["Soulevé de terre","e1",1],["Soulevé de terre roumain","e1",1.25]],th:[50,75,100,130,160,190,225]},
-  {id:"tractions",name:"Tractions",ic:"🧗",unit:"reps",bw:1,desc:"Max de tractions en une série, ajusté à ton poids de corps + lest (réf. 75 kg)",src:[["Tractions","reps",1],["Tractions supination (chin-up)","reps",.9],["Tractions lestées","reps",1],["Muscle-up","reps",3],["Tractions australiennes","reps",.3]],th:[1,4,7,10,14,18,25]},
+  {id:"tractions",name:"Tractions",ic:"🧗",unit:"reps",bw:1,desc:"Max de tractions en une série, ajusté à ton poids de corps + lest (réf. 75 kg)",src:[["Tractions","reps",1],["Tractions prise large","reps",1.05],["Tractions supination (chin-up)","reps",.9],["Tractions lestées","reps",1],["Muscle-up","reps",3],["Tractions australiennes","reps",.3]],th:[1,4,7,10,14,18,25]},
   {id:"pompes",name:"Endurance",ic:"🔥",unit:"reps",bw:1,desc:"Max de pompes en une série, ajusté à ton poids de corps (réf. 75 kg)",src:[["Pompes","reps",1],["Pompes militaires","reps",1.05],["Pompes triceps (coudes serrés)","reps",1.05],["Pompes en suspension","reps",1.3],["Pompes diamant","reps",1.2],["Pompes déclinées","reps",1.1],["Pompes claquées","reps",1.5],["Pompes archer","reps",2]],th:[5,12,20,30,40,50,65]},
   {id:"core",name:"Gainage",ic:"🧱",unit:"sec",desc:"Gainage le plus long",src:[["Gainage (sec)","val",1]],th:[20,40,60,90,120,180,300]},
-  {id:"cardio",name:"Cardio",ic:"⚡",unit:"pts",desc:"Burpees max en une série, ou minutes de corde ×5",src:[["Burpees","reps",1],["Corde à sauter (min)","val",5]],th:[5,10,15,20,30,40,50]},
+  {id:"cardio",name:"Cardio",ic:"🫀",unit:"pts",desc:"Course, vélo, rameur, natation (vitesse tenue, bonus si long), burpees max ou minutes de corde ×5",src:[["Burpees","reps",1],["Corde à sauter (min)","val",5],["Jumping jacks","reps",.25],["Course","cardio",1],["Vélo","cardio",1],["Rameur","cardio",1],["Natation","cardio",1]],th:[5,10,15,20,30,40,50]},
   {id:"skills",name:"Skills street",ic:"🤸",unit:"pts",desc:"Figures de street workout (L-sit, front lever, planche, handstand, muscle-up, HSPU, pistol, dragon flag)",src:[["L-sit (sec)","val",1],["Front lever tuck (sec)","val",1.5],["Front lever (sec)","val",4],["Planche tuck (sec)","val",2],["Planche (sec)","val",6],["Muscle-up","reps",8],["Handstand push-up","reps",5],["Pistol squat","reps",3],["Dragon flag","reps",4],["Handstand (sec)","val",.5]],th:[8,15,25,40,60,85,120]},
   {id:"pas",name:"Pas",ic:"👟",unit:"pas / jour",desc:"Moyenne de tes pas sur les 7 derniers jours (jours notés). Compte moitié moins dans le rang global",special:"steps",w:.5,th:[3000,5000,7000,9000,11000,14000,18000]},
   {id:"regu",name:"Régularité",ic:"📅",unit:"séances / 30 j",desc:"Nombre de séances sur les 30 derniers jours",special:"regu",th:[1,4,7,10,13,16,20]}
@@ -507,7 +528,7 @@ const XP_DAY_CAP = 500;          // XP max gagnable par jour
 const XP_SET_CAP = 45;           // séries max comptées par séance
 // Coefficient d'effort : plus l'exo est énergivore, plus il rapporte
 const EX_COEF = {
-  "Squat":1.6,"Soulevé de terre":1.6,"Burpees":1.6,"Tractions":1.6,"Corde à sauter (min)":1.5,"Split squat bulgare":1.5,
+  "Squat":1.6,"Soulevé de terre":1.6,"Burpees":1.6,"Tractions prise large":1.65,"Elliptique (min)":1.1,"HIIT (min)":1.6,"Escaliers / stepper (min)":1.3,"Shadow boxing (min)":1.2,"Jumping jacks":1,"Mountain climbers":1.3,"Tractions":1.6,"Corde à sauter (min)":1.5,"Split squat bulgare":1.5,
   "Développé couché":1.4,"Développé militaire":1.4,"Rowing barre":1.4,"Fentes":1.4,"Soulevé de terre roumain":1.4,"Hip thrust":1.3,"Dips":1.4,"Good morning":1.3,"Développé incliné":1.4,
   "Muscle-up":2.1,"Handstand push-up":1.9,"Handstand (sec)":1.4,"Pompes en suspension":1.3,"Pompes militaires":1.15,"Planche (sec)":2.2,"Planche tuck (sec)":1.7,"Front lever (sec)":2,"Front lever tuck (sec)":1.6,"Pistol squat":1.7,"Tractions lestées":1.8,"Dips lestés":1.6,"Tractions supination (chin-up)":1.6,"Dragon flag":1.6,"Toes to bar":1.5,"Pompes claquées":1.5,"Pompes archer":1.45,"Squat sauté":1.4,"L-sit (sec)":1.4,"Pike push-up":1.3,"Relevés de jambes à la barre":1.3,"Mountain climbers":1.2,"Pompes diamant":1.2,"Pompes déclinées":1.2,"Tractions australiennes":1.1,"Dips sur banc":1,"Hollow body (sec)":1,
   "Pompes":1.15,"Rowing un bras":1.15,"Développé serré":1.2,"Pull-over":1.1,"Tirage vertical (prise large)":1.2,"Tirage vertical (prise serrée)":1.2,"Tirage vertical (supination)":1.2,"Tirage vertical unilatéral":1.05,"Tirage horizontal (poulie)":1.2,"Tirage bras tendus (poulie)":.85,"Ab wheel":1.1,
@@ -515,11 +536,11 @@ const EX_COEF = {
 };
 const coefOf = n => EX_COEF[n] ?? 1;
 function effortTag(n){ const c=coefOf(n); return c>=1.5?"⚡⚡⚡":c>=1.2?"⚡⚡":"⚡"; }
-function repsEq(name,r){ r=num(r); return name.includes("(sec)")?r/3:name==="Corde à sauter (min)"?r*10:r; }
+function repsEq(name,r){ r=num(r); return name.includes("(sec)")?r/3:name==="Corde à sauter (min)"?r*10:isMinEx(name)?r:name==="Jumping jacks"?r/3:r; }
 /* ---- Poids de corps : ajuste reps PDC (réf. 75 kg) ---- */
 const BW_REF=75;
 // part du poids du corps soulevée
-const BW_FRAC={"Pompes":.64,"Pompes militaires":.66,"Pompes en suspension":.65,"Pompes diamant":.66,"Pompes déclinées":.7,"Pompes claquées":.64,"Pompes archer":.8,"Pompes triceps (coudes serrés)":.65,"Tractions":1,"Tractions supination (chin-up)":1,"Tractions lestées":1,"Muscle-up":1,"Dips":.9,"Dips lestés":.9,"Burpees":.6,"Handstand push-up":.9,"Pike push-up":.7,"Pistol squat":.8,"Tractions australiennes":.55,"Dips sur banc":.5,"Fentes":.5,"Squat sauté":.5};
+const BW_FRAC={"Tractions prise large":1,"Jumping jacks":.3,"Pompes":.64,"Pompes militaires":.66,"Pompes en suspension":.65,"Pompes diamant":.66,"Pompes déclinées":.7,"Pompes claquées":.64,"Pompes archer":.8,"Pompes triceps (coudes serrés)":.65,"Tractions":1,"Tractions supination (chin-up)":1,"Tractions lestées":1,"Muscle-up":1,"Dips":.9,"Dips lestés":.9,"Burpees":.6,"Handstand push-up":.9,"Pike push-up":.7,"Pistol squat":.8,"Tractions australiennes":.55,"Dips sur banc":.5,"Fentes":.5,"Squat sauté":.5};
 // exos à charge faits SANS charge (kg vide/0) : part du poids du corps retenue
 const BW_EQ={"Squat":.5,"Split squat bulgare":.3,"Hip thrust":.4,"Dips lestés":.9,"Tractions lestées":1,"Mollets debout":.5};
 // charge réelle d'une série PDC (poids de corps × part soulevée + lest)
@@ -528,7 +549,8 @@ function weightAt(t){ const w=S.weights; if(!w.length) return null; let best=w[0
 // facteur de reps équivalentes : (charge réelle / charge à 75 kg)^1.5, borné
 function bwFactor(name,lest,t,k=1.5){ const f=BW_FRAC[name]; if(!f) return 1; const bw=weightAt(t??Date.now())||BW_REF;
   const load=bw*f+Math.max(0,num(lest)); return Math.max(.75,Math.min(1.7,Math.pow(load/(BW_REF*f),k))); }
-function setXP(name,kg,reps,t){ const r=Math.min(30,repsEq(name,reps)); if(r<=0) return 0; const bf=BW_FRAC[name]?Math.max(.85,Math.min(1.3,bwFactor(name,kg,t,1))):1; return bf*coefOf(name)*(4+r*.6)*(1+Math.min(num(kg),200)/120); }
+function setXP(name,kg,reps,t){ if(isCardio(name)){ const c=CARDIO[name], m=Math.min(90,num(reps)); if(m<=0) return 0; const v=num(kg)||c.ref; return c.coef*(4+m*.8)*Math.max(.6,Math.min(1.6,v/c.ref)); }
+  const r=Math.min(30,repsEq(name,reps)); if(r<=0) return 0; const bf=BW_FRAC[name]?Math.max(.85,Math.min(1.3,bwFactor(name,kg,t,1))):1; return bf*coefOf(name)*(4+r*.6)*(1+Math.min(num(kg),200)/120); }
 function sessionRawXP(s,durMin){
   let n=0, xp=0;
   for(const e of s.exercises) for(const x of e.sets){ if(!x.done) continue; if(++n>XP_SET_CAP) break; xp+=setXP(e.name,x.kg,x.reps,s.date); }
@@ -641,8 +663,11 @@ function keyToDate(k){ const [y,m,d]=k.split("-").map(Number); return new Date(y
 const fmtDate = ts => new Date(ts).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
 const num = v => { const n=parseFloat(String(v??"").replace(",",".")); return isNaN(n)?0:n; };
 const e1rm = (kg,r) => r<=0?0:(r===1?kg:kg*(1+r/30));
-const vol = s => s.exercises.reduce((a,e)=>a+e.sets.filter(x=>x.done).reduce((b,x)=>b+num(x.kg)*num(x.reps),0),0);
+const vol = s => s.exercises.reduce((a,e)=>isCardio(e.name)||isMinEx(e.name)||e.name.includes("(sec)")?a:a+e.sets.filter(x=>x.done).reduce((b,x)=>b+num(x.kg)*num(x.reps),0),0);
+const sessKm = s => s.exercises.reduce((a,e)=>isCardio(e.name)?a+e.sets.filter(x=>x.done).reduce((b,x)=>b+cardioKm(x.kg,x.reps),0):a,0);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// chaîne JS sûre à placer dans un attribut onclick="…" (ex. onclick="f(${jsa(nom)})")
+const jsa = s => esc(JSON.stringify(String(s??"")));
 const fr = n => Math.round(n).toLocaleString("fr-FR");
 const fr1 = n => (Math.round(n*10)/10).toLocaleString("fr-FR");
 function toast(msg){ document.querySelectorAll(".toast").forEach(t=>t.remove()); const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
@@ -766,7 +791,7 @@ async function deleteSession(id){ S.sessions=S.sessions.filter(s=>s.id!==id); LS
 
 /* ================= Helpers ================= */
 function lastFor(name){ for(const s of S.sessions){ const e=s.exercises.find(x=>x.name===name); if(e){ const d=e.sets.filter(x=>x.done); if(d.length) return {date:s.date,sets:d}; } } return null; }
-function bestFor(name){ let b=0; for(const s of S.sessions) for(const e of s.exercises) if(e.name===name) for(const x of e.sets) if(x.done) b=Math.max(b,e1rm(num(x.kg),num(x.reps))); return b; }
+function bestFor(name){ let b=0; for(const s of S.sessions) for(const e of s.exercises) if(e.name===name) for(const x of e.sets) if(x.done) b=Math.max(b,perf(name,x.kg,x.reps)); return b; }
 function allExercises(){ const set=new Set(S.custom); S.sessions.forEach(s=>s.exercises.forEach(e=>set.add(e.name))); Object.values(PRESETS).flat().forEach(n=>set.add(n)); return [...set]; }
 function usedExercises(){ const set=new Set(); S.sessions.forEach(s=>s.exercises.forEach(e=>{ if(e.sets.some(x=>x.done)) set.add(e.name); })); return [...set]; }
 function curWeight(){ return S.weights.length?S.weights[S.weights.length-1].kg:null; }
@@ -796,7 +821,7 @@ function catScore(cat){
   for(const s of S.sessions) for(const e of s.exercises){
     const src=cat.src.find(x=>x[0]===e.name); if(!src) continue;
     for(const x of e.sets){ if(!x.done) continue; has=true;
-      const v=src[1]==="e1"?(num(x.kg)>0?e1rm(num(x.kg),num(x.reps)):BW_EQ[e.name]?e1rm((weightAt(s.date)||BW_REF)*BW_EQ[e.name],Math.min(30,num(x.reps))):0):src[1]==="bw"?e1rm(bwLoad(e.name,x.kg,s.date),Math.min(30,num(x.reps))):num(x.reps)*(cat.bw?bwFactor(e.name,x.kg,s.date):1);
+      const v=src[1]==="cardio"?cardioPts(e.name,x.kg,x.reps):src[1]==="e1"?(num(x.kg)>0?e1rm(num(x.kg),num(x.reps)):BW_EQ[e.name]?e1rm((weightAt(s.date)||BW_REF)*BW_EQ[e.name],Math.min(30,num(x.reps))):0):src[1]==="bw"?e1rm(bwLoad(e.name,x.kg,s.date),Math.min(30,num(x.reps))):num(x.reps)*(cat.bw?bwFactor(e.name,x.kg,s.date):1);
       best=Math.max(best,v*src[2]); }
   }
   return {score:Math.round(best*10)/10,has};
@@ -1053,7 +1078,7 @@ const EXM={
   "Squat":{quadri:1,fessiers:.8,ischios:.3,lombaires:.3,abdos:.2},"Soulevé de terre roumain":{ischios:1,fessiers:.8,lombaires:.6,avbras:.3},"Fentes":{quadri:1,fessiers:.8,ischios:.3,mollets:.2},
   "Hip thrust":{fessiers:1,ischios:.5,quadri:.2},"Split squat bulgare":{quadri:1,fessiers:.9,ischios:.3},"Mollets debout":{mollets:1},"Good morning":{ischios:1,lombaires:.8,fessiers:.6},
   "Gainage (sec)":{abdos:1,obliques:.5,epaules:.2,lombaires:.2},"Crunch":{abdos:1,obliques:.3},"Relevés de jambes":{abdos:1,obliques:.3},"Ab wheel":{abdos:1,obliques:.3,dorsaux:.3,epaules:.2},
-  "Corde à sauter (min)":{mollets:1,quadri:.4,epaules:.2,avbras:.2},"Burpees":{quadri:.7,pecs:.5,epaules:.4,triceps:.3,abdos:.4,fessiers:.4},
+  "Corde à sauter (min)":{mollets:1,quadri:.4,epaules:.2,avbras:.2},"Course":{quadri:1,mollets:.8,ischios:.6,fessiers:.6,abdos:.2},"Marche rapide":{quadri:.7,mollets:.7,fessiers:.5,ischios:.4},"Vélo":{quadri:1,fessiers:.6,mollets:.5,ischios:.4},"Rameur":{dorsaux:1,quadri:.8,biceps:.4,ischios:.5,fessiers:.5,epaules:.3,abdos:.3},"Natation":{dorsaux:1,epaules:.9,pecs:.5,triceps:.5,abdos:.4,quadri:.3},"Elliptique (min)":{quadri:.9,fessiers:.6,mollets:.5,epaules:.3,biceps:.2},"HIIT (min)":{quadri:.9,fessiers:.6,abdos:.6,epaules:.4,pecs:.3,mollets:.5},"Escaliers / stepper (min)":{quadri:1,fessiers:.9,mollets:.7,ischios:.4},"Shadow boxing (min)":{epaules:1,abdos:.6,obliques:.6,triceps:.4,mollets:.5},"Jumping jacks":{mollets:1,epaules:.5,quadri:.4,fessiers:.3},"Tractions prise large":{dorsaux:1,biceps:.5,trapezes:.4,avbras:.4,epaules:.2},"Burpees":{quadri:.7,pecs:.5,epaules:.4,triceps:.3,abdos:.4,fessiers:.4},
   "Tractions australiennes":{dorsaux:1,biceps:.5,trapezes:.4},"Tractions supination (chin-up)":{dorsaux:.9,biceps:.9,avbras:.3},"Tractions lestées":{dorsaux:1,biceps:.6,trapezes:.3,avbras:.4,abdos:.2},
   "Muscle-up":{dorsaux:1,triceps:.6,biceps:.5,pecs:.4,epaules:.4,abdos:.3},"Dips sur banc":{triceps:1,epaules:.3,pecs:.3},"Dips lestés":{triceps:1,pecs:.7,epaules:.4},
   "Pompes diamant":{triceps:1,pecs:.7,epaules:.3},"Pompes militaires":{pecs:1,triceps:.8,epaules:.4,abdos:.2},"Pompes en suspension":{pecs:1,triceps:.6,epaules:.6,abdos:.4},"Handstand (sec)":{epaules:1,triceps:.4,trapezes:.4,abdos:.4},"Pompes déclinées":{pecs:1,epaules:.6,triceps:.5},"Pompes archer":{pecs:1,triceps:.5,epaules:.4,abdos:.3},"Pompes claquées":{pecs:1,triceps:.6,epaules:.5},
@@ -1062,8 +1087,8 @@ const EXM={
   "L-sit (sec)":{abdos:1,triceps:.4,quadri:.3},"Hollow body (sec)":{abdos:1,obliques:.3},"Front lever tuck (sec)":{dorsaux:1,abdos:.6,epaules:.3,biceps:.2},"Front lever (sec)":{dorsaux:1,abdos:.7,epaules:.3,biceps:.3},
   "Planche tuck (sec)":{epaules:1,pecs:.5,abdos:.5,triceps:.4},"Planche (sec)":{epaules:1,pecs:.5,abdos:.6,triceps:.5},"Mountain climbers":{abdos:.8,quadri:.5,epaules:.4,obliques:.3}
 };
-const CARDIO_FIT={"Burpees":1,"Corde à sauter (min)":1,"Mountain climbers":1,"Squat sauté":.9,"Pompes claquées":.7,"Fentes":.6,"Pompes":.5,"Pompes triceps (coudes serrés)":.45,"Squat":.45,"Gainage (sec)":.4,"Hollow body (sec)":.4,"Tractions australiennes":.4,"Tractions":.4,"Dips":.4,"Pistol squat":.5,"Split squat bulgare":.5,"Relevés de jambes":.35,"Toes to bar":.45,"Hip thrust":.3,"Soulevé de terre":.35};
-const BODYWEIGHT=new Set([...PRESETS["Street workout"],"Pompes","Pompes triceps (coudes serrés)","Dips","Tractions","Burpees","Gainage (sec)","Crunch","Relevés de jambes","Ab wheel","Corde à sauter (min)","Fentes"].filter(n=>!/lestés|lestées/.test(n)));
+const CARDIO_FIT={"Course":1,"Vélo":1,"Rameur":1,"Natation":1,"Marche rapide":.7,"Elliptique (min)":1,"HIIT (min)":1,"Escaliers / stepper (min)":1,"Shadow boxing (min)":.9,"Jumping jacks":.9,"Burpees":1,"Corde à sauter (min)":1,"Mountain climbers":1,"Squat sauté":.9,"Pompes claquées":.7,"Fentes":.6,"Pompes":.5,"Pompes triceps (coudes serrés)":.45,"Squat":.45,"Gainage (sec)":.4,"Hollow body (sec)":.4,"Tractions australiennes":.4,"Tractions":.4,"Dips":.4,"Pistol squat":.5,"Split squat bulgare":.5,"Relevés de jambes":.35,"Toes to bar":.45,"Hip thrust":.3,"Soulevé de terre":.35};
+const BODYWEIGHT=new Set([...PRESETS["Street workout"],"Pompes","Pompes triceps (coudes serrés)","Dips","Tractions","Burpees","Gainage (sec)","Crunch","Relevés de jambes","Ab wheel","Corde à sauter (min)","Fentes","Jumping jacks","Mountain climbers","Tractions prise large"].filter(n=>!/lestés|lestées/.test(n)));
 const PTYPES=[["fullbody","Full body","🔁"],["hypertrophie","Hypertrophie","💪"],["force","Force","🏋️"],["push","Push","👐"],["pull","Pull","🧲"],["haut","Haut du corps","🦾"],["bas","Bas du corps","🦵"],["cardio","Cardio","❤️‍🔥"],["street","Street workout","🤸"]];
 const MG={push:["pecs","epaules","triceps"],pull:["dorsaux","trapezes","biceps","avbras"],legs:["quadri","ischios","fessiers","mollets"],core:["abdos","obliques","lombaires"]};
 const MG_L={push:"pousser (pecs, épaules, triceps)",pull:"tirer (dos, biceps)",legs:"jambes",core:"gainage / abdos"};
@@ -1317,7 +1342,7 @@ function viewHome(){
 
 /* ---------- Programmes ---------- */
 function viewPrograms(){
-  const est=t=>Math.round(t.ex.reduce((a,e)=>a+e[1],0)*2.6+5);
+  const est=t=>Math.round(t.ex.reduce((a,e)=>a+(isCardio(e[0])?e[1]*25:isMinEx(e[0])?e[1]*6:e[1]*2.6),0)+5);
   const card=(t,mine)=>`<div class="card" style="${t.d?`border-left:3px solid ${DIFF[t.d].c}`:""}"><div class="row"><div class="grow"><b style="font-size:17px">${esc(t.name)}</b>
       <div class="row small mut" style="margin-top:5px;gap:8px;flex-wrap:wrap">${diffBadge(t.d)}<span>${t.ex.length} exos · ${t.ex.reduce((a,e)=>a+e[1],0)} séries · ≈ ${est(t)} min</span>${(()=>{ const A=analyzeProgram(t.ex,t.ty||"fullbody"), G=gradeOf(A.total); return `<span class="scorepill" style="background:${G[1]}">${G[0]} · ${A.total}/100</span>`; })()}</div></div>
     <button class="btn sm" onclick="startFrom('${t.id}')">Lancer</button></div>
@@ -1380,7 +1405,7 @@ function elapsed(){ const m=Math.floor((Date.now()-S.current.date)/60000); retur
 function viewWorkout(){
   const c=S.current, done=c.exercises.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0), total=c.exercises.reduce((a,e)=>a+e.sets.length,0), rest=S.profile.rest||90;
   return `<header><div class="grow"><h1 contenteditable="true" spellcheck="false" onblur="renameCur(this.innerText)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" style="outline:none">${esc(c.name)}</h1>
-    <div class="small mut"><span id="elapsed">${elapsed()}</span> · ${done}/${total} séries · ${fr(vol(c))} kg · <b style="color:var(--acc)">+${fr(curXP())} XP</b></div></div>
+    <div class="small mut"><span id="elapsed">${elapsed()}</span> · ${done}/${total} séries${vol(c)?` · ${fr(vol(c))} kg`:""}${sessKm(c)?` · ${fr1(sessKm(c))} km`:""} · <b style="color:var(--acc)">+${fr(curXP())} XP</b></div></div>
   <button class="btn sm" onclick="finishWorkout()">Terminer</button></header>
   <div class="bar" style="margin:-8px 0 14px"><i style="width:${total?done/total*100:0}%"></i></div>
   <div class="restsel">Repos :${[60,90,120,180].map(s=>`<button class="chip ${rest===s?"on":""}" onclick="setRest(${s})">${s<120?s+" s":(s/60)+" min"}</button>`).join("")}</div>
@@ -1389,21 +1414,21 @@ function viewWorkout(){
   <div style="height:10px"></div>
   <button class="btn danger" onclick="confirmBox('Abandonner la séance ? Rien ne sera enregistré.','cancelWorkout()')">Abandonner</button>`;
 }
-function unitFor(name){ return name.includes("(sec)")?"sec":name==="Corde à sauter (min)"?"min":"reps"; }
+function unitFor(name){ return isCardio(name)?"min":name.includes("(sec)")?"sec":isMinEx(name)?"min":"reps"; }
 function exBlock(e,i){
-  const l=lastFor(e.name), u=unitFor(e.name), bw=BODYWEIGHT.has(e.name)||/lesté/.test(e.name);
-  const prev=l?`Dernière fois : ${l.sets.map(x=>`${num(x.kg)}×${num(x.reps)}`).join(", ")}`:"Première fois sur cet exo";
+  const l=lastFor(e.name), u=unitFor(e.name), CA=isCardio(e.name), NOKG=!CA&&(isMinEx(e.name)||e.name.includes("(sec)")), bw=!CA&&(BODYWEIGHT.has(e.name)||/lesté/.test(e.name));
+  const prev=l?`Dernière fois : ${l.sets.map(x=>CA?fmtSet(e.name,x):`${num(x.kg)}×${num(x.reps)}`).join(", ")}`:"Première fois sur cet exo";
   const cat=CATS.find(c=>c.src&&c.src.some(s=>s[0]===e.name));
   return `<div class="ex">
     <div class="exhead"><b>${esc(e.name)}</b><div class="row" style="gap:0">
       ${i>0?`<button class="del" onclick="moveEx(${i},-1)">↑</button>`:""}
       <button class="del" onclick="confirmBox('Retirer cet exercice ?','rmEx(${i})')">⋯</button></div></div>
     <div class="prev"><span title="Effort">${effortTag(e.name)}</span> ${prev}${cat?` · <span style="color:var(--acc)">${cat.ic} ${cat.name}</span>`:""}</div>
-    <div class="lbl"><span>#</span><span>${bw?"lest kg":"kg"}</span><span>${u}</span><span></span><span></span></div>${bw?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Poids du corps : laisse vide (ou 0), ou mets le lest ajouté</div>`:""}
+    <div class="lbl"><span>#</span><span>${CA?"km/h":isMinEx(e.name)?"":bw||NOKG?"lest kg":"kg"}</span><span>${CA?"durée (min)":u}</span><span></span><span></span></div>${CA?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Vitesse moyenne et durée${e.sets.some(x=>num(x.kg)&&num(x.reps))?` · <b style="color:var(--acc)">${fr1(e.sets.reduce((a,x)=>a+cardioKm(x.kg,x.reps),0))} km</b>`:""}</div>`:""}${bw?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Poids du corps : laisse vide (ou 0), ou mets le lest ajouté</div>`:""}
     ${e.sets.map((s,j)=>`<div class="set ${s.done?"done":""}">
       <span class="n">${j+1}</span>
-      <input inputmode="decimal" value="${esc(s.kg)}" placeholder="${l&&l.sets[j]&&num(l.sets[j].kg)?num(l.sets[j].kg):(bw||BW_EQ[e.name]?"PDC":"0")}" oninput="setVal(${i},${j},'kg',this.value)">
-      <input inputmode="numeric" value="${esc(s.reps)}" placeholder="${l&&l.sets[j]?num(l.sets[j].reps):"0"}" oninput="setVal(${i},${j},'reps',this.value)">
+      <input inputmode="decimal" value="${esc(s.kg)}" placeholder="${l&&l.sets[j]&&num(l.sets[j].kg)?num(l.sets[j].kg):CA?CARDIO[e.name].ref:isMinEx(e.name)?"—":(bw||BW_EQ[e.name]||NOKG?"PDC":"0")}"${isMinEx(e.name)?" disabled":""} oninput="setVal(${i},${j},'kg',this.value)">
+      <input inputmode="${CA?"decimal":"numeric"}" value="${esc(s.reps)}" placeholder="${l&&l.sets[j]?num(l.sets[j].reps):CA?"30":"0"}" oninput="setVal(${i},${j},'reps',this.value)">
       <button class="chk" onclick="toggleSet(${i},${j})">✓</button>
       <button class="del" onclick="rmSet(${i},${j})">×</button>
     </div>`).join("")}
@@ -1416,8 +1441,8 @@ function histCard(s){
   const open=openHist===s.id;
   return `<div class="card hist" onclick="toggleHist('${s.id}')">
     <div class="t"><b>${esc(s.name)}</b><span class="d">${fmtDate(s.date)}</span></div>
-    <div class="small mut" style="margin-top:4px">${s.exercises.length} exo${s.exercises.length>1?"s":""} · ${fr(vol(s))} kg${s.duration?` · ${s.duration} min`:""}${s.prs?` · <span class="pr">🔥 ${s.prs} record${s.prs>1?"s":""}</span>`:""}${(()=>{ const g=(window.__xpPer||{})[s.id]; return g?` · <b style="color:var(--acc)">+${fr(g.gain)} XP</b>`:""; })()}</div>
-    ${open?`<div style="margin-top:10px">${s.exercises.map(e=>`<div style="margin:8px 0"><div style="font-weight:700">${esc(e.name)}</div><div class="small mut">${e.sets.filter(x=>x.done).map(x=>`${num(x.kg)} kg × ${num(x.reps)}`).join(" · ")||"—"}</div></div>`).join("")}
+    <div class="small mut" style="margin-top:4px">${s.exercises.length} exo${s.exercises.length>1?"s":""} · ${(()=>{ const v=vol(s), k=sessKm(s); return [v?fr(v)+" kg":"",k?fr1(k)+" km":""].filter(Boolean).join(" · ")||"—"; })()}${s.duration?` · ${s.duration} min`:""}${s.prs?` · <span class="pr">🔥 ${s.prs} record${s.prs>1?"s":""}</span>`:""}${(()=>{ const g=(window.__xpPer||{})[s.id]; return g?` · <b style="color:var(--acc)">+${fr(g.gain)} XP</b>`:""; })()}</div>
+    ${open?`<div style="margin-top:10px">${s.exercises.map(e=>`<div style="margin:8px 0"><div style="font-weight:700">${esc(e.name)}</div><div class="small mut">${e.sets.filter(x=>x.done).map(x=>fmtSet(e.name,x)).join(" · ")||"—"}</div></div>`).join("")}
       <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn sec sm" onclick="event.stopPropagation();repeat('${s.id}')">↻ Refaire</button><button class="btn sec sm" onclick="event.stopPropagation();sessionToTpl('${s.id}')">＋ Programme</button><button class="btn danger sm" onclick="event.stopPropagation();confirmBox('Supprimer cette séance ?','delHist(\\'${s.id}\\')')">Supprimer</button></div></div>`:""}
   </div>`;
 }
@@ -1565,15 +1590,21 @@ function viewExProg(){
   if(!ex.length) return `<div class="empty">Termine une séance pour voir ta progression.</div>`;
   if(!progEx||!ex.includes(progEx)) progEx=ex[0];
   const pts=[];
-  [...S.sessions].reverse().forEach(s=>{ let best=0,maxkg=0,v=0; s.exercises.filter(e=>e.name===progEx).forEach(e=>e.sets.filter(x=>x.done).forEach(x=>{best=Math.max(best,e1rm(num(x.kg),num(x.reps)));maxkg=Math.max(maxkg,num(x.kg));v+=num(x.kg)*num(x.reps);})); if(best>0) pts.push({d:s.date,v:Math.round(best*10)/10,m:maxkg,vol:v}); });
+  const CA=isCardio(progEx), MN=!CA&&(isMinEx(progEx)||progEx.includes("(sec)")||!S.sessions.some(s=>s.exercises.some(e=>e.name===progEx&&e.sets.some(x=>x.done&&num(x.kg)>0))));
+  [...S.sessions].reverse().forEach(s=>{ let best=0,maxkg=0,v=0; s.exercises.filter(e=>e.name===progEx).forEach(e=>e.sets.filter(x=>x.done).forEach(x=>{
+    if(CA){ best=Math.max(best,cardioKm(x.kg,x.reps)); maxkg=Math.max(maxkg,num(x.kg)); v+=num(x.reps); }
+    else if(MN){ best=Math.max(best,num(x.reps)); maxkg=Math.max(maxkg,num(x.reps)); v+=num(x.reps); }
+    else { best=Math.max(best,e1rm(num(x.kg),num(x.reps))); maxkg=Math.max(maxkg,num(x.kg)); v+=num(x.kg)*num(x.reps); } }));
+    if(best>0) pts.push({d:s.date,v:Math.round(best*10)/10,m:maxkg,vol:v}); });
   const weeks=[]; for(let w=7;w>=0;w--){ const start=Date.now()-(w+1)*7*864e5, end=Date.now()-w*7*864e5; weeks.push(S.sessions.filter(s=>s.date>start&&s.date<=end).length); }
-  if(!pts.length) return `<div class="chips">${chipsEx(ex)}</div><div class="empty">Pas de charge enregistrée sur cet exo.</div>`;
+  if(!pts.length) return `<div class="chips">${chipsEx(ex)}</div><div class="empty">Pas encore de données sur cet exo.</div>`;
+  const U=CA?{t:"Meilleure distance",u:"km",m:"Vitesse max",mu:"km/h",vo:"Minutes"}:MN?{t:"Meilleure série",u:unitFor(progEx),m:"Max",mu:unitFor(progEx),vo:"Total "+unitFor(progEx)}:{t:"1RM estimé",u:"kg",m:"Charge max",mu:"kg",vo:"Volume (kg)"};
   const first=pts[0], last=pts[pts.length-1], diff=Math.round((last.v-first.v)*10)/10;
   return `<div class="chips">${chipsEx(ex)}</div>
   <div class="card" style="margin-top:14px">
-    <div class="row"><div class="grow"><div class="small mut">1RM estimé</div><div class="big">${fr1(last.v)} kg</div></div>${pts.length>1?`<span class="pill ${diff<0?"bad":""}">${diff>=0?"+":""}${fr1(diff)} kg</span>`:""}</div>
+    <div class="row"><div class="grow"><div class="small mut">${U.t}</div><div class="big">${fr1(last.v)} ${U.u}</div></div>${pts.length>1?`<span class="pill ${diff<0?"bad":""}">${diff>=0?"+":""}${fr1(diff)} ${U.u}</span>`:""}</div>
     ${lineChart(pts.map(p=>({x:p.d,y:p.v})),"var(--acc)")}
-    <div class="grid3"><div class="macro"><b>${fr1(Math.max(...pts.map(p=>p.m)))} kg</b><span>Charge max</span></div><div class="macro"><b>${fr(last.vol)}</b><span>Volume (kg)</span></div><div class="macro"><b>${pts.length}</b><span>Séances</span></div></div>
+    <div class="grid3"><div class="macro"><b>${fr1(Math.max(...pts.map(p=>p.m)))} ${U.mu}</b><span>${U.m}</span></div><div class="macro"><b>${fr(last.vol)}</b><span>${U.vo}</span></div><div class="macro"><b>${pts.length}</b><span>Séances</span></div></div>
   </div>
   <h2>Séances par semaine</h2><div class="card">${barChart(weeks)}</div>`;
 }
@@ -1941,8 +1972,8 @@ function repeat(id){ const s=S.sessions.find(x=>x.id===id); if(s) cloneFrom(s); 
 function renameCur(t){ t=t.trim(); if(t&&S.current){ S.current.name=t.slice(0,60); saveMeta(); } }
 function setRest(s){ S.profile.rest=s; saveMeta(); render(); }
 function addEx(name){
-  if(pickerTarget==="tpl"&&tplEdit){ tplEdit.ex.push([name,3]); closeModal(); render(); return; }
-  const l=lastFor(name), n=l?l.sets.length:3;
+  if(pickerTarget==="tpl"&&tplEdit){ tplEdit.ex.push([name,isCardio(name)||isMinEx(name)?1:3]); closeModal(); render(); return; }
+  const l=lastFor(name), n=l?l.sets.length:(isCardio(name)||isMinEx(name)?1:3);
   S.current.exercises.push({name,sets:Array.from({length:n},()=>({kg:"",reps:"",done:false}))});
   closeModal(); saveMeta(); render(); setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}),50);
 }
@@ -1957,15 +1988,16 @@ function toggleSet(i,j){
     const l=lastFor(e.name);
     if(s.kg===""&&l&&l.sets[j]) s.kg=String(num(l.sets[j].kg));
     if(s.reps===""&&l&&l.sets[j]) s.reps=String(num(l.sets[j].reps));
-    if(num(s.reps)<=0){ toast("Indique les "+unitFor(e.name)); return; }
+    if(num(s.reps)<=0){ const u=unitFor(e.name); toast(u==="reps"?"Indique tes répétitions":u==="sec"?"Indique le temps (secondes)":"Indique la durée (minutes)"); return; }
+    if(isCardio(e.name)&&!num(s.kg)) setTimeout(()=>toast("💡 Ajoute ta vitesse (km/h) pour la distance et le rang Cardio"),900);
     s.done=true; haptic(20);
     const gain=Math.round(setXP(e.name,s.kg,s.reps));
     afterRender.push(()=>{ const row=document.querySelectorAll("#app .ex")[i]?.querySelectorAll(".set")[j]; if(row){ row.classList.add("pop"); floatXP(row.querySelector(".chk"),"+"+gain+" XP"); } });
     const nx=e.sets[j+1]; if(nx&&!nx.done&&nx.kg==="") nx.kg=s.kg;
-    const prevBest=bestFor(e.name), now=e1rm(num(s.kg),num(s.reps));
-    if(prevBest>0&&num(s.kg)>0&&now>prevBest+0.01){ toast("🔥 Nouveau record sur "+e.name+" !"); afterRender.push(()=>confetti(40)); }
+    const prevBest=bestFor(e.name), now=perf(e.name,s.kg,s.reps);
+    if(prevBest>0&&(num(s.kg)>0||isCardio(e.name))&&now>prevBest+0.01){ toast("🔥 Nouveau record sur "+e.name+" !"); afterRender.push(()=>confetti(40)); }
     if(e.sets.every(x=>x.done)) afterRender.push(()=>setTimeout(()=>toast("✅ "+e.name+" terminé !"),350));
-    startTimer(S.profile.rest||90);
+    if(!isCardio(e.name)&&!isMinEx(e.name)) startTimer(S.profile.rest||90);
   } else s.done=false;
   saveMeta(); render();
 }
@@ -1975,7 +2007,7 @@ async function finishWorkout(){
   const ex=c.exercises.filter(e=>e.sets.some(x=>x.done));
   if(!ex.length){ toast("Valide au moins une série ✓"); return; }
   let prs=0;
-  ex.forEach(e=>{ const b=bestFor(e.name), m=Math.max(...e.sets.filter(x=>x.done).map(x=>e1rm(num(x.kg),num(x.reps)))); if(b>0&&m>b+0.01) prs++; });
+  ex.forEach(e=>{ const b=bestFor(e.name), m=Math.max(0,...e.sets.filter(x=>x.done).map(x=>perf(e.name,x.kg,x.reps))); if(b>0&&m>b+0.01) prs++; });
   c.exercises=ex.map(e=>({name:e.name,sets:e.sets.filter(x=>x.done).map(x=>({kg:num(x.kg),reps:num(x.reps),done:true}))}));
   c.duration=Math.round((Date.now()-c.date)/60000); c.prs=prs;
   const lvBefore=levelOf(computeXP().total).L;
@@ -2227,11 +2259,16 @@ async function loadPotes(force){
       potes.members={}; (ms||[]).forEach(m=>(potes.members[m.group_id]=potes.members[m.group_id]||[]).push(m.user_id));
       const ids=[...new Set((ms||[]).map(m=>m.user_id))];
       const {data:st}=await sb.from("public_stats").select("*").in("user_id",ids);
-      potes.stats={}; (st||[]).forEach(x=>potes.stats[x.user_id]=x);
+      potes.stats={}; (st||[]).forEach(x=>potes.stats[x.user_id]=cleanStats(x));
     }
   }catch(e){ potes.err="Impossible de charger les classements."; }
   potes.loading=false; if(tab==="rangs"&&rangsSeg==="potes") render();
 }
+// données venant d'autres comptes : on force types et bornes (pas de texte piégé, pas de crash)
+function cleanStats(x){ const I=(v,lo,hi,d)=>{ v=Math.round(Number(v)); return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d; };
+  const ranks={}; if(x.ranks&&typeof x.ranks==="object") for(const c of CATS){ if(x.ranks[c.id]!=null) ranks[c.id]=I(x.ranks[c.id],-1,23,-1); }
+  return {user_id:String(x.user_id||""),pseudo:String(x.pseudo||"?").slice(0,20),level:I(x.level,1,9999,1),xp_total:I(x.xp_total,0,1e9,0),xp_week:I(x.xp_week,0,1e7,0),
+    week_key:String(x.week_key||""),gauge_pts:I(x.gauge_pts,0,1e5,0),gauge_day:String(x.gauge_day||""),global_step:I(x.global_step,-1,23,-1),ranks,sessions_30:I(x.sessions_30,0,999,0),streak:I(x.streak,0,9999,0)}; }
 const METRICS=[["week","⚡ XP semaine"],["level","⭐ Niveau"],["gauge","🔥 Jauge du jour"],["global","🛡️ Rang global"],["regu","📅 Régularité"],["cat","🎯 Par catégorie"]];
 function metricVal(x){
   const today=todayKey(), wk=todayKey(new Date(weekStart()));
@@ -2261,20 +2298,21 @@ function viewPotes(){
   const list=rows.slice(3).map((r,i)=>{ const me=r.x.user_id===sbUser.id; return `<div class="lb-row ${me?"me":""}" style="--i:${i}"><b class="lb-pos">${i+4}</b><div style="flex:none">${pic(r,36)}</div><div class="grow"><b>${esc(r.x.pseudo||"?")}${me?` <span class="pill">toi</span>`:""}</b>${r.sub?`<div class="small mut">${esc(r.sub)}</div>`:""}</div><b>${r.txt}</b></div>`; }).join("");
   const myPos=rows.findIndex(r=>r.x.user_id===sbUser.id);
   return actions+`
-  ${potes.groups.length>1?`<div class="hscroll" style="margin-bottom:10px">${potes.groups.map(x=>`<button class="chip ${x.id===g.id?"on":""}" style="flex:none" onclick="potes.sel='${x.id}';render()">${esc(x.name)}</button>`).join("")}</div>`:""}
+  ${potes.groups.length>1?`<div class="hscroll" style="margin-bottom:10px">${potes.groups.map(x=>`<button class="chip ${x.id===g.id?"on":""}" style="flex:none" onclick="potes.sel=${jsa(x.id)};render()">${esc(x.name)}</button>`).join("")}</div>`:""}
   <div class="card row" style="gap:12px"><div class="grow"><b style="font-size:18px">${esc(g.name)}</b><div class="small mut">${rows.length} membre${rows.length>1?"s":""}${myPos>=0?` · tu es ${myPos+1}${myPos===0?"er":"e"}`:""}</div></div>
-    <button class="chip" onclick="shareCode('${g.code}','${esc(g.name).replace(/'/g,"")}')" style="font-family:ui-monospace,monospace;font-weight:900;letter-spacing:2px">🔗 ${g.code}</button></div>
+    <button class="chip" onclick="shareCode(${jsa(g.code)},${jsa(g.name)})" style="font-family:ui-monospace,monospace;font-weight:900;letter-spacing:2px">🔗 ${esc(g.code)}</button></div>
   <div class="hscroll" style="margin-bottom:8px">${METRICS.map(([k,l])=>`<button class="chip ${potes.metric===k?"on":""}" style="flex:none" onclick="potes.metric='${k}';animateNext=true;render()">${l}</button>`).join("")}</div>
   ${potes.metric==="cat"?`<div class="hscroll" style="margin-bottom:8px">${CATS.map(c=>`<button class="chip ${potes.cat===c.id?"on":""}" style="flex:none" onclick="potes.cat='${c.id}';animateNext=true;render()">${c.ic} ${c.name}</button>`).join("")}</div>`:""}
   ${podium}
   ${list?`<div class="card" style="padding:4px 12px">${list}</div>`:""}
-  <div class="row" style="gap:8px;margin-top:4px"><button class="btn sec" onclick="loadPotes(true)">↻ Actualiser</button><button class="btn danger" style="width:auto;padding:13px 16px" onclick="confirmBox('Quitter le groupe « ${esc(g.name).replace(/'/g,"")} » ?','leaveGroup(\\'${g.id}\\')')">Quitter</button></div>
+  <div class="row" style="gap:8px;margin-top:4px"><button class="btn sec" onclick="loadPotes(true)">↻ Actualiser</button><button class="btn danger" style="width:auto;padding:13px 16px" onclick="askLeave(${jsa(g.id)})">Quitter</button></div>
   <div class="note" style="text-align:center">Seuls tes scores sont partagés (XP, niveau, jauge, rangs). Ton poids et ta nutrition restent privés.</div>`;
 }
 function createGroupBox(){ modal(`<h3>＋ Créer un groupe</h3><input id="gN" class="field" maxlength="30" placeholder="ex. La Team du BTS"><button class="btn" onclick="createGroup()">Créer</button>`); setTimeout(()=>$("#gN")&&$("#gN").focus(),100); }
-async function createGroup(){ const n=($("#gN").value||"").trim(); if(n.length<2){ toast("Nom trop court"); return; } const {data,error}=await sb.rpc("create_group",{gname:n}); if(error){ toast("Erreur : "+error.message); return; } closeModal(); potes.sel=data.id; await loadPotes(true); confetti(50); modal(`<div style="text-align:center"><div style="font-size:44px">🎉</div><h3>Groupe créé !</h3><div class="small mut">Envoie ce code à tes potes :</div><div style="font-size:38px;font-weight:900;letter-spacing:6px;font-family:ui-monospace,monospace;margin:12px 0;color:var(--acc)">${data.code}</div><button class="btn" onclick="shareCode('${data.code}','${n.replace(/'/g,"")}')">🔗 Partager le code</button></div>`); }
+async function createGroup(){ const n=($("#gN").value||"").trim(); if(n.length<2){ toast("Nom trop court"); return; } const {data,error}=await sb.rpc("create_group",{gname:n}); if(error){ toast("Erreur : "+error.message); return; } closeModal(); potes.sel=data.id; await loadPotes(true); confetti(50); modal(`<div style="text-align:center"><div style="font-size:44px">🎉</div><h3>Groupe créé !</h3><div class="small mut">Envoie ce code à tes potes :</div><div style="font-size:38px;font-weight:900;letter-spacing:6px;font-family:ui-monospace,monospace;margin:12px 0;color:var(--acc)">${esc(data.code)}</div><button class="btn" onclick="shareCode(${jsa(data.code)},${jsa(n)})">🔗 Partager le code</button></div>`); }
 function joinGroupBox(){ modal(`<h3>🔑 Rejoindre un groupe</h3><input id="gC" class="field" maxlength="6" placeholder="Code à 6 caractères" style="text-transform:uppercase;letter-spacing:4px;font-weight:900;text-align:center;font-size:22px"><button class="btn" onclick="joinGroup()">Rejoindre</button>`); setTimeout(()=>$("#gC")&&$("#gC").focus(),100); }
 async function joinGroup(){ const c=($("#gC").value||"").trim(); if(c.length<4){ toast("Code invalide"); return; } const {data,error}=await sb.rpc("join_group",{gcode:c}); if(error){ toast(/invalide/i.test(error.message)?"❌ Code invalide":"Erreur : "+error.message); return; } closeModal(); potes.sel=data.id; await loadPotes(true); confetti(50); toast("✅ Tu as rejoint « "+data.name+" »"); }
+function askLeave(id){ const g=(potes.groups||[]).find(x=>x.id===id); if(!g) return; confirmBox(`Quitter le groupe « ${esc(g.name)} » ?`,`leaveGroup(${jsa(id)})`); }
 async function leaveGroup(id){ await sb.from("group_members").delete().eq("group_id",id).eq("user_id",sbUser.id); potes.sel=null; await loadPotes(true); toast("Groupe quitté"); }
 async function shareCode(code,name){
   const txt=`Rejoins mon groupe « ${name} » sur Suivi Muscu 💪\nCode : ${code}\n${location.origin+location.pathname}`;
