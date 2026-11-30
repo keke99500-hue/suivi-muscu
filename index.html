@@ -570,7 +570,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261130170025"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261130170036"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -2644,7 +2644,7 @@ function viewSettings(){
   </div>
   <div class="note" style="text-align:center">Suivi Muscu · v11 · ${S.sessions.length} séances, ${S.weights.length} pesées</div>`;
   return subHeader("Réglages",prevTab)+`<div class="hscroll" style="margin-bottom:4px">${tabs.map(([k,l])=>`<button class="chip ${setTab===k?"on":""}" style="flex:none;padding:8px 14px" onclick="setTab='${k}';animateNext=true;render()">${l}</button>`).join("")}</div>`
-    +({look,home,ranks,general}[setTab]||look)+`<div class="note" style="text-align:center;margin-top:18px">Version ${BUILD.replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d).*/,"$3/$2 $4h$5")} · <a style="color:var(--acc);cursor:pointer" onclick="applyUpdate()">Recharger l'app</a></div>`;
+    +({look,home,ranks,general}[setTab]||look)+`<div class="note" style="text-align:center;margin-top:18px">Version ${(()=>{ const m=BUILD.match(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/); if(!m) return BUILD; const d=new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])); return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}); })()} · <a style="color:var(--acc);cursor:pointer" onclick="applyUpdate()">Recharger l'app</a></div>`;
 }
 function stepsBox(dayOffset){
   const off=dayOffset||0, d=new Date(); d.setDate(d.getDate()-off); const k=todayKey(d), cur=num((S.steps||{})[k]);
