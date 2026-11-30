@@ -435,7 +435,41 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 @keyframes dfbg{to{opacity:1}}
 @keyframes dfshock{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(28)}}
 @keyframes dfin{0%{opacity:0;transform:perspective(600px) scale(.2) rotateY(900deg)}70%{opacity:1;transform:perspective(600px) scale(1.12) rotateY(-12deg)}100%{opacity:1;transform:perspective(600px) scale(1) rotateY(0)}}
-.reduce .relic *,.reduce .relic{animation:none!important}
+
+/* ===== Défis v2 : page qui claque ===== */
+.df-hero{position:relative;overflow:hidden;margin:0 -16px 6px;padding:22px 20px 26px;text-align:center;background:radial-gradient(90% 70% at 50% 38%,hsl(var(--h) 85% 22%),transparent 70%),linear-gradient(180deg,#000,transparent)}
+.df-beam{position:absolute;left:50%;top:-40%;width:160%;height:160%;transform:translateX(-50%);background:conic-gradient(from 180deg at 50% 0%,transparent 160deg,hsl(var(--h) 100% 60% / .25) 175deg,rgba(255,255,255,.18) 180deg,hsl(var(--h) 100% 60% / .25) 185deg,transparent 200deg);animation:dfbeam 6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes dfbeam{from{transform:translateX(-50%) rotate(-7deg)}to{transform:translateX(-50%) rotate(7deg)}}
+.df-hero-k{position:relative;font-family:var(--hfont),sans-serif;font-size:15px;font-weight:700;color:hsl(var(--h) 100% 75%)}
+.df-hero-relic{position:relative;width:220px;height:220px;margin:6px auto 2px;display:grid;place-items:center}
+.df-ring{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 0 8px hsl(var(--h) 100% 60% / .7))}
+.df-ring-fill{animation:dfring 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes dfring{from{stroke-dashoffset:var(--C)}}
+.df-hero-n{display:block;text-align:center;justify-content:center;position:relative;margin:4px 0 0;font-size:40px;line-height:1;font-weight:800;color:#fff;text-shadow:0 0 30px hsl(var(--h) 100% 50% / .6)}
+.df-hero-lv{position:relative;font-size:14px;font-weight:600;color:hsl(var(--h) 100% 78%);margin-top:4px}
+.df-hero-rem{position:relative;font-family:var(--hfont),sans-serif;font-size:26px;font-weight:700;color:#fff;margin-top:12px;line-height:1.1}
+.df-hero-tag{text-align:center;position:relative;font-size:14px;color:#b9b9c2;margin:6px auto 0;max-width:30ch;font-style:italic}
+.df-go{position:relative;margin-top:16px;font-size:20px;background:linear-gradient(90deg,hsl(var(--h) 90% 50%),hsl(calc(var(--h) + 30) 95% 55%));border:0;color:#fff;box-shadow:0 8px 30px hsl(var(--h) 100% 50% / .45)}
+.relic.ghost .rl-body{filter:saturate(.75) brightness(.8)}
+.relic.ghost::after{content:"";position:absolute;inset:8%;clip-path:polygon(30% 2%,70% 2%,98% 30%,98% 70%,70% 98%,30% 98%,2% 70%,2% 30%);background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px);pointer-events:none}
+.df-score{display:flex;flex-direction:column;gap:8px;padding:14px 0 4px}
+.df-score b{font-family:var(--hfont),sans-serif;font-size:44px;font-weight:800;line-height:1}
+.df-score span{color:var(--mut);margin-left:6px;font-size:15px}
+.df-ticks{display:grid;grid-template-columns:repeat(45,1fr);gap:2px}
+.df-ticks i{height:12px;border-radius:2px;background:var(--line)}
+.df-ticks i.t1{background:hsl(var(--h) 90% 55%)}.df-ticks i.t2{background:#ffd24a}.df-ticks i.t3{background:linear-gradient(180deg,#fff,#c9b8ff);box-shadow:0 0 6px #fff}
+.df-shelf{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 14px;margin:0 -16px;padding-left:16px;scroll-snap-type:x mandatory}
+.df-ped{flex:none;scroll-snap-align:start;width:108px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 12px;border-radius:12px;color:var(--txt);background:linear-gradient(180deg,transparent 40%,hsl(var(--h) 60% 18% / .55));border:1px solid hsl(var(--h) 70% 45% / .35);position:relative}
+.df-ped::after{content:"";position:absolute;left:18%;right:18%;bottom:44px;height:10px;border-radius:50%;background:radial-gradient(hsl(var(--h) 100% 60% / .55),transparent 70%);filter:blur(3px)}
+.df-ped span{font-family:var(--hfont),sans-serif;font-size:14px;font-weight:700;line-height:1.05;text-align:center;margin-top:6px}
+.df-ped em{font-style:normal;font-size:11px;font-weight:700}.df-ped em.g1{color:#ff6a85}.df-ped em.g2{color:#ffd24a}.df-ped em.g3{background:linear-gradient(90deg,#ff3b6b,#fff23b,#3bff8a,#3bd8ff,#ff3bd2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.df-empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mut);text-align:center;font-size:14px}
+.defi-card{align-items:stretch;text-align:left;padding:12px}
+.defi-card .dc-top{display:flex;align-items:center;justify-content:space-between}
+.defi-card .dc-pct{font-family:var(--hfont),sans-serif;font-size:30px;font-weight:800;color:hsl(var(--h) 90% 70%);line-height:1}.defi-card .dc-pct small{font-size:15px;margin-left:1px}
+.defi-card .dc-rem{font-size:13px;color:var(--txt);font-weight:600;line-height:1.2}
+.defi-card .dl{font-size:12px}
+.reduce .relic *,.reduce .relic,.reduce .df-beam,.reduce .df-ring-fill{animation:none!important}
 </style>
 </head>
 <body>
@@ -1800,25 +1834,25 @@ function ronnieDays(){ const by={}; S.sessions.forEach(s=>{ const k=todayKey(new
   Object.entries(S.steps||{}).forEach(([k,v])=>{ by[k]=(by[k]||0)+Math.min(60,Math.round(num(v)/250)); }); return Object.values(by).filter(v=>v>=GAUGE[GAUGE.length-1].min).length; }
 const ULT=21; // 1re division du rang ultime
 const DEFIS=[
-  {id:"couronnes",n:()=>"Collectionneur de "+TIERS[7].n,d:()=>`Atteins le rang ultime (${TIERS[7].n}) dans plusieurs catégories.`,h:350,g:"crown",
+  {id:"couronnes",ex:null,rem:v=>`Encore ${v} catégorie${v>1?"s":""} au rang ultime`,tag:"Une couronne, c'est bien. Une collection, c'est une dynastie.",n:()=>"Collectionneur de "+TIERS[7].n,d:()=>`Atteins le rang ultime (${TIERS[7].n}) dans plusieurs catégories.`,h:350,g:"crown",
     v:()=>{ const r=allRanks(); return topCats().filter(c=>r[c.id].step>=ULT).length; },lv:[1,3,6],u:v=>`${v} catégorie${v>1?"s":""}`},
-  {id:"pantheon",n:()=>"Panthéon",d:()=>"Monte toutes tes catégories principales très haut : aucune faiblesse.",h:45,g:"star",
+  {id:"pantheon",ex:null,rem:(v,nx)=>`Monte toutes tes catégories à ${rankName(nx)}`,tag:"Pas de point faible. Nulle part.",n:()=>"Panthéon",d:()=>"Monte toutes tes catégories principales très haut : aucune faiblesse.",h:45,g:"star",
     v:()=>{ const r=allRanks(); return Math.min(...topCats().map(c=>r[c.id].step)); },lv:[15,18,21],u:v=>v<0?"une catégorie non classée":rankName(v),lvl:v=>`Toutes ≥ ${rankName(v)}`},
-  {id:"lever",n:()=>"Seigneur des leviers",d:()=>"Tiens un front lever complet, corps parfaitement à l'horizontale.",h:200,g:"lever",v:()=>maxVal("Front lever (sec)"),lv:[10,20,30],u:v=>`${fr(v)} s`},
-  {id:"planche",n:()=>"Apesanteur",d:()=>"Tiens une planche complète, sans les pieds, sans tricher.",h:165,g:"planche",v:()=>maxVal("Planche (sec)"),lv:[5,10,20],u:v=>`${fr(v)} s`},
-  {id:"victorian",n:()=>"Le Victorien",d:()=>"Tiens un victorian : la figure la plus dure du street workout.",h:275,g:"victorian",v:()=>maxVal("Victorian (sec)"),lv:[1,3,5],u:v=>`${fr(v)} s`},
-  {id:"croix",n:()=>"Croix de fer",d:()=>"Tiens une croix de fer aux anneaux.",h:215,g:"cross",v:()=>maxVal("Iron cross (sec)"),lv:[3,5,10],u:v=>`${fr(v)} s`},
-  {id:"unbras",n:()=>"Un bras, une légende",d:()=>"Enchaîne des tractions à un bras, strictes.",h:20,g:"onearm",v:()=>maxVal("Traction un bras"),lv:[1,3,5],u:v=>`${fr(v)} rep${v>1?"s":""}`},
-  {id:"centurion",n:()=>"Centurion",d:()=>"Fais un maximum de pompes en une seule série, sans pause.",h:5,g:"laurel",v:()=>maxVal("Pompes"),lv:[100,150,200],u:v=>`${fr(v)} pompes`},
-  {id:"force",n:()=>"Force pure",d:()=>"Squat à 2× ton poids, couché à 1,5×, soulevé de terre à 2,5× (1RM estimés).",h:0,g:"barbell",
+  {id:"lever",ex:"Front lever (sec)",rem:v=>`Encore ${fr(v)} s de front lever`,tag:"Le corps à l'horizontale, la gravité en PLS.",n:()=>"Seigneur des leviers",d:()=>"Tiens un front lever complet, corps parfaitement à l'horizontale.",h:200,g:"lever",v:()=>maxVal("Front lever (sec)"),lv:[10,20,30],u:v=>`${fr(v)} s`},
+  {id:"planche",ex:"Planche (sec)",rem:v=>`Encore ${fr(v)} s de planche`,tag:"Flotter au-dessus du sol. Littéralement.",n:()=>"Apesanteur",d:()=>"Tiens une planche complète, sans les pieds, sans tricher.",h:165,g:"planche",v:()=>maxVal("Planche (sec)"),lv:[5,10,20],u:v=>`${fr(v)} s`},
+  {id:"victorian",ex:"Victorian (sec)",rem:v=>`Encore ${fr(v)} s de victorian`,tag:"Une poignée d'humains sur Terre tiennent cette figure.",n:()=>"Le Victorien",d:()=>"Tiens un victorian : la figure la plus dure du street workout.",h:275,g:"victorian",v:()=>maxVal("Victorian (sec)"),lv:[1,3,5],u:v=>`${fr(v)} s`},
+  {id:"croix",ex:"Iron cross (sec)",rem:v=>`Encore ${fr(v)} s de croix de fer`,tag:"Les bras en croix, les anneaux qui tremblent, pas toi.",n:()=>"Croix de fer",d:()=>"Tiens une croix de fer aux anneaux.",h:215,g:"cross",v:()=>maxVal("Iron cross (sec)"),lv:[3,5,10],u:v=>`${fr(v)} s`},
+  {id:"unbras",ex:"Traction un bras",rem:v=>`Encore ${fr(v)} traction${v>1?"s":""} à un bras`,tag:"Un bras. Tout ton poids. Aucune excuse.",n:()=>"Un bras, une légende",d:()=>"Enchaîne des tractions à un bras, strictes.",h:20,g:"onearm",v:()=>maxVal("Traction un bras"),lv:[1,3,5],u:v=>`${fr(v)} rep${v>1?"s":""}`},
+  {id:"centurion",ex:"Pompes",rem:v=>`Encore ${fr(v)} pompes d'affilée`,tag:"Cent pompes sans poser le genou. Rome te regarde.",n:()=>"Centurion",d:()=>"Fais un maximum de pompes en une seule série, sans pause.",h:5,g:"laurel",v:()=>maxVal("Pompes"),lv:[100,150,200],u:v=>`${fr(v)} pompes`},
+  {id:"force",ex:"Squat",rem:v=>`Encore ${v} mouvement${v>1?"s":""} à valider`,tag:"Soulever deux fois son poids, c'est le ticket d'entrée.",n:()=>"Force pure",d:()=>"Squat à 2× ton poids, couché à 1,5×, soulevé de terre à 2,5× (1RM estimés).",h:0,g:"barbell",
     v:()=>[bwRatio("Squat")>=2,bwRatio("Développé couché")>=1.5,bwRatio("Soulevé de terre")>=2.5].filter(Boolean).length,lv:[1,2,3],u:v=>`${v}/3 mouvements`,lvl:v=>`${v} mouvement${v>1?"s":""} sur 3`},
-  {id:"club",n:()=>"Le Club",d:()=>"Total squat + couché + soulevé de terre (1RM estimés).",h:30,g:"plates",
+  {id:"club",ex:"Soulevé de terre",rem:v=>`Encore ${fr(v)} kg au total`,tag:"Le club n'accepte que les chiffres.",n:()=>"Le Club",d:()=>"Total squat + couché + soulevé de terre (1RM estimés).",h:30,g:"plates",
     v:()=>Math.round(bestFor("Squat")+bestFor("Développé couché")+bestFor("Soulevé de terre")),lv:[400,500,600],u:v=>`${fr(v)} kg`},
-  {id:"marathon",n:()=>"Phidippidès",d:()=>"Cours une très longue distance en une seule sortie.",h:185,g:"wing",v:()=>Math.round(longestRun()*10)/10,lv:[21.1,42.2,80],u:v=>`${fr1(v)} km`,lvl:v=>v===21.1?"Semi-marathon":v===42.2?"Marathon":"Ultra 80 km"},
-  {id:"discipline",n:()=>"Discipline de fer",d:()=>"Entraîne-toi chaque semaine, sans en sauter une seule.",h:240,g:"hourglass",v:()=>weekStreakAll(),lv:[26,52,104],u:v=>`${v} semaines d'affilée`,lvl:v=>v===26?"6 mois":v===52?"1 an":"2 ans"},
-  {id:"atlas",n:()=>"Atlas",d:()=>"Cumule un tonnage colossal sur toutes tes séances.",h:120,g:"globe",v:()=>Math.round(totalTonnage()),lv:[250000,1000000,5000000],u:v=>v>=1e6?`${fr1(v/1e6)} M kg`:`${fr(Math.round(v/1000))} t`,lvl:v=>v>=1e6?`${v/1e6} million${v>1e6?"s":""} de kg`:`${v/1000} tonnes`},
-  {id:"eternel",n:()=>"Immortel",d:()=>"Monte ton niveau d'XP au sommet.",h:290,g:"infinity",v:()=>levelOf(computeXP().total).L,lv:[50,75,100],u:v=>`niveau ${v}`,lvl:v=>`Niveau ${v}`},
-  {id:"ronnie",n:()=>"Yeah buddy !",d:()=>"Atteins le palier Ronnie Coleman de la jauge d'activité.",h:10,g:"bull",v:()=>ronnieDays(),lv:[1,10,50],u:v=>`${v} jour${v>1?"s":""}`,lvl:v=>`${v} jour${v>1?"s":""}`}
+  {id:"marathon",ex:"Course",rem:v=>`Encore ${fr1(v)} km en une sortie`,tag:"42,195 km. La légende dit que le premier est mort à l'arrivée.",n:()=>"Phidippidès",d:()=>"Cours une très longue distance en une seule sortie.",h:185,g:"wing",v:()=>Math.round(longestRun()*10)/10,lv:[21.1,42.2,80],u:v=>`${fr1(v)} km`,lvl:v=>v===21.1?"Semi-marathon":v===42.2?"Marathon":"Ultra 80 km"},
+  {id:"discipline",ex:null,rem:v=>`Encore ${v} semaine${v>1?"s":""} sans en rater une`,tag:"La motivation s'en va. La discipline reste.",n:()=>"Discipline de fer",d:()=>"Entraîne-toi chaque semaine, sans en sauter une seule.",h:240,g:"hourglass",v:()=>weekStreakAll(),lv:[26,52,104],u:v=>`${v} semaines d'affilée`,lvl:v=>v===26?"6 mois":v===52?"1 an":"2 ans"},
+  {id:"atlas",ex:null,rem:v=>`Encore ${v>=1e6?fr1(v/1e6)+" M":fr(Math.round(v/1000))+" t"} à soulever`,tag:"Porter le monde, une série après l'autre.",n:()=>"Atlas",d:()=>"Cumule un tonnage colossal sur toutes tes séances.",h:120,g:"globe",v:()=>Math.round(totalTonnage()),lv:[250000,1000000,5000000],u:v=>v>=1e6?`${fr1(v/1e6)} M kg`:`${fr(Math.round(v/1000))} t`,lvl:v=>v>=1e6?`${v/1e6} million${v>1e6?"s":""} de kg`:`${v/1000} tonnes`},
+  {id:"eternel",ex:null,rem:v=>`Encore ${v} niveau${v>1?"x":""}`,tag:"Les titres passent. Les immortels restent.",n:()=>"Immortel",d:()=>"Monte ton niveau d'XP au sommet.",h:290,g:"infinity",v:()=>levelOf(computeXP().total).L,lv:[50,75,100],u:v=>`niveau ${v}`,lvl:v=>`Niveau ${v}`},
+  {id:"ronnie",ex:null,rem:v=>`Encore ${v} jour${v>1?"s":""} au palier Ronnie`,tag:"Light weight, baby.",n:()=>"Yeah buddy !",d:()=>"Atteins le palier Ronnie Coleman de la jauge d'activité.",h:10,g:"bull",v:()=>ronnieDays(),lv:[1,10,50],u:v=>`${v} jour${v>1?"s":""}`,lvl:v=>`${v} jour${v>1?"s":""}`}
 ];
 const DEF_LV=["I","II","III"], DEF_LVN=["Rubis","Or impérial","Prisme"];
 function defiState(D){ const v=D.v(); let l=0; D.lv.forEach((t,i)=>{ if(v>=t) l=i+1; }); const nx=D.lv[l], lo=l?D.lv[l-1]:0;
@@ -1851,7 +1885,7 @@ function relic(D,l,size,opts={}){
   const lvl=Math.max(0,Math.min(3,l)), locked=lvl===0, name=D.n();
   const frame=[["#3a3a42","#16161a","#5a5a66"],[`hsl(${h} 90% 62%)`,"#3a0010","#ff3355"],["#fff3b0","#a8650a","#ffd24a"],["#fff","#7a7aff","#ffffff"]][lvl];
   const ring=lvl>=1&&!opts.small?`<svg class="rl-runes" viewBox="0 0 100 100"><defs><path id="${id}c" d="M50,50 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0"/></defs><text font-size="5.2" font-weight="700" letter-spacing="2.2" fill="${lvl===3?"#fff":frame[0]}" opacity=".75"><textPath href="#${id}c">${esc((name+" · DÉFI ").toUpperCase().repeat(3))}</textPath></text></svg>`:"";
-  return `<div class="relic lv${lvl}${opts.small?" sm":""}${opts.tilt?" tilt":""}" style="--h:${h};width:${size}px;height:${size}px">
+  return `<div class="relic lv${lvl}${opts.small?" sm":""}${opts.tilt?" tilt":""}${opts.ghost?" ghost":""}" style="--h:${h};width:${size}px;height:${size}px">
     ${lvl>=1?`<div class="rl-aura"></div>`:""}${lvl>=2&&!opts.small||lvl===3?`<div class="rl-rays"></div>`:""}
     ${ring}
     <div class="rl-body">
@@ -1871,19 +1905,42 @@ function relic(D,l,size,opts={}){
     ${lvl>=1&&!opts.small?`<div class="rl-sparks">${Array.from({length:lvl*6},(_,i)=>`<i style="--x:${Math.round(Math.random()*100)}%;--d:${(Math.random()*3).toFixed(2)}s;--t:${(2.4+Math.random()*2).toFixed(2)}s"></i>`).join("")}</div>`:""}
   </div>`;
 }
+function defiRem(D,st){ if(st.nx==null) return "Complété"; return D.rem(D.id==="pantheon"?st.nx:Math.max(0,Math.round((st.nx-Math.max(0,st.v))*10)/10),st.nx); }
+function defiGo(id){ const D=DEFIS.find(x=>x.id===id); closeModal(); if(!S.current) startWorkout(); if(D&&D.ex&&!S.current.exercises.some(e=>e.name===D.ex)) addEx(D.ex); go("seance"); }
 function viewDefis(){
   S.defSeen=S.defSeen||{};
   const st=DEFIS.map(D=>({D,s:defiState(D)})), got=st.reduce((a,x)=>a+x.s.l,0), max=DEFIS.length*3;
   const pending=defiChanges();
   if(pending.length) afterRender.push(()=>setTimeout(()=>playRanks(pending),350));
-  return `<div class="card defi-head"><div><div class="small mut">Défis accomplis</div><div class="big">${got}<span class="mut" style="font-size:20px"> / ${max}</span></div></div>
-    <div class="small mut" style="max-width:55%;text-align:right">Les exploits les plus rares. 3 niveaux par défi : Rubis, Or impérial, Prisme.</div></div>
-  <div class="defi-grid">${st.sort((a,b)=>b.s.l-a.s.l||b.s.pct-a.s.pct).map(({D,s})=>`<button class="defi-card${s.l?" on":""}" style="--h:${D.h}" onclick="defiDetail('${D.id}')">
-    ${relic(D,s.l,96,{small:true})}
+  // prochain exploit : le défi en cours le plus avancé (on privilégie ceux qui ont un exo à faire)
+  const open=st.filter(x=>x.s.nx!=null).sort((a,b)=>(b.s.pct+(b.D.ex?8:0))-(a.s.pct+(a.D.ex?8:0)));
+  const F=open[0], owned=st.filter(x=>x.s.l>0).sort((a,b)=>b.s.l-a.s.l);
+  const ring=(pct,r)=>{ const C=2*Math.PI*r; return `<svg class="df-ring" viewBox="0 0 200 200"><circle cx="100" cy="100" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle cx="100" cy="100" r="${r}" fill="none" stroke="url(#dfrg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 100 100)" class="df-ring-fill" style="--C:${C}"/><defs><linearGradient id="dfrg"><stop offset="0" stop-color="hsl(var(--h) 100% 65%)"/><stop offset="1" stop-color="#fff"/></linearGradient></defs></svg>`; };
+  const ticks=st.flatMap(x=>[1,2,3].map(i=>`<i class="${x.s.l>=i?"t"+i:""}" style="--h:${x.D.h}"></i>`)).join("");
+  const hero=F?`<div class="df-hero" style="--h:${F.D.h}">
+      <div class="df-beam"></div>
+      <div class="df-hero-k">Prochain exploit</div>
+      <div class="df-hero-relic">${ring(F.s.pct,92)}${relic(F.D,Math.min(3,F.s.l+1),150,{ghost:true})}</div>
+      <h2 class="df-hero-n">${esc(F.D.n())}</h2>
+      <div class="df-hero-lv">${DEF_LVN[F.s.l]} · niveau ${DEF_LV[F.s.l]}</div>
+      <div class="df-hero-rem">${esc(defiRem(F.D,F.s))}</div>
+      <div class="df-hero-tag">${esc(F.D.tag)}</div>
+      ${F.D.ex?`<button class="btn df-go" onclick="defiGo('${F.D.id}')">Aller le chercher</button>`:`<button class="btn df-go" onclick="go('seance')">Lancer une séance</button>`}
+    </div>`:`<div class="df-hero" style="--h:45"><div class="df-beam"></div><div class="df-hero-k">Tout est accompli</div><h2 class="df-hero-n">Légende absolue</h2><div class="df-hero-tag">Tu as tout débloqué. Il ne reste plus personne à battre.</div></div>`;
+  const shelf=owned.length?`<div class="df-shelf">${owned.map(({D,s})=>`<button class="df-ped" style="--h:${D.h}" onclick="defiDetail('${D.id}')">${relic(D,s.l,78,{small:true})}<span>${esc(D.n())}</span><em class="g${s.l}">${DEF_LVN[s.l-1]}</em></button>`).join("")}</div>`
+    :`<div class="df-empty">Ta vitrine est vide. Le premier trophée est toujours le plus dur à aller chercher.</div>`;
+  return `${hero}
+  <div class="df-score"><div><b>${got}</b><span>/ ${max} niveaux de défis</span></div><div class="df-ticks">${ticks}</div></div>
+  <h2>Ta vitrine</h2>${shelf}
+  <h2>Tous les défis</h2>
+  <div class="defi-grid">${st.filter(x=>x.s.l<3).sort((a,b)=>b.s.pct-a.s.pct).map(({D,s})=>`<button class="defi-card${s.l?" on":""}" style="--h:${D.h}" onclick="defiDetail('${D.id}')">
+    <div class="dc-top">${relic(D,s.l,74,{small:true})}<div class="dc-pct">${Math.round(s.pct)}<small>%</small></div></div>
     <b>${esc(D.n())}</b>
-    <span class="dl">${s.l?`${DEF_LVN[s.l-1]} · ${DEF_LV[s.l-1]}`:"Verrouillé"}</span>
-    ${s.nx!=null?`<div class="bar"><i style="width:${s.pct}%"></i></div><span class="small mut">${esc(D.u(s.v))} / ${esc(D.lvl?D.lvl(s.nx):D.u(s.nx))}</span>`:`<span class="small" style="color:#fff">Complété</span>`}
-  </button>`).join("")}</div>`;
+    <span class="dl">Vers ${DEF_LVN[s.l]}</span>
+    <div class="bar"><i style="width:${s.pct}%"></i></div>
+    <span class="dc-rem">${esc(defiRem(D,s))}</span>
+  </button>`).join("")}</div>
+  ${st.some(x=>x.s.l===3)?`<div class="note" style="text-align:center">Les défis complétés au niveau Prisme brillent dans ta vitrine.</div>`:""}`;
 }
 function defiDetail(id){
   const D=DEFIS.find(x=>x.id===id), s=defiState(D);
@@ -1892,7 +1949,9 @@ function defiDetail(id){
     <div class="small mut" style="text-align:center">${esc(D.d())}</div>
     <div class="defi-ladder">${D.lv.map((t,i)=>`<div class="${s.l>i?"ok":""}"><span class="gem g${i+1}"></span><b>${DEF_LVN[i]}</b><span>${esc(D.lvl?D.lvl(t):D.u(t))}</span>${s.l>i?`<i>✓</i>`:""}</div>`).join("")}</div>
     <div class="small mut" style="text-align:center;margin-top:10px">Ton record : <b style="color:var(--txt)">${esc(D.u(s.v))}</b></div>
-    <button class="btn sec" style="margin-top:14px" onclick="closeModal()">Fermer</button></div>`);
+    ${s.nx!=null?`<div class="df-hero-rem" style="text-align:center;margin-top:12px">${esc(defiRem(D,s))}</div><button class="btn" style="margin-top:10px" onclick="defiGo('${D.id}')">${D.ex?"Aller le chercher":"Lancer une séance"}</button>`:""}
+    <div class="df-hero-tag" style="margin-top:12px">${esc(D.tag)}</div>
+    <button class="btn sec" style="margin-top:12px" onclick="closeModal()">Fermer</button></div>`);
   setTimeout(bindTilt,50);
 }
 function bindTilt(){ document.querySelectorAll(".relic.tilt").forEach(el=>{ const f=(x,y)=>{ el.style.setProperty("--rx",(y*-16).toFixed(1)+"deg"); el.style.setProperty("--ry",(x*18).toFixed(1)+"deg"); el.style.setProperty("--px",((x+1)*50).toFixed(0)+"%"); };
