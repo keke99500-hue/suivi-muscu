@@ -1246,9 +1246,9 @@ const RANK_THEMES={
   sparta:{l:"Spartiate",d:"De l'hilote à Léonidas",tiers:[
     {n:"Hilote",c:"#a89a86",c2:"#2e2a24"},{n:"Périèque",c:"#c98b4e",c2:"#4a2a10"},{n:"Éphèbe",c:"#e0a85a",c2:"#5a3a10"},{n:"Hoplite",c:"#f0b850",c2:"#5a3800"},
     {n:"Lochage",c:"#ff7a4a",c2:"#4a1000"},{n:"Polémarque",c:"#ff4040",c2:"#4a0006"},{n:"Les 300",c:"#ff2a2a",c2:"#2a0000"},{n:"Léonidas",c:"#ffc93a",c2:"#e5202e",ultime:true,fixed:true}]},
-  reinc:{l:"Réincarnation",d:"Du rang F au Vrai Seigneur démon",tiers:[
+  reinc:{l:"Réincarnation",d:"Du rang F à Raphaël",tiers:[
     {n:"Rang F",c:"#9fb3a8",c2:"#1e2a24"},{n:"Rang D",c:"#5fd88a",c2:"#0b3a1e"},{n:"Rang B",c:"#3fd4d4",c2:"#063a3a"},{n:"Rang A",c:"#5b9dff",c2:"#0d2160"},
-    {n:"Spécial A",c:"#b06bff",c2:"#2c0b5c"},{n:"Désastre",c:"#ff7a2e",c2:"#4a1600"},{n:"Seigneur démon",c:"#ff2448",c2:"#2a0008"},{n:"Vrai Seigneur démon",c:"#c9a0ff",c2:"#ffd24a",ultime:true,fixed:true}]},
+    {n:"Spécial A",c:"#b06bff",c2:"#2c0b5c"},{n:"Désastre",c:"#ff7a2e",c2:"#4a1600"},{n:"Grand Sage",c:"#4fe3ff",c2:"#03283a"},{n:"Raphaël",c:"#eaf6ff",c2:"#ffd24a",ultime:true,fixed:true}]},
   cosmos:{l:"Cosmique",d:"De l'astéroïde au trou noir",tiers:[
     {n:"Astéroïde",c:"#b0b6c3",c2:"#3a3d44"},{n:"Lune",c:"#f4f1c9",c2:"#8a855a"},{n:"Planète",c:"#4fd1c5",c2:"#145c57"},{n:"Étoile",c:"#ffd75e",c2:"#a8740c"},
     {n:"Nébuleuse",c:"#ff7ad9",c2:"#6a1a5a"},{n:"Galaxie",c:"#a58bff",c2:"#33207a"},{n:"Trou noir",c:"#ff8a3d",c2:"#5a1d00"},{n:"Big Bang",c:"#ff7ae0",c2:"#3a0a7a",ultime:true}]},
@@ -1394,12 +1394,14 @@ function drawReinc(t,T,id){
     `<path d="M50,26 L66,44 L58,72 L42,72 L34,44Z" fill="url(#${id}c)" stroke="${c}" stroke-width="1.8"/><path d="M34,44 L66,44 M50,26 L46,44 L50,72 L54,44Z" stroke="#fff" stroke-width=".9" fill="none" opacity=".4"/>`,
     `<path d="${star(4,24,9,-90)}" fill="url(#${id}c)" stroke="${c}" stroke-width="1.6"/><circle cx="50" cy="50" r="6" fill="#fff" opacity=".85"/>`,
     `<path d="${star(6,25,11,-90)}" fill="url(#${id}c)" stroke="${c}" stroke-width="1.6"/><circle cx="50" cy="50" r="7" fill="#fff3c0"/><circle cx="50" cy="50" r="12" fill="none" stroke="#fff" stroke-width=".8" opacity=".5"/>`,
-    `<path d="M33,40 C26,30 26,22 30,16 C32,26 38,30 42,32 M67,40 C74,30 74,22 70,16 C68,26 62,30 58,32" fill="#1a0004" stroke="${c}" stroke-width="1.6"/><path d="${poly(8,20,-90)}" fill="url(#${id}c)" stroke="${c}" stroke-width="1.8"/><path d="M42,50 Q50,44 58,50 Q50,56 42,50Z" fill="#ff2448"/><circle cx="50" cy="50" r="2.4" fill="#000"/>`,
-    `<path d="M32,38 C24,26 25,18 30,12 C31,24 38,29 43,31 M68,38 C76,26 75,18 70,12 C69,24 62,29 57,31" fill="#120a20" stroke="${gold}" stroke-width="1.6"/><path d="M38,30 L41,20 L46,26 L50,16 L54,26 L59,20 L62,30Z" fill="${gold}" stroke="#7a5200" stroke-width="1"/><path d="${poly(8,21,-90)}" fill="url(#${id}c)" stroke="${gold}" stroke-width="2"/><path d="${star(8,16,7,-90)}" fill="none" stroke="#fff" stroke-width=".9" opacity=".6"/><path d="M42,51 Q50,45 58,51 Q50,57 42,51Z" fill="${gold}"/><circle cx="50" cy="51" r="2.4" fill="#2a0a4a"/>`
+    // Grand Sage : œil d'analyse dans un hexagramme, anneaux de balayage
+    `<path d="${star(6,24,13.9,-90)}" fill="none" stroke="${c}" stroke-width="1.2" opacity=".8"/><circle cx="50" cy="50" r="17" fill="url(#${id}c)" stroke="${c}" stroke-width="1.6"/><path d="M36,50 Q50,38 64,50 Q50,62 36,50Z" fill="#021820" stroke="${c}" stroke-width="1.4"/><circle cx="50" cy="50" r="5.2" fill="${c}"/><circle cx="50" cy="50" r="2" fill="#fff"/><path d="M50,22 A28,28 0 0,1 76,40" fill="none" stroke="#fff" stroke-width="1.4" opacity=".7"/><path d="M24,60 A28,28 0 0,0 40,76" fill="none" stroke="#fff" stroke-width="1.4" opacity=".5"/>`,
+    // Raphaël : archange de la sagesse — halo, six ailes, œil radieux
+    `<ellipse cx="50" cy="15" rx="13" ry="3.6" fill="none" stroke="#ffd24a" stroke-width="2"/><g>${[1,-1].map(k=>`<g transform="translate(50 0) scale(${k},1) translate(-50 0)"><path d="M56,46 C64,30 78,20 94,16 C88,24 86,28 90,31 C82,33 80,37 85,40 C77,42 75,46 80,49 C72,51 66,54 58,54 Z" fill="#eef6ff" stroke="#ffd24a" stroke-width="1.1"/><path d="M62,44 C70,36 78,30 88,26 M64,48 C72,44 78,41 84,39" stroke="#9cc8ff" stroke-width=".8" fill="none"/></g>`).join("")}</g><path d="${star(8,24,10,-90)}" fill="url(#${id}c)" stroke="#ffd24a" stroke-width="1.4"/><circle cx="50" cy="50" r="12" fill="#fff" opacity=".95"/><path d="M40,50 Q50,42 60,50 Q50,58 40,50Z" fill="#cfeaff" stroke="#ffd24a" stroke-width="1"/><circle cx="50" cy="50" r="3.6" fill="#1b5fff"/><circle cx="50" cy="50" r="1.4" fill="#fff"/><path d="M50,30 L50,24 M50,70 L50,76" stroke="#ffd24a" stroke-width="1.4"/>`
   ][t];
   const outerR=t>=4?44:42;
-  const art=`<defs><radialGradient id="${id}c" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${t===7?"#c9a0ff":c}"/><stop offset="1" stop-color="${t===7?"#3a0a6a":T.c2}"/></radialGradient>
-    <radialGradient id="${id}bg" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="${t===7?"#2a0a4a":T.c2}"/><stop offset="1" stop-color="#050507"/></radialGradient></defs>
+  const art=`<defs><radialGradient id="${id}c" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${t===7?"#bfe6ff":c}"/><stop offset="1" stop-color="${t===7?"#1b5fff":T.c2}"/></radialGradient><linearGradient id="${id}w" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d6ecff"/><stop offset="1" stop-color="#8fc4ff"/></linearGradient>
+    <radialGradient id="${id}bg" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="${t===7?"#0d2a66":T.c2}"/><stop offset="1" stop-color="#050507"/></radialGradient></defs>
     <circle cx="50" cy="50" r="46" fill="url(#${id}bg)" stroke="${t===7?gold:c}" stroke-width="2.6"/>
     <circle cx="50" cy="50" r="${outerR}" fill="none" stroke="${c}" stroke-width=".9" opacity=".7"/>
     ${runes(outerR,t>=2?36:24,4,1.1,.8)}
