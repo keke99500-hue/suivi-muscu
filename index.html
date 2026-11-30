@@ -415,6 +415,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 .relic .rl-sparks{position:absolute;inset:-10%;pointer-events:none}
 .relic .rl-sparks i{position:absolute;left:var(--x);bottom:10%;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff,0 0 12px hsl(var(--h) 100% 70%);opacity:0;animation:rlspark var(--t) ease-out var(--d) infinite}
 .relic.sm .rl-aura{inset:-10%;filter:blur(9px)}
+.relic.sm,.relic.sm *{animation:none!important}
 @keyframes rlspin{to{transform:rotate(360deg)}}
 @keyframes rlsweep{0%,55%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
 @keyframes rlbreath{0%,100%{opacity:.7}50%{opacity:1}}
@@ -537,11 +538,13 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 .wk-badge{color:#ffd24a;font-weight:800}
 .wk-rew{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px}.wk-rew b{color:#ffd24a}
 .defi-card.secret{border-style:dashed;background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(255,255,255,.02) 10px 20px),var(--card)}
-.sec-q{width:74px;height:74px;display:grid;place-items:center;font-family:var(--hfont),sans-serif;font-size:44px;font-weight:800;color:var(--mut);clip-path:polygon(30% 2%,70% 2%,98% 30%,98% 70%,70% 98%,30% 98%,2% 70%,2% 30%);background:#16161a;animation:secq 2.4s ease-in-out infinite}
-@keyframes secq{0%,100%{color:#55555f}50%{color:#9a9aa8;text-shadow:0 0 12px #fff4}}
+.sec-q{color:#9a9aa8;will-change:opacity;width:74px;height:74px;display:grid;place-items:center;font-family:var(--hfont),sans-serif;font-size:44px;font-weight:800;color:var(--mut);clip-path:polygon(30% 2%,70% 2%,98% 30%,98% 70%,70% 98%,30% 98%,2% 70%,2% 30%);background:#16161a;animation:secq 2.4s ease-in-out infinite}
+@keyframes secq{0%,100%{opacity:.55}50%{opacity:1}}
 .reduce .df-hero-relic .relic,.reduce .df-hero::before,.reduce .sec-q,.reduce .wk-bar i{animation:none!important}
 .reduce .relic *,.reduce .relic,.reduce .df-beam,.reduce .df-ring-fill{animation:none!important}
 .upd-bar{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:14px;background:#141418;border:1px solid var(--acc);box-shadow:0 10px 30px rgba(0,0,0,.5);font-weight:600;animation:inUp .4s both}.upd-bar span{flex:1}.upd-bar button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:700;font-family:var(--hfont),sans-serif;font-size:16px}
+.offscreen,.offscreen *{animation-play-state:paused!important}
+.rl-aura,.rl-rays,.rl-runes,.rl-foil,.rl-sweep,.df-beam,.df-hero-relic .relic,.rl-sparks i,.pod-crown,.lvb .lv-spin,.lvb .lv-spin-r,.lvb .lv-pulse{will-change:transform}
 </style>
 </head>
 <body>
@@ -553,7 +556,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261130160158"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261130161054"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -1283,7 +1286,10 @@ function ultimeFX(id,T){
   const orbit=[0,1.5,3,4.5].map((b,i)=>`<g><path d="M0,-4 L1,-1 L4,0 L1,1 L0,4 L-1,1 L-4,0 L-1,-1Z" fill="#fff"/><animateMotion dur="6s" begin="-${b}s" repeatCount="indefinite" path="M50,-14 A64,64 0 1,1 49.9,-14"/></g>`).join("");
   return {back,front:orbit};
 }
-function emblem(t,size,mys,div,shapeKey,themeKey){
+// Petits emblèmes (cartes, listes, classement) : version figée, sans animation SVG — gros gain de batterie
+const stillSVG=h=>h.replace(/<animate(Transform|Motion)?\b[^>]*\/>/g,"");
+function emblem(t,size,mys,div,shapeKey,themeKey){ const h=emblemRaw(t,size,mys,div,shapeKey,themeKey); return size<72?stillSVG(h):h; }
+function emblemRaw(t,size,mys,div,shapeKey,themeKey){
   const key=themeKey||S.settings.rankTheme||"classic";
   if(key==="classic"||t<0||mys) return classicEmblem(t,size,mys,div,key==="classic"?shapeKey:"medal");
   const th=RANK_THEMES[key], T=th.tiers[t], id="e"+(++embN);
@@ -1673,6 +1679,7 @@ function render(){
   }
   renderTimer();
   const q=afterRender.splice(0); q.forEach(f=>{ try{ f(); }catch(e){} });
+  if(typeof watchAnims==="function") setTimeout(watchAnims,0);
 }
 const afterRender=[];
 function countUps(root){
@@ -3013,6 +3020,10 @@ if(CFG){
   setTimeout(()=>checkUpdate(true),2500); setInterval(()=>checkUpdate(false),4*60*1000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(false); });
 }
+/* ---------- Économie de batterie : animations en pause hors écran ---------- */
+const animIO="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{ const el=e.target; el.classList.toggle("offscreen",!e.isIntersecting); if(el.pauseAnimations){ try{ e.isIntersecting?el.unpauseAnimations():el.pauseAnimations(); }catch(_){} } }),{rootMargin:"80px"}):null;
+function watchAnims(){ if(!animIO) return; animIO.disconnect(); document.querySelectorAll("#app svg,.relic,.lvb,.rk-card .glow,.df-beam").forEach(el=>animIO.observe(el)); }
+document.addEventListener("visibilitychange",()=>{ document.querySelectorAll("svg").forEach(s=>{ try{ document.hidden?s.pauseAnimations():s.unpauseAnimations(); }catch(_){} }); });
 /* ---------- Mises à jour rapides ---------- */
 var swReg=null, updShown=false;
 async function checkUpdate(atStart){
