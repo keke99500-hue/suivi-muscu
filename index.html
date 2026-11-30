@@ -196,11 +196,11 @@ nav button.on.bump svg{animation:bump .45s cubic-bezier(.2,1.6,.4,1)}
 .gauge-card{position:relative;overflow:hidden;text-align:center;padding:16px 14px 14px}
 .gauge-card .bgglow{position:absolute;inset:-30% -20% auto;height:90%;background:radial-gradient(circle,var(--gc) 0%,transparent 65%);opacity:.22;pointer-events:none;transition:background .4s}
 .gauge{position:relative;width:270px;height:225px;margin:0 auto}
-.gauge svg{position:absolute;inset:0}
+.gauge>svg{position:absolute;inset:0}.gauge .gico svg{position:static}
 .garc{animation:sweep 1.6s cubic-bezier(.2,.8,.2,1) both .15s}
 @keyframes sweep{from{stroke-dashoffset:var(--len)}}
 .gauge .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:6px}
-.gauge .emo{font-size:58px;line-height:1;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+.gauge .emo{font-size:58px;line-height:1;display:flex;margin-bottom:2px;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
 @keyframes bob{50%{transform:translateY(-7px) rotate(-5deg)}}
 .gauge .tn{font-size:23px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;margin-top:6px;text-shadow:0 0 22px var(--gc)}
 .gauge .sc{font-size:12px;color:var(--mut);font-weight:700}
@@ -315,7 +315,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .theme-tile b{font-size:14px;display:block;position:relative}
 .theme-tile span{font-size:11px;opacity:.8;position:relative}
 .gauge.compact{width:220px;height:184px}
-.gauge.compact svg{transform:scale(.815);transform-origin:top left}
+.gauge.compact>svg{transform:scale(.815);transform-origin:top left}
 .gauge.compact .emo{font-size:44px}.gauge.compact .tn{font-size:19px}
 
 /* ===== Classements ===== */
@@ -375,7 +375,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 .exhead b{font-size:21px;font-weight:700}
 .hist .t b{font-size:19px;font-weight:700}
 .gtitle{font-family:var(--hfont),sans-serif;font-size:19px;font-weight:700;color:var(--txt);text-align:left}
-.gauge .tn{font-size:40px;font-weight:800;text-transform:none;letter-spacing:0;text-shadow:none;line-height:1}
+.gauge .tn{font-size:36px;font-weight:800;text-transform:none;letter-spacing:0;text-shadow:none;line-height:1}
 .gauge .sc{font-size:16px}
 .gphrase{font-style:normal}
 .meal-t{font-family:var(--hfont),sans-serif;font-size:19px;font-weight:700}
@@ -732,6 +732,29 @@ const GAUGE=[
   {min:950,n:"Mythique",e:"🐐",c:"#b05cff",t:["LE GOAT. La salle va porter ton nom.","Les dieux grecs prennent des notes.","Hercule a demandé ton programme."]},
   {min:1300,n:"Ronnie Coleman",e:"🏋️",c:"#18d4e8",t:["YEAH BUDDYYY !","LIGHT WEIGHT BABY !","Ain't nothin' but a peanut.","8 fois Mr. Olympia, et maintenant toi.","Tout le monde veut être bodybuilder, mais personne veut soulever lourd. Sauf toi."]}
 ];
+/* Pictos de la jauge d'activité (trait, couleur du palier) */
+function gaugeIcon(i,c,size){
+  const sw='stroke="'+c+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"', f='fill="'+c+'"';
+  const I=[
+    // Sédentaire : canapé
+    `<path d="M10,30 L10,22 C10,19 12,17 15,17 L33,17 C36,17 38,19 38,22 L38,30" ${sw}/><path d="M6,26 C6,24 7,23 9,23 C11,23 12,24 12,26 L12,30 L36,30 L36,26 C36,24 37,23 39,23 C41,23 42,24 42,26 L42,34 L6,34 Z" ${sw}/><path d="M9,34 L9,38 M39,34 L39,38" ${sw}/><path d="M24,17 L24,30" ${sw} opacity=".45"/>`,
+    // Actif : empreintes de pas
+    `<path d="M15,30 C11,30 10,24 11,19 C12,13 15,10 18,11 C21,12 21,17 20,22 C19,27 18,30 15,30 Z" ${f} opacity=".9"/><ellipse cx="16.5" cy="35" rx="3.2" ry="3.6" ${f} opacity=".9"/><path d="M32,22 C28,22 27,16 28,11 C29,5 32,2 35,3 C38,4 38,9 37,14 C36,19 35,22 32,22 Z" ${f}/><ellipse cx="33.5" cy="27" rx="3.2" ry="3.6" ${f}/>`,
+    // Sportif : haltère
+    `<path d="M14,24 L34,24" ${sw} stroke-width="3.4"/><rect x="8" y="15" width="6" height="18" rx="2" ${sw}/><rect x="34" y="15" width="6" height="18" rx="2" ${sw}/><path d="M4,19 L4,29 M44,19 L44,29" ${sw}/>`,
+    // Machine : engrenage + éclair
+    `<path d="M24,6 L27,6 L28,11 L32,13 L36,10 L39,13 L36,17 L38,21 L43,22 L43,26 L38,27 L36,31 L39,35 L36,38 L32,35 L28,37 L27,42 L21,42 L20,37 L16,35 L12,38 L9,35 L12,31 L10,27 L5,26 L5,22 L10,21 L12,17 L9,13 L12,10 L16,13 L20,11 L21,6 Z" ${sw} stroke-width="2.2"/><path d="M26,15 L19,26 L24,26 L22,33 L29,22 L24,22 Z" ${f}/>`,
+    // Légende : flamme
+    `<path d="M24,43 C15,43 10,37 10,30 C10,22 16,18 17,10 C21,13 23,17 23,21 C25,18 27,15 27,10 C34,15 38,22 38,30 C38,37 33,43 24,43 Z" ${sw}/><path d="M24,43 C20,43 18,40 18,37 C18,33 21,31 22,27 C24,29 25,31 25,33 C26,32 27,30 27,29 C29,31 30,34 30,37 C30,40 28,43 24,43 Z" ${f}/>`,
+    // Méga Légende : couronne
+    `<path d="M8,34 L6,15 L16,23 L24,10 L32,23 L42,15 L40,34 Z" ${sw}/><path d="M8,39 L40,39" ${sw}/><circle cx="6" cy="14" r="2.4" ${f}/><circle cx="24" cy="9" r="2.4" ${f}/><circle cx="42" cy="14" r="2.4" ${f}/><circle cx="24" cy="28" r="2.6" ${f}/>`,
+    // Mythique : tête de chèvre (GOAT)
+    `<path d="M17,15 C12,10 8,10 5,13 C9,13 12,16 14,20" ${sw}/><path d="M31,15 C36,10 40,10 43,13 C39,13 36,16 34,20" ${sw}/><path d="M16,17 C16,14 20,12 24,12 C28,12 32,14 32,17 L31,27 C30,33 28,37 24,39 C20,37 18,33 17,27 Z" ${sw}/><path d="M12,21 L16,22 M36,21 L32,22" ${sw}/><circle cx="20.5" cy="22" r="1.6" ${f}/><circle cx="27.5" cy="22" r="1.6" ${f}/><path d="M22,39 L24,45 L26,39" ${sw}/>`,
+    // Ronnie Coleman : barre chargée
+    `<path d="M3,24 L45,24" ${sw} stroke-width="3"/><rect x="9" y="11" width="5" height="26" rx="1.5" ${f}/><rect x="15" y="14" width="4" height="20" rx="1.2" ${f} opacity=".8"/><rect x="34" y="11" width="5" height="26" rx="1.5" ${f}/><rect x="29" y="14" width="4" height="20" rx="1.2" ${f} opacity=".8"/><path d="M20,24 L28,24" stroke="#fff" stroke-width="1.4" stroke-dasharray="1.5 1.5"/>`
+  ];
+  return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${I[Math.max(0,Math.min(7,i))]}</svg>`;
+}
 function todayScore(){
   const k=todayKey(); let sc=0, nS=0, sets=0;
   S.sessions.forEach(s=>{ if(todayKey(new Date(s.date))===k){ sc+=sessionRawXP(s); nS++; sets+=s.exercises.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0); } });
@@ -749,9 +772,9 @@ function arcPath(cx,cy,r,a0,a1){ const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*M
 function gaugeSVG(G){
   const cx=135,cy=125,r=100,A0=135,SPAN=270,len=r*SPAN*Math.PI/180, seg=SPAN/GAUGE.length;
   let segs=""; GAUGE.forEach((g,i)=>{ segs+=`<path d="${arcPath(cx,cy,r,A0+i*seg+1.5,A0+(i+1)*seg-1.5)}" stroke="${g.c}" stroke-width="16" fill="none" opacity="${i<=G.t?.22:.1}"/>`; });
-  let ticks=""; GAUGE.forEach((g,i)=>{ const a=(A0+(i+.5)*seg)*Math.PI/180, R=r+24; ticks+=`<circle cx="${(cx+(r+17)*Math.cos(a)).toFixed(1)}" cy="${(cy+(r+17)*Math.sin(a)).toFixed(1)}" r="${i===G.t?3.2:2}" fill="${i<=G.t?g.c:"var(--line)"}"/>`; });
+  let ticks=""; GAUGE.forEach((g,i)=>{ const a=(A0+(i+.5)*seg)*Math.PI/180, R=r+24; ticks+=`<g transform="translate(${(cx+(r+22)*Math.cos(a)-8).toFixed(1)} ${(cy+(r+22)*Math.sin(a)-8).toFixed(1)})" opacity="${i<=G.t?1:.3}">${gaugeIcon(i,i<=G.t?g.c:"#8e8e98",16)}</g>`; });
   const off=len*(1-G.frac), ang=(A0+SPAN*G.frac)*Math.PI/180;
-  return `<svg viewBox="0 0 270 225" width="270" height="225"><defs><filter id="gglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+  return `<svg viewBox="0 0 270 225" width="270" height="225" style="overflow:visible"><defs><filter id="gglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
     <linearGradient id="ggrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${GAUGE[Math.max(0,G.t-1)].c}"/><stop offset="1" stop-color="${G.g.c}"/></linearGradient></defs>
     ${segs}${ticks}
     <path class="garc" d="${arcPath(cx,cy,r,A0,A0+SPAN)}" stroke="${G.g.c}" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${off}" style="--len:${len}px" filter="url(#gglow)" opacity=".7"/>
@@ -761,7 +784,7 @@ function gaugeSVG(G){
 }
 function gaugeInfo(){
   modal(`<h3>Jauge d'activité du jour</h3><div class="small mut" style="margin-bottom:12px">Calculée avec l'XP brute de tes séances du jour (durée, séries, reps, charge, effort de l'exo), plus un petit bonus pour tes pas (1 pt pour 250 pas, max 60). Pas de limite ici : vas-y, casse la jauge.</div>
-    ${GAUGE.map(g=>`<div class="th-row"><span style="font-size:24px">${g.e}</span><b class="grow" style="color:${g.c}">${g.n}</b><span class="mut small">${g.min?`dès ${g.min} pts`:"0 pt"}</span></div>`).join("")}
+    ${GAUGE.map((g,i)=>`<div class="th-row"><span style="display:flex">${gaugeIcon(i,g.c,30)}</span><b class="grow" style="color:${g.c}">${g.n}</b><span class="mut small">${g.min?`dès ${g.min} pts`:"0 pt"}</span></div>`).join("")}
     <button class="btn sec" style="margin-top:14px" onclick="closeModal()">Fermer</button>`);
 }
 
@@ -1491,7 +1514,7 @@ function viewHome(){
     gauge:()=>`<div class="card gauge-card" style="--gc:${G.g.c}">
       <div class="row" style="position:relative"><b class="grow gtitle">Activité du jour</b><button class="chip" onclick="gaugeInfo()" aria-label="Comment ça marche">?</button></div>
       <div class="gauge ${tierUp?"tierup":""} ${compact?"compact":""}">${gaugeSVG(G)}
-        <div class="mid"><div class="tn" style="color:${G.g.c}">${G.g.n}</div><div class="sc"><span data-count="${Math.round(T.sc)}">${fr(T.sc)}</span> pts</div></div></div>
+        <div class="mid"><div class="emo gico" style="filter:drop-shadow(0 0 10px ${G.g.c}66)">${gaugeIcon(G.t,G.g.c,compact?40:52)}</div><div class="tn" style="color:${G.g.c}">${G.g.n}</div><div class="sc"><span data-count="${Math.round(T.sc)}">${fr(T.sc)}</span> pts</div></div></div>
       <div class="gphrase">« ${phrase} »</div>
       ${compact?"":`<div class="mini3"><div><b data-count="${T.nS+(S.current?1:0)}">${T.nS+(S.current?1:0)}</b><span>Séances</span></div><div><b data-count="${T.sets}">${T.sets}</b><span>Séries</span></div><div><b data-count="${Math.round(t.kcal)}">${fr(t.kcal)}</b><span>kcal mangées</span></div></div>`}
       ${G.next?`<div class="nextt">Plus que <b style="color:var(--txt)">${fr(G.toNext)} pts</b> pour passer <b style="color:${G.next.c}">${G.next.n}</b></div>`:`<div class="nextt" style="color:${G.g.c};font-weight:800">Palier max : t'es officiellement Ronnie. Light weight baby !</div>`}
@@ -2464,7 +2487,7 @@ function metricVal(x){
   switch(potes.metric){
     case "week": { const v=x.week_key===wk?x.xp_week:0; return {v,txt:fr(v)+" XP"}; }
     case "level": return {v:x.level*1e7+x.xp_total,txt:"Niv "+x.level,sub:lvlTitle(x.level)};
-    case "gauge": { const v=x.gauge_day===today?x.gauge_pts:0, G=gaugeOf(v); return {v,txt:fr(v)+" pts",sub:G.g.e+" "+G.g.n}; }
+    case "gauge": { const v=x.gauge_day===today?x.gauge_pts:0, G=gaugeOf(v); return {v,txt:fr(v)+" pts",sub:G.g.n}; }
     case "global": return {v:x.global_step,txt:rankName(x.global_step),step:x.global_step};
     case "regu": return {v:x.sessions_30,txt:x.sessions_30+" séance"+(x.sessions_30>1?"s":""),sub:"sur 30 jours"};
     case "cat": { const v=(x.ranks||{})[potes.cat]; const st=v==null?-1:v; return {v:st,txt:rankName(st),step:st}; }
