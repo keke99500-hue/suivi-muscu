@@ -1015,9 +1015,15 @@ const RANK_THEMES={
     {n:"Orange",c:"#ff8c2a",c2:"#8a3d00",belt:"#ff8c2a",edge:"#c86410",stripe:"#111"},{n:"Verte",c:"#35d06a",c2:"#145c2a",belt:"#2fbf5b",edge:"#1d8a3e",stripe:"#111"},
     {n:"Bleue",c:"#4f8dff",c2:"#1a3a8a",belt:"#2f6bff",edge:"#1d47b0",stripe:"#111"},{n:"Marron",c:"#c9905e",c2:"#4a2a12",belt:"#7a4a22",edge:"#4f2d12",stripe:"#ffd75e"},
     {n:"Noire",c:"#ffd75e",c2:"#3a2d00",belt:"#161616",edge:"#ffd75e",stripe:"#ff3b4e"},{n:"Rouge et blanche",c:"#ff7ae0",c2:"#5a0016",belt:"#e5202e",edge:"#ffffff",stripe:"#ffd75e",redwhite:true,ultime:true}]},
-  army:{l:"Militaire",d:"De recrue à général",tiers:[
+  army:{l:"Militaire",d:"De recrue à maréchal",tiers:[
     {n:"Recrue",c:"#b4bba8",c2:"#3a3f30"},{n:"Soldat",c:"#d6b07a",c2:"#5a3f17"},{n:"Caporal",c:"#e6ebf2",c2:"#5d6774"},{n:"Sergent",c:"#ffd75e",c2:"#8a5f00"},
     {n:"Lieutenant",c:"#6ff2df",c2:"#147a6e"},{n:"Capitaine",c:"#9cc2ff",c2:"#3346c9"},{n:"Général",c:"#ff4a5c",c2:"#6e0012"},{n:"Maréchal",c:"#ff7ae0",c2:"#3a0a7a",ultime:true}]},
+  medieval:{l:"Moyen Âge",d:"Du serf au roi",tiers:[
+    {n:"Serf",c:"#a8916c",c2:"#3a2c1a",f:"#5a4630"},{n:"Paysan",c:"#e0bd62",c2:"#5a4310",f:"#4a6a2a"},{n:"Écuyer",c:"#c9d1db",c2:"#3d4652",f:"#3a4250"},{n:"Chevalier",c:"#7ab0ff",c2:"#132a66",f:"#1b3c8a"},
+    {n:"Baron",c:"#4fe08f",c2:"#0d4a26",f:"#11602f"},{n:"Comte",c:"#c18bff",c2:"#2c0b5c",f:"#4a1890"},{n:"Duc",c:"#ff5a6a",c2:"#5a0010",f:"#a0101f"},{n:"Roi",c:"#ffd24a",c2:"#2a1a00",f:"#0d1f66",ultime:true}]},
+  sparta:{l:"Spartiate",d:"De l'hilote à Léonidas",tiers:[
+    {n:"Hilote",c:"#a89a86",c2:"#2e2a24"},{n:"Périèque",c:"#c98b4e",c2:"#4a2a10"},{n:"Éphèbe",c:"#e0a85a",c2:"#5a3a10"},{n:"Hoplite",c:"#f0b850",c2:"#5a3800"},
+    {n:"Lochage",c:"#ff7a4a",c2:"#4a1000"},{n:"Polémarque",c:"#ff4040",c2:"#4a0006"},{n:"Les 300",c:"#ff2a2a",c2:"#2a0000"},{n:"Léonidas",c:"#ffd24a",c2:"#3a0000",ultime:true}]},
   cosmos:{l:"Cosmique",d:"De l'astéroïde au trou noir",tiers:[
     {n:"Astéroïde",c:"#b0b6c3",c2:"#3a3d44"},{n:"Lune",c:"#f4f1c9",c2:"#8a855a"},{n:"Planète",c:"#4fd1c5",c2:"#145c57"},{n:"Étoile",c:"#ffd75e",c2:"#a8740c"},
     {n:"Nébuleuse",c:"#ff7ad9",c2:"#6a1a5a"},{n:"Galaxie",c:"#a58bff",c2:"#33207a"},{n:"Trou noir",c:"#ff8a3d",c2:"#5a1d00"},{n:"Big Bang",c:"#ff7ae0",c2:"#3a0a7a",ultime:true}]},
@@ -1053,7 +1059,7 @@ function emblem(t,size,mys,div,shapeKey,themeKey){
   const key=themeKey||S.settings.rankTheme||"classic";
   if(key==="classic"||t<0||mys) return classicEmblem(t,size,mys,div,key==="classic"?shapeKey:"medal");
   const th=RANK_THEMES[key], T=th.tiers[t], id="e"+(++embN);
-  const R={belts:drawBelt,army:drawArmy,cosmos:drawCosmos,animals:drawEmoji,gym:drawEmoji}[key];
+  const R={belts:drawBelt,army:drawArmy,cosmos:drawCosmos,animals:drawEmoji,gym:drawEmoji,medieval:drawMedieval,sparta:drawSparta}[key];
   const {art,clip,pipY,noPips}=R(t,T,id,div);
   return fxWrap(t,size,noPips?null:div,T,id,art,clip,pipY);
 }
@@ -1113,6 +1119,70 @@ function drawArmy(t,T,id){
     <path d="M50,11 L81,19 L81,48 C81,68 68,80 50,88 C32,80 19,68 19,48 L19,19Z" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.2" stroke-dasharray="3 2.5"/>
     <path d="M50,4 L88,14 L88,30 L12,30 L12,14Z" fill="#fff" opacity=".06"/>${ins}`;
   return {art,clip:SH,pipY:74};
+}
+// --- Moyen Âge : écu héraldique ---
+function fleur(x,y,sc,col,st){ return `<g transform="translate(${x} ${y}) scale(${sc})" fill="${col}" stroke="${st||"rgba(0,0,0,.45)"}" stroke-width=".8" stroke-linejoin="round"><path d="M0,-12 C5,-7 5,-1 0,4 C-5,-1 -5,-7 0,-12Z"/><path d="M-1,3 C-6,0 -11,-3 -10,-9 C-7,-5 -4,-3 0,-1Z"/><path d="M1,3 C6,0 11,-3 10,-9 C7,-5 4,-3 0,-1Z"/><rect x="-7" y="2.5" width="14" height="3" rx="1"/><path d="M-3,5.5 L-4,10 L0,8 L4,10 L3,5.5Z"/></g>`; }
+function drawMedieval(t,T,id){
+  const SH="M16,8 L84,8 L84,44 C84,70 67,86 50,95 C33,86 16,70 16,44Z", G="#ffd75e", W="#f4efe2", D="rgba(0,0,0,.5)";
+  const pearl=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||2.6}" fill="${W}" stroke="${D}" stroke-width=".7"/>`;
+  const band=(y)=>`<rect x="28" y="${y}" width="44" height="9" rx="2" fill="${G}" stroke="${D}" stroke-width="1"/><circle cx="38" cy="${y+4.5}" r="1.8" fill="#e5202e"/><circle cx="50" cy="${y+4.5}" r="2" fill="#2f6bff"/><circle cx="62" cy="${y+4.5}" r="1.8" fill="#1fbf6b"/>`;
+  const charge=[
+    // Serf : chaîne (attaché à la terre)
+    `<g fill="none" stroke="#c9b48a" stroke-width="4.2"><ellipse cx="40" cy="38" rx="8" ry="11" transform="rotate(-35 40 38)"/><ellipse cx="54" cy="50" rx="8" ry="11" transform="rotate(-35 54 50)"/><ellipse cx="66" cy="60" rx="7" ry="9.5" transform="rotate(-35 66 60)" opacity=".85"/></g>`,
+    // Paysan : gerbe de blé
+    `<g stroke="${G}" stroke-width="2" fill="${G}">${[-14,0,14].map(r=>`<g transform="rotate(${r} 50 72)"><line x1="50" y1="72" x2="50" y2="24" /><g stroke="${D}" stroke-width=".6">${[0,1,2,3,4].map(k=>`<ellipse cx="46.5" cy="${28+k*6}" rx="2.6" ry="4.2" transform="rotate(-25 46.5 ${28+k*6})"/><ellipse cx="53.5" cy="${28+k*6}" rx="2.6" ry="4.2" transform="rotate(25 53.5 ${28+k*6})"/>`).join("")}<ellipse cx="50" cy="23" rx="2.4" ry="4.5"/></g></g>`).join("")}<rect x="40" y="56" width="20" height="5" rx="2" fill="#8a5a1a" stroke="${D}" stroke-width=".8"/></g>`,
+    // Écuyer : épée
+    `<g stroke="${D}" stroke-width="1" transform="translate(0,-5)"><path d="M50,14 L55,22 L54,60 L46,60 L45,22Z" fill="${W}"/><line x1="50" y1="20" x2="50" y2="58" stroke="rgba(0,0,0,.25)"/><rect x="34" y="59" width="32" height="5.5" rx="2.5" fill="${G}"/><rect x="47" y="64" width="6" height="12" fill="#6a3a1a"/><circle cx="50" cy="79" r="4" fill="${G}"/></g>`,
+    // Chevalier : heaume
+    `<g stroke="${D}" stroke-width="1.2"><path d="M30,30 C30,18 40,14 50,14 C60,14 70,18 70,30 L70,66 L60,74 L40,74 L30,66Z" fill="#d7dde6"/><path d="M50,14 L50,74" stroke="rgba(0,0,0,.35)"/><rect x="33" y="38" width="34" height="4.5" rx="1" fill="#14171c"/><g fill="#14171c">${[0,1,2,3].map(k=>`<circle cx="${44+(k%2)*12}" cy="${52+Math.floor(k/2)*7}" r="1.6"/>`).join("")}</g><path d="M30,30 C40,26 60,26 70,30" fill="none" stroke="rgba(255,255,255,.6)"/></g>`,
+    // Baron : tour
+    `<g stroke="${D}" stroke-width="1.1" fill="${W}"><path d="M32,30 L32,22 L38,22 L38,27 L44,27 L44,22 L50,22 L50,27 L56,27 L56,22 L62,22 L62,27 L68,27 L68,22 L68,30Z"/><rect x="34" y="30" width="32" height="44"/><path d="M44,74 L44,60 C44,54 56,54 56,60 L56,74Z" fill="#14171c"/><rect x="47" y="38" width="6" height="10" rx="3" fill="#14171c"/><path d="M28,74 L72,74 L72,78 L28,78Z" fill="${G}"/></g>`,
+    // Comte : couronne de comte (perles sur pointes)
+    `${band(58)}<g stroke="${D}" stroke-width="1">${[0,1,2,3,4,5,6,7,8].map(k=>{ const x=29+k*5.25, h=k%2?10:16; return `<line x1="${x}" y1="58" x2="${x}" y2="${58-h}" stroke="${G}" stroke-width="2"/>`; }).join("")}</g>${[0,1,2,3,4,5,6,7,8].map(k=>pearl(29+k*5.25,58-(k%2?10:16),k%2?2:2.7)).join("")}`,
+    // Duc : couronne ducale (fleurons)
+    `${band(60)}<g fill="${G}" stroke="${D}" stroke-width="1">${[30,50,70].map(x=>`<path d="M${x},60 C${x-9},54 ${x-8},44 ${x-3},42 C${x-4},48 ${x-2},52 ${x},53 C${x+2},52 ${x+4},48 ${x+3},42 C${x+8},44 ${x+9},54 ${x},60Z"/><path d="M${x},42 C${x-3},36 ${x},31 ${x},31 C${x},31 ${x+3},36 ${x},42Z"/>`).join("")}</g>${[40,60].map(x=>pearl(x,55,2.4)).join("")}`,
+    // Roi : couronne royale à fleurs de lys sur champ d'azur semé
+    `${[[28,22],[72,22],[24,48],[76,48],[50,84]].map(([x,y])=>fleur(x,y,.42,G,"rgba(0,0,0,.3)")).join("")}
+     <g stroke="${D}" stroke-width="1"><path d="M28,62 C26,44 36,34 50,32 C64,34 74,44 72,62" fill="none" stroke="${G}" stroke-width="2.4"/><path d="M50,32 L50,62" stroke="${G}" stroke-width="2.4"/><path d="M38,36 C40,46 40,54 40,62 M62,36 C60,46 60,54 60,62" fill="none" stroke="${G}" stroke-width="1.8"/></g>
+     ${fleur(29,56,.55,G)}${fleur(71,56,.55,G)}${fleur(50,52,.62,G)}<g stroke="${D}" stroke-width=".8"><rect x="47.5" y="18" width="5" height="12" fill="${G}"/><rect x="44" y="21.5" width="12" height="4.5" fill="${G}"/></g>${band(62)}`
+  ][t];
+  const art=`<defs><linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${T.f}" stop-opacity="1"/><stop offset="1" stop-color="#05060a"/></linearGradient></defs>
+    <path d="${SH}" fill="url(#${id}s)" stroke="${T.c}" stroke-width="3.8" stroke-linejoin="round"/>
+    <path d="M22,13 L78,13 L78,44 C78,66 64,80 50,88 C36,80 22,66 22,44Z" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.1"/>
+    ${t===0?`<g stroke="rgba(0,0,0,.35)" stroke-width="1.2">${[30,42,58,70].map(x=>`<line x1="${x}" y1="10" x2="${x}" y2="${x<50?60+(x-16)*.7:60+(84-x)*.7}"/>`).join("")}</g>`:""}
+    ${t>=4&&t<7?`<path d="M50,8 L50,95 C67,86 84,70 84,44 L84,8Z" fill="#000" opacity=".16"/>`:""}
+    <path d="M16,8 L84,8 L84,22 L16,22Z" fill="#fff" opacity=".07"/>${charge}`;
+  return {art,clip:SH,pipY:80};
+}
+// --- Sparte : hoplon ---
+function drawSparta(t,T,id){
+  const B1="#f3c46a", B2="#8a5a14", RED="#c8141e", D="rgba(0,0,0,.5)";
+  const lambda=(sc,col)=>`<path d="M50,${50-22*sc} L${50+20*sc},${50+22*sc} L${50+11*sc},${50+22*sc} L50,${50-2*sc} L${50-11*sc},${50+22*sc} L${50-20*sc},${50+22*sc}Z" fill="${col}" stroke="${D}" stroke-width="1"/>`;
+  const helm=(gold,crest)=>{ const g=gold?"url(#"+id+"au)":"url(#"+id+"br)";
+    return `${crest?`<path d="M26,34 C26,8 74,8 74,34 C66,22 34,22 26,34Z" fill="${RED}" stroke="${D}" stroke-width="1"/><g stroke="rgba(0,0,0,.35)" stroke-width=".8">${Array.from({length:9},(_,k)=>`<line x1="${30+k*5}" y1="${k<4?22-k*2.5:k>4?22-(8-k)*2.5:13}" x2="${31+k*5}" y2="30"/>`).join("")}</g>`:""}
+    <path d="M32,40 C30,26 40,20 50,20 C60,20 70,26 68,40 L70,62 C70,68 66,74 62,78 L57,78 L56,62 L44,62 L43,78 L38,78 C34,74 30,68 30,62Z" fill="${g}" stroke="${D}" stroke-width="1.3"/>
+    <path d="M35,44 Q42,40 48,44 L48,50 L46,50 L45,76 L41,76 L40,54 Q36,52 35,44Z M65,44 Q58,40 52,44 L52,50 L54,50 L55,76 L59,76 L60,54 Q64,52 65,44Z" fill="#120a04"/>
+    <path d="M36,30 C42,25 58,25 64,30" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.3"/>`; };
+  const spear=(rot)=>`<g transform="rotate(${rot} 50 50)"><line x1="50" y1="96" x2="50" y2="2" stroke="#6a4018" stroke-width="2.6"/><path d="M50,-6 L54,6 L50,10 L46,6Z" fill="#d9dde3" stroke="${D}" stroke-width=".8"/></g>`;
+  const laurel=[-1,1].map(k=>`<g transform="translate(50 0) scale(${k},1) translate(-50 0)">${Array.from({length:8},(_,i)=>{ const a=(115+i*17)*Math.PI/180, x=(50+43*Math.cos(a)).toFixed(1), y=(50+43*Math.sin(a)).toFixed(1); return `<ellipse cx="${x}" cy="${y}" rx="2.8" ry="6.5" fill="#ffd24a" stroke="${D}" stroke-width=".6" transform="rotate(${115+i*17} ${x} ${y})"/>`; }).join("")}</g>`).join("");
+  const field=t===0?"#5a4a3a":t<=3?`url(#${id}br)`:RED;
+  const inner=[
+    `<path d="M50,14 L46,34 L54,44 L47,62 L52,86" fill="none" stroke="#2a2018" stroke-width="2"/><circle cx="50" cy="50" r="6" fill="#3a3024"/>`,
+    `<circle cx="50" cy="50" r="24" fill="none" stroke="${B2}" stroke-width="2"/><circle cx="50" cy="50" r="12" fill="${B1}" stroke="${B2}" stroke-width="2"/>`,
+    lambda(.75,RED),
+    lambda(1.15,RED),
+    helm(false,false),
+    helm(false,true),
+    `${spear(-38)}${spear(38)}${helm(false,true)}`,
+    `${laurel}${helm(true,true)}`
+  ][t];
+  const art=`<defs><radialGradient id="${id}br" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="${B1}"/><stop offset=".6" stop-color="#b87a26"/><stop offset="1" stop-color="${B2}"/></radialGradient>
+    <radialGradient id="${id}au" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b8"/><stop offset=".5" stop-color="#ffcf3a"/><stop offset="1" stop-color="#a0640a"/></radialGradient></defs>
+    <circle cx="50" cy="50" r="46" fill="${t===0?"#4a3c2c":`url(#${id}br)`}" stroke="${T.c}" stroke-width="3.5"/>
+    <circle cx="50" cy="50" r="38" fill="${field}" stroke="rgba(0,0,0,.4)" stroke-width="1.5"/>
+    ${t>0?`<circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1" stroke-dasharray="1 4"/>`:""}
+    <path d="M14,40 A37,37 0 0,1 86,40 C70,32 30,32 14,40Z" fill="#fff" opacity=".1"/>${inner}`;
+  return {art,clip:CIRC,pipY:84};
 }
 // --- Objets cosmiques ---
 function drawCosmos(t,T,id){
