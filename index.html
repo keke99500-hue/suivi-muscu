@@ -569,7 +569,7 @@ function sessionRawXP(s,durMin){
   return Math.round(xp + Math.min(d,150)*.4 + 20);
 }
 function xpNeed(L){ return Math.round(50*L + 4*Math.pow(L,1.5)); }
-const LVL_TITLES=["Débutant","Novice","Apprenti","Initié","Confirmé","Athlète","Guerrier","Gladiateur","Titan","Spartiate","Légende vivante","Dieu de la fonte"];
+const LVL_TITLES=["Débutant","Novice","Apprenti","Initié","Confirmé","Athlète","Guerrier","Gladiateur","Titan","Spartiate","Légende vivante","Roi démon"];
 function computeXP(){
   const per={}, dayUsed={}; let total=0;
   [...S.sessions].sort((a,b)=>a.date-b.date).forEach(s=>{
@@ -596,7 +596,7 @@ const LVL_STYLE=[
   {c:"#ff8a2a",c2:"#4a1600",sh:"star8",shine:1,glow:1,pulse:1,ring:1}, // Titan
   {c:"#ff2e4a",c2:"#4a000c",sh:"star8",shine:1,glow:1,pulse:1,ring:1,spikes:1}, // Spartiate
   {c:"#ff5ad1",c2:"#45063a",sh:"crystal",shine:1,glow:1,pulse:1,ring:1,orbs:1}, // Légende vivante
-  {c:"#ffe9a8",c2:"#5a3d00",sh:"star12",shine:1,glow:1,pulse:1,ring:1,orbs:1,rays:1,crown:1} // Dieu de la fonte
+  {c:"#ffe9a8",c2:"#5a3d00",sh:"star12",shine:1,glow:1,pulse:1,ring:1,orbs:1,rays:1,crown:1} // Roi démon
 ];
 const LVL_SPECIAL=[
   {min:100,n:"Éternel",c:"#ffd24a",c2:"#050506",sh:"star12",shine:1,glow:1,pulse:1,ring:1,orbs:1,rays:1,crown:1,flames:1,eternal:1},
