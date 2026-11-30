@@ -551,6 +551,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 .coop-bar{display:flex;height:14px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:12px 0 8px}
 .coop-bar i{display:block;height:100%;animation:wkfill 1.2s cubic-bezier(.2,.8,.2,1) both}
 .coop-list{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.coop-opt{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt)}.coop-opt b{font-family:var(--hfont),sans-serif;font-size:19px}.coop-opt span{font-size:13px;color:var(--mut)}.coop-opt.on{border-color:var(--acc);background:var(--acc-soft)}
 .coop-list>div{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 6px;border-radius:8px}
 .coop-list>div.me{background:var(--acc-soft)}
 .coop-list .dot{width:10px;height:10px;border-radius:3px;flex:none}
@@ -566,7 +567,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261130163822"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261130164255"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -1051,7 +1052,7 @@ function queueWrite(key,ref,getData,delay){
 function flushWrites(){ Object.values(writers).forEach(w=>{ if(w.pending){ clearTimeout(w.t); const g=w.pending; w.pending=null; g(); } }); }
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden"){ LS.save(); flushWrites(); } });
 window.addEventListener("pagehide",()=>{ LS.save(); flushWrites(); });
-function metaData(){ return {weights:S.weights,custom:S.custom,current:S.current,profile:S.profile,foods:S.foods,templates:S.templates,seen:S.seen,settings:S.settings,myFoods:S.myFoods||[],steps:S.steps||{},rankV:S.rankV,seenLvl:S.seenLvl,gauge:S.gauge,defSeen:S.defSeen||{},weekWins:S.weekWins||{},coopWins:S.coopWins||{},u:S.u||0}; }
+function metaData(){ return {weights:S.weights,custom:S.custom,current:S.current,profile:S.profile,foods:S.foods,templates:S.templates,seen:S.seen,settings:S.settings,myFoods:S.myFoods||[],steps:S.steps||{},rankV:S.rankV,seenLvl:S.seenLvl,gauge:S.gauge,defSeen:S.defSeen||{},weekWins:S.weekWins||{},coopWins:S.coopWins||{},coopSel:S.coopSel||{},u:S.u||0}; }
 function mergeState(d){
   S=Object.assign(S,d,{profile:Object.assign({},S.profile,d.profile||{}),settings:Object.assign({},S.settings,d.settings||{})});
   ["sessions","weights","custom","foods","templates","myFoods"].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=[]; });
@@ -2107,18 +2108,29 @@ function relic(D,l,size,opts={}){
 const COOP=[
   {k:"p",n:"Mur de pompes",u:"pompes",per:200,ex:"Pompes",f:n=>/^Pomp/.test(n)},
   {k:"t",n:"Forêt de tractions",u:"tractions",per:80,ex:"Tractions",f:n=>/^Traction|Muscle-up|chin-up/.test(n)},
-  {k:"k",n:"Course de relais",u:"km",per:15,ex:"Course",km:1},
+  {k:"k",n:"Course de relais",u:"km",per:15,ex:"Course",km:1,cardio:1},
   {k:"s",n:"Armée de squats",u:"squats et fentes",per:250,ex:"Squat",f:n=>/Squat|Fentes|Pistol/.test(n)},
-  {k:"m",n:"Minutes de feu",u:"min de cardio",per:90,ex:"Corde à sauter (min)",min:1},
-  {k:"g",n:"Mur de gainage",u:"min de gainage",per:12,ex:"Gainage (sec)",sec:1}
+  {k:"m",n:"Minutes de feu",u:"min de cardio",per:90,ex:"Corde à sauter (min)",min:1,cardio:1},
+  {k:"g",n:"Mur de gainage",u:"min de gainage",per:12,ex:"Gainage (sec)",sec:1},
+  {k:"d",n:"Dips party",u:"dips",per:120,ex:"Dips",f:n=>/^Dips/.test(n)},
+  {k:"v",n:"Tonnage d'équipe",u:"tonnes",per:8,ex:"Squat",ton:1}
 ];
 const COOP_XP=200, COOP_CAP_MIN=.25, COOP_CAP_K=1.6;
-function coopNow(){ const b=weekBounds(); return {C:COOP[Math.floor(b.start/6048e5+3)%COOP.length],b}; }
-function coopMine(){ const {b}=coopNow(), w=S.sessions.filter(s=>s.date>=b.start&&s.date<b.end), o={wk:b.key};
-  COOP.forEach(C=>{ o[C.k]=C.km?Math.round(w.reduce((a,s)=>a+sessKm(s),0)*10)/10:C.min?w.reduce((a,s)=>a+s.exercises.reduce((x,e)=>x+((isCardio(e.name)||isMinEx(e.name))?e.sets.reduce((y,z)=>y+num(z.reps),0):0),0),0):C.sec?Math.round(sumReps(w,n=>/Gainage|L-sit|Planche|lever|Hollow|V-sit|Elbow/.test(n))/6)/10:sumReps(w,C.f); });
+// défi choisi par le créateur du groupe (sinon rotation automatique, sans cardio par défaut)
+function coopNow(g){ const b=weekBounds(); let C=null;
+  if(g){ const mine=sbUser&&g.owner===sbUser.id, sel=mine?(S.coopSel||{})[g.id]:((potes.stats[g.owner]||{}).coopSel||{})[g.id];
+    if(sel&&sel.wk===b.key) C=COOP.find(x=>x.k===sel.k)||null; }
+  if(!C){ const pool=COOP.filter(x=>!x.cardio); C=pool[Math.floor(b.start/6048e5+3)%pool.length]; }
+  return {C,b}; }
+function coopPick(gid){ const g=(potes.groups||[]).find(x=>x.id===gid); if(!g) return; const {C}=coopNow(g);
+  modal(`<h3>Défi de groupe de la semaine</h3><div class="small mut" style="margin-bottom:10px">Tu as créé le groupe : tu choisis le défi pour tout le monde. Ce qui a déjà été fait cette semaine compte quand même.</div>
+    ${COOP.map(x=>`<button class="coop-opt${x.k===C.k?" on":""}" onclick="coopSet(${jsa(gid)},'${x.k}')"><b>${esc(x.n)}</b><span>${fr1(x.per)} ${esc(x.u)} par membre</span></button>`).join("")}`); }
+function coopSet(gid,k){ S.coopSel=S.coopSel||{}; S.coopSel[gid]={wk:weekBounds().key,k}; closeModal(); saveMeta(); publishStats().then(()=>render()); render(); toast("Défi de groupe changé"); }
+function coopMine(){ const {b}=coopNow(null), w=S.sessions.filter(s=>s.date>=b.start&&s.date<b.end), o={wk:b.key};
+  COOP.forEach(C=>{ o[C.k]=C.ton?Math.round(w.reduce((a,s)=>a+vol(s),0)/100)/10:C.km?Math.round(w.reduce((a,s)=>a+sessKm(s),0)*10)/10:C.min?w.reduce((a,s)=>a+s.exercises.reduce((x,e)=>x+((isCardio(e.name)||isMinEx(e.name))?e.sets.reduce((y,z)=>y+num(z.reps),0):0),0),0):C.sec?Math.round(sumReps(w,n=>/Gainage|L-sit|Planche|lever|Hollow|V-sit|Elbow/.test(n))/6)/10:sumReps(w,C.f); });
   return o; }
 function coopGroup(g){
-  const {C,b}=coopNow(), ids=(potes.members[g.id]||[]), n=Math.max(1,ids.length), target=C.per*n, cap=Math.ceil(target*Math.max(COOP_CAP_MIN,COOP_CAP_K/n));
+  const {C,b}=coopNow(g), ids=(potes.members[g.id]||[]), n=Math.max(1,ids.length), target=C.per*n, cap=Math.ceil(target*Math.max(COOP_CAP_MIN,COOP_CAP_K/n));
   const rows=ids.map(id=>{ const x=potes.stats[id]; if(!x) return null; const raw=(x.coop&&x.coop.wk===b.key)?num(x.coop[C.k]):0; return {x,raw,got:Math.min(raw,cap)}; }).filter(Boolean).sort((a,b)=>b.got-a.got||b.raw-a.raw);
   const total=rows.reduce((a,r)=>a+r.got,0);
   return {C,b,n,target,cap,rows,total,done:total>=target};
@@ -2130,19 +2142,19 @@ function coopCard(g){
   const mine=K.rows.find(r=>r.x.user_id===sbUser.id);
   if(K.done&&mine&&mine.got>0&&!S.coopWins[key]){ S.coopWins[key]=K.C.n; afterRender.push(()=>{ saveMeta(); confetti(); toast(`Défi de groupe réussi : +${COOP_XP} XP pour toi`); }); }
   const segs=K.rows.map((r,i)=>r.got>0?`<i style="width:${r.got/K.target*100}%;background:${cols[i%cols.length]}"></i>`:"").join("");
-  const fmt=v=>K.C.k==="k"||K.C.k==="g"?fr1(v):fr(v);
+  const fmt=v=>K.C.k==="k"||K.C.k==="g"||K.C.k==="v"?fr1(v):fr(v);
   return `<div class="coop${K.done?" done":""}">
     <div class="wk-top"><span class="wk-k">Défi de groupe</span><span class="wk-time">${K.done?"Réussi":`Fin dans ${dd?dd+" j ":""}${hh} h`}</span></div>
-    <div class="wk-n">${esc(K.C.n)}</div>
+    <div class="wk-n">${esc(K.C.n)}</div>${sbUser&&g.owner===sbUser.id?`<button class="lnk" style="padding:2px 0" onclick="coopPick(${jsa(g.id)})">Changer de défi</button>`:`<div class="small mut">Choisi par le créateur du groupe</div>`}
     <div class="small mut">Ensemble : ${fr(K.target)} ${esc(K.C.u)} cette semaine (${fr1(K.C.per)} par membre).</div>
     <div class="coop-bar">${segs}</div>
     <div class="wk-foot"><b>${fmt(K.total)}</b><span class="mut"> / ${fmt(K.target)} ${esc(K.C.u)}</span><span class="grow"></span><span class="small" style="color:#ffd24a;font-weight:700">+${COOP_XP} XP par participant</span></div>
     <div class="coop-list">${K.rows.map((r,i)=>{ const me=r.x.user_id===sbUser.id; return `<div class="${me?"me":""}"><span class="dot" style="background:${cols[i%cols.length]}"></span><b>${esc(r.x.pseudo||"?")}</b><span class="grow"></span><span>${fmt(r.got)}</span>${r.raw>r.got?`<span class="cap" title="Plafond atteint">max</span>`:""}</div>`; }).join("")}</div>
     <div class="small mut" style="margin-top:8px">Pour que ce soit équitable, chacun compte au maximum pour <b>${fmt(K.cap)} ${esc(K.C.u)}</b> : impossible de finir le défi seul, il faut s'y mettre à plusieurs.</div>
-    ${K.done?"":`<button class="btn sm" style="margin-top:10px" onclick="coopGo()">J'apporte ma part</button>`}
+    ${K.done?"":`<button class="btn sm" style="margin-top:10px" onclick="coopGo(${jsa(g.id)})">J'apporte ma part</button>`}
   </div>`;
 }
-function coopGo(){ const {C}=coopNow(); if(!S.current) startWorkout(); if(C.ex&&!S.current.exercises.some(e=>e.name===C.ex)) addEx(C.ex); go("seance"); }
+function coopGo(gid){ const g=(potes.groups||[]).find(x=>x.id===gid); const {C}=coopNow(g); if(!S.current) startWorkout(); if(C.ex&&!S.current.exercises.some(e=>e.name===C.ex)) addEx(C.ex); go("seance"); }
 // ---------- Défi de la semaine ----------
 const WEEKLY=[
   {n:"500 pompes",d:"Cumule 500 pompes cette semaine, en autant de séries que tu veux.",ex:"Pompes",h:5,t:500,v:w=>sumReps(w,n=>/^Pomp/.test(n)),u:v=>`${fr(v)} pompes`},
@@ -2903,7 +2915,7 @@ async function publishStats(){
     const X=computeXP(), lv=levelOf(X.total), r=allRanks(), g=globalRank(r), mon=weekStart();
     const monK=todayKey(new Date(mon));
     const xpWeek=S.sessions.filter(s=>s.date>=mon).reduce((a,s)=>a+((X.per[s.id]||{}).gain||0),0)+Object.entries(X.stepGain||{}).filter(([k])=>k>=monK).reduce((a,[,g])=>a+g,0);
-    const ranks={}; CATS.forEach(c=>ranks[c.id]=r[c.id].step); ranks._coop=coopMine();
+    const ranks={}; CATS.forEach(c=>ranks[c.id]=r[c.id].step); ranks._coop=coopMine(); if(S.coopSel) ranks._coopSel=S.coopSel;
     await sb.from("public_stats").upsert({user_id:sbUser.id,pseudo:sbProfile.pseudo,level:lv.L,xp_total:X.total,xp_week:xpWeek,week_key:todayKey(new Date(mon)),
       gauge_pts:Math.round(todayScore().sc),gauge_day:todayKey(),global_step:g.step,ranks,sessions_30:S.sessions.filter(s=>s.date>Date.now()-30*864e5).length,
       streak:streakWeeks(),rank_theme:S.settings.rankTheme||"classic",updated_at:new Date().toISOString()});
@@ -2992,7 +3004,8 @@ async function loadPotes(force){
 function cleanStats(x){ const I=(v,lo,hi,d)=>{ v=Math.round(Number(v)); return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):d; };
   const ranks={}; if(x.ranks&&typeof x.ranks==="object") for(const c of CATS){ if(x.ranks[c.id]!=null) ranks[c.id]=I(x.ranks[c.id],-1,23,-1); }
   let coop=null; const rc=x.ranks&&x.ranks._coop; if(rc&&typeof rc==="object"){ coop={wk:String(rc.wk||"").slice(0,10)}; COOP.forEach(C=>{ const v=Number(rc[C.k]); coop[C.k]=Number.isFinite(v)?Math.max(0,Math.min(C.per*20,v)):0; }); }
-  return {coop,user_id:String(x.user_id||""),pseudo:String(x.pseudo||"?").slice(0,20),level:I(x.level,1,9999,1),xp_total:I(x.xp_total,0,1e9,0),xp_week:I(x.xp_week,0,1e7,0),
+  let coopSel={}; const cs=x.ranks&&x.ranks._coopSel; if(cs&&typeof cs==="object") Object.entries(cs).slice(0,20).forEach(([gid,v])=>{ if(v&&COOP.some(C=>C.k===v.k)) coopSel[String(gid)]={wk:String(v.wk||"").slice(0,10),k:v.k}; });
+  return {coopSel,coop,user_id:String(x.user_id||""),pseudo:String(x.pseudo||"?").slice(0,20),level:I(x.level,1,9999,1),xp_total:I(x.xp_total,0,1e9,0),xp_week:I(x.xp_week,0,1e7,0),
     week_key:String(x.week_key||""),gauge_pts:I(x.gauge_pts,0,1e5,0),gauge_day:String(x.gauge_day||""),global_step:I(x.global_step,-1,23,-1),ranks,sessions_30:I(x.sessions_30,0,999,0),streak:I(x.streak,0,9999,0)}; }
 const METRICS=[["week","XP semaine"],["level","Niveau"],["gauge","Jauge du jour"],["global","Rang global"],["regu","Régularité"],["cat","Par catégorie"]];
 function metricVal(x){
