@@ -341,6 +341,15 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 @keyframes hueSpin{to{filter:hue-rotate(360deg) saturate(1.3)}}
 svg.ultime{animation:hueSpin 7s linear infinite}
 .reduce svg.ultime{animation:none}
+@keyframes lvspin{to{transform:rotate(360deg)}}@keyframes lvspinr{to{transform:rotate(-360deg)}}
+@keyframes lvpulse{0%,100%{opacity:.35;transform:scale(.96)}50%{opacity:.75;transform:scale(1.06)}}
+@keyframes lvshine{0%,55%{transform:translateX(-70px)}85%,100%{transform:translateX(90px)}}
+@keyframes lvflick{0%,100%{opacity:.55;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
+.lvb .lv-spin{animation:lvspin 14s linear infinite}.lvb .lv-spin-r{animation:lvspinr 22s linear infinite}
+.lvb .lv-pulse{animation:lvpulse 2.6s ease-in-out infinite}.lvb .lv-shine{animation:lvshine 4.5s ease-in-out infinite}
+.lvb .lv-flick{transform-origin:50px 50px;animation:lvflick .9s ease-in-out infinite}
+.reduce .lvb *{animation:none!important}
+.lv-gal{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px;text-align:center}.lv-gal>div{display:flex;flex-direction:column;align-items:center;font-size:11px;gap:1px}.lv-gal b{font-size:11px;margin-top:2px}.lv-gal span{font-size:10px;color:var(--mut);line-height:1.15}.lv-gal .lock svg{filter:grayscale(1) brightness(.55)}.lv-gal .lock{opacity:.6}
 </style>
 </head>
 <body>
@@ -561,8 +570,6 @@ function sessionRawXP(s,durMin){
 }
 function xpNeed(L){ return Math.round(50*L + 4*Math.pow(L,1.5)); }
 const LVL_TITLES=["Débutant","Novice","Apprenti","Initié","Confirmé","Athlète","Guerrier","Gladiateur","Titan","Spartiate","Légende vivante","Dieu de la fonte"];
-function lvlTitle(L){ return LVL_TITLES[Math.min(LVL_TITLES.length-1,Math.floor((L-1)/5))]; }
-function lvlColor(L){ return CLASSIC[Math.min(6,Math.floor((L-1)/8))].c; }
 function computeXP(){
   const per={}, dayUsed={}; let total=0;
   [...S.sessions].sort((a,b)=>a.date-b.date).forEach(s=>{
@@ -576,12 +583,71 @@ function computeXP(){
 }
 function levelOf(total){ let L=1, x=total; while(x>=xpNeed(L)){ x-=xpNeed(L); L++; } return {L,into:x,need:xpNeed(L),total}; }
 function ensureLvl(){ if(S.seenLvl===undefined) S.seenLvl=levelOf(computeXP().total).L; if(booted) migrateRanks(); }
+/* ---- Badges de niveau : une identité par titre (tous les 5 niveaux) + paliers spéciaux 75 / 100 ---- */
+const LVL_STYLE=[
+  {c:"#9aa3ad",c2:"#2a2e33",sh:"circle"},                 // Débutant
+  {c:"#d98a4e",c2:"#3a1e0c",sh:"circle",shine:1},         // Novice
+  {c:"#dfe6ee",c2:"#3b434d",sh:"circle2",shine:1},        // Apprenti
+  {c:"#4fdc7c",c2:"#0d3a1f",sh:"hex",shine:1},            // Initié
+  {c:"#ffcf3a",c2:"#4a3500",sh:"hex",shine:1,glow:1},     // Confirmé
+  {c:"#35e3d0",c2:"#06403a",sh:"shield",shine:1,glow:1},  // Athlète
+  {c:"#5b9dff",c2:"#0d2160",sh:"shield",shine:1,glow:1,wings:1}, // Guerrier
+  {c:"#b06bff",c2:"#2c0b5c",sh:"star8",shine:1,glow:1,pulse:1},  // Gladiateur
+  {c:"#ff8a2a",c2:"#4a1600",sh:"star8",shine:1,glow:1,pulse:1,ring:1}, // Titan
+  {c:"#ff2e4a",c2:"#4a000c",sh:"star8",shine:1,glow:1,pulse:1,ring:1,spikes:1}, // Spartiate
+  {c:"#ff5ad1",c2:"#45063a",sh:"crystal",shine:1,glow:1,pulse:1,ring:1,orbs:1}, // Légende vivante
+  {c:"#ffe9a8",c2:"#5a3d00",sh:"star12",shine:1,glow:1,pulse:1,ring:1,orbs:1,rays:1,crown:1} // Dieu de la fonte
+];
+const LVL_SPECIAL=[
+  {min:100,n:"Éternel",c:"#ffd24a",c2:"#050506",sh:"star12",shine:1,glow:1,pulse:1,ring:1,orbs:1,rays:1,crown:1,flames:1,eternal:1},
+  {min:75,n:"Olympien",c:"#7ae8ff",c2:"#03283a",sh:"star12",shine:1,glow:1,pulse:1,ring:1,orbs:1,rays:1,crown:1,flames:1}
+];
+function lvlStyle(L){ return LVL_SPECIAL.find(x=>L>=x.min)||LVL_STYLE[Math.min(LVL_STYLE.length-1,Math.floor((L-1)/5))]; }
+function lvlTitle(L){ const sp=LVL_SPECIAL.find(x=>L>=x.min); return sp?sp.n:LVL_TITLES[Math.min(LVL_TITLES.length-1,Math.floor((L-1)/5))]; }
+function lvlColor(L){ return lvlStyle(L).c; }
+function lvlShape(sh){
+  const P=(n,r1,r2,rot=-90)=>{ let d=""; for(let i=0;i<n*2;i++){ const r=i%2?r2:r1, a=(rot+i*180/n)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(2)+","+(50+r*Math.sin(a)).toFixed(2); } return d+"Z"; };
+  const poly=(n,r,rot=-90)=>{ let d=""; for(let i=0;i<n;i++){ const a=(rot+i*360/n)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(2)+","+(50+r*Math.sin(a)).toFixed(2); } return d+"Z"; };
+  switch(sh){
+    case "hex": return poly(6,45);
+    case "shield": return "M50,5 L88,17 L88,48 C88,72 70,87 50,95 C30,87 12,72 12,48 L12,17 Z";
+    case "star8": return P(8,47,39,-90);
+    case "star12": return P(12,48,41,-90);
+    case "crystal": return "M50,3 L80,20 L94,50 L80,80 L50,97 L20,80 L6,50 L20,20 Z";
+    default: return "M50,4 A46,46 0 1 1 49.99,4 Z";
+  }
+}
 function lvlBadge(L,size){
-  const c=lvlColor(L), id="lb"+(++embN);
-  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></linearGradient></defs>
-    <circle cx="50" cy="50" r="46" fill="url(#${id})" stroke="${c}" stroke-width="4"/><circle cx="50" cy="50" r="37" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.25)" stroke-width="1.5"/>
-    <text x="50" y="40" text-anchor="middle" font-family="Inter" font-size="12" font-weight="800" fill="#fff" opacity=".75" letter-spacing="2">NIV</text>
-    <text x="50" y="70" text-anchor="middle" font-family="Inter" font-size="${L>=100?26:32}" font-weight="900" fill="#fff">${L}</text></svg>`;
+  L=Math.max(1,Math.round(num(L))||1);
+  const T=lvlStyle(L), id="lb"+(++embN), sm=size<46, d=lvlShape(T.sh), c=T.c;
+  const inner=T.sh==="shield"?"M50,15 L79,24 L79,48 C79,66 66,78 50,84 C34,78 21,66 21,48 L21,24 Z":T.sh==="hex"?lvlShape("hex").replace(/[\d.]+,[\d.]+/g,m=>{ const [x,y]=m.split(",").map(Number); return (50+(x-50)*.8).toFixed(2)+","+(50+(y-50)*.8).toFixed(2); }):"M50,14 A36,36 0 1 1 49.99,14 Z";
+  const back=[], front=[];
+  if(T.rays&&!sm) back.push(`<g class="lv-spin" style="transform-origin:50px 50px;opacity:.85">${Array.from({length:12},(_,i)=>`<path d="M50,50 L${(50+62*Math.cos((i*30-4)*Math.PI/180)).toFixed(1)},${(50+62*Math.sin((i*30-4)*Math.PI/180)).toFixed(1)} L${(50+62*Math.cos((i*30+4)*Math.PI/180)).toFixed(1)},${(50+62*Math.sin((i*30+4)*Math.PI/180)).toFixed(1)}Z" fill="url(#${id}r)"/>`).join("")}</g>`);
+  if(T.glow) back.push(`<path d="${d}" fill="${c}" opacity=".55" filter="url(#${id}b)" class="${T.pulse?"lv-pulse":""}" style="transform-origin:50px 50px"/>`);
+  if(T.flames&&!sm) back.push(`<g class="lv-flick">${Array.from({length:10},(_,i)=>{ const a=(i*36)*Math.PI/180, x=50+44*Math.cos(a), y=50+44*Math.sin(a), x2=50+60*Math.cos(a), y2=50+60*Math.sin(a); return `<path d="M${(x-5*Math.sin(a)).toFixed(1)},${(y+5*Math.cos(a)).toFixed(1)} Q${x2.toFixed(1)},${y2.toFixed(1)} ${(x+5*Math.sin(a)).toFixed(1)},${(y-5*Math.cos(a)).toFixed(1)}Z" fill="${T.eternal?"#ff4a1f":c}" opacity=".8" style="animation-delay:${(i*.13).toFixed(2)}s"/>`; }).join("")}</g>`);
+  if(T.spikes&&!sm) back.push(`<g class="lv-spin-r" style="transform-origin:50px 50px"><path d="${(()=>{ let p=""; for(let i=0;i<16;i++){ const a=i*22.5*Math.PI/180; p+=`M${(50+44*Math.cos(a-.08)).toFixed(1)},${(50+44*Math.sin(a-.08)).toFixed(1)} L${(50+54*Math.cos(a)).toFixed(1)},${(50+54*Math.sin(a)).toFixed(1)} L${(50+44*Math.cos(a+.08)).toFixed(1)},${(50+44*Math.sin(a+.08)).toFixed(1)}Z`; } return p; })()}" fill="${c}" opacity=".85"/></g>`);
+  if(T.wings&&!sm) back.push([1,-1].map(k=>`<g transform="translate(50,0) scale(${k},1) translate(-50,0)"><path d="M16,28 C2,22 -8,26 -10,30 C-2,32 4,34 12,38 C0,36 -8,40 -9,44 C0,45 6,46 13,48 C4,49 -2,53 -2,57 C5,57 10,56 15,56 Z" fill="${c}" opacity=".9" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/></g>`).join(""));
+  if(T.ring&&!sm) front.push(`<circle cx="50" cy="50" r="49" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="3 6" class="lv-spin" style="transform-origin:50px 50px" opacity=".9"/>`);
+  if(T.orbs&&!sm) front.push(`<g class="lv-spin" style="transform-origin:50px 50px">${[0,120,240].map(a=>`<circle cx="${(50+50*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(50+50*Math.sin(a*Math.PI/180)).toFixed(1)}" r="2.6" fill="#fff"/><circle cx="${(50+50*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(50+50*Math.sin(a*Math.PI/180)).toFixed(1)}" r="5" fill="${c}" opacity=".5"/>`).join("")}</g>`);
+  if(T.eternal&&!sm) front.push(`<g class="lv-spin-r" style="transform-origin:50px 50px">${[30,150,270].map(a=>`<circle cx="${(50+46*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(50+46*Math.sin(a*Math.PI/180)).toFixed(1)}" r="2" fill="#ff5a1f"/>`).join("")}</g>`);
+  const crown=T.crown?`<g transform="translate(0,${sm?6:0})"><path d="M30,12 L33,-6 L42,4 L50,-10 L58,4 L67,-6 L70,12 Z" fill="url(#${id}k)" stroke="#2a1a00" stroke-width="1.6" stroke-linejoin="round"/><rect x="30" y="9" width="40" height="5" rx="1.5" fill="url(#${id}k)" stroke="#2a1a00" stroke-width="1.2"/><circle cx="50" cy="-10" r="2.6" fill="${T.eternal?"#ff3b2f":"#fff"}"/><circle cx="33" cy="-6" r="2" fill="#fff"/><circle cx="67" cy="-6" r="2" fill="#fff"/><circle cx="50" cy="11.5" r="1.8" fill="${T.eternal?"#ff3b2f":c}"/></g>`:"";
+  const big=L>=100?24:L>=10?31:34;
+  return `<svg class="lvb" viewBox="${sm?"0 0 100 100":"-14 -14 128 128"}" width="${size}" height="${size}" style="overflow:visible"><defs>
+    <radialGradient id="${id}g" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="${T.eternal?"#2a2620":T.c2}" stop-opacity="1"/><stop offset=".65" stop-color="${T.eternal?"#0d0c0a":T.c2}"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="1"><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".7"/></linearGradient>
+    <linearGradient id="${id}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="${T.eternal?"#ffc21a":T.crown?"#ffd76a":c}"/><stop offset="1" stop-color="#a0640a"/></linearGradient>
+    <radialGradient id="${id}r"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+    <filter id="${id}b" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+    <clipPath id="${id}c"><path d="${d}"/></clipPath></defs>
+    ${back.join("")}
+    <path d="${d}" fill="url(#${id}g)" stroke="url(#${id}e)" stroke-width="${T.sh==="circle"?4.5:4}" stroke-linejoin="round"/>
+    ${T.sh==="circle2"?`<circle cx="50" cy="50" r="40.5" fill="none" stroke="${c}" stroke-width="1.6" opacity=".8"/>`:""}
+    <path d="${inner}" fill="rgba(0,0,0,.28)" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/>
+    ${T.shine?`<g clip-path="url(#${id}c)"><rect x="-60" y="-10" width="120" height="120" fill="url(#${id}s)" class="${sm?"":"lv-shine"}"/></g>`:""}
+    ${crown}${front.join("")}
+    <text x="50" y="${T.sh==="shield"?37:39}" text-anchor="middle" font-family="Inter" font-size="11" font-weight="800" fill="${T.eternal?c:"#fff"}" opacity=".8" letter-spacing="2">NIV</text>
+    <text x="50" y="${T.sh==="shield"?66:68}" text-anchor="middle" font-family="Inter" font-size="${big}" font-weight="900" fill="${T.eternal?c:"#fff"}" style="paint-order:stroke" stroke="rgba(0,0,0,.35)" stroke-width="2">${L}</text></svg>`;
 }
 function xpCard(compact){
   const X=computeXP(), lv=levelOf(X.total), c=lvlColor(lv.L);
@@ -601,7 +667,7 @@ function xpInfo(){
       • Max ${XP_SET_CAP} séries comptées par séance, ${XP_DAY_CAP} XP par jour : la régularité paie plus que les grosses journées.<br>
       • Chaque niveau demande plus d'XP que le précédent (niv ${lv.L} → ${lv.L+1} : ${fr(lv.need)} XP).
     </div>
-    <h2>Titres</h2><div class="chips">${LVL_TITLES.map((t,i)=>`<span class="chip" style="${lv.L>=i*5+1?`border-color:${lvlColor(i*5+1)};color:${lvlColor(i*5+1)}`:"opacity:.45"}">Niv ${i*5+1} · ${t}</span>`).join("")}</div>
+    <h2>Titres</h2><div class="lv-gal">${[...LVL_TITLES.map((t,i)=>[i*5+1,t]),...LVL_SPECIAL.slice().reverse().map(x=>[x.min,x.n])].map(([n,t])=>`<div class="${lv.L>=n?"":"lock"}">${lvlBadge(n,52)}<b>Niv ${n}</b><span style="${lv.L>=n?`color:${lvlColor(n)}`:""}">${t}</span></div>`).join("")}</div>
     <button class="btn sec" style="margin-top:14px" onclick="closeModal()">Fermer</button>`);
 }
 
