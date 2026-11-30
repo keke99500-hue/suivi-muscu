@@ -570,7 +570,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261130165146"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261130165741"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -1302,7 +1302,7 @@ function ultimeFX(id,T){
 }
 // Petits emblèmes (cartes, listes, classement) : version figée, sans animation SVG — gros gain de batterie
 const stillSVG=h=>h.replace(/<animate(Transform|Motion)?\b[^>]*\/>/g,"");
-function emblem(t,size,mys,div,shapeKey,themeKey){ const h=emblemRaw(t,size,mys,div,shapeKey,themeKey); return size<72?stillSVG(h):h; }
+function emblem(t,size,mys,div,shapeKey,themeKey){ const h=emblemRaw(t,size,mys,div,shapeKey,themeKey); return size<40?stillSVG(h):h; }
 function emblemRaw(t,size,mys,div,shapeKey,themeKey){
   const key=themeKey||S.settings.rankTheme||"classic";
   if(key==="classic"||t<0||mys) return classicEmblem(t,size,mys,div,key==="classic"?shapeKey:"medal");
