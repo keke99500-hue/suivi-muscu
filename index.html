@@ -559,6 +559,21 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 .annonce{position:relative;margin:14px auto 0;max-width:330px;padding:10px 14px;border:1px solid #4fe3ffaa;border-radius:6px;background:linear-gradient(180deg,#04202acc,#020b10cc);color:#bff4ff;font:600 14px/1.4 var(--font),sans-serif;text-align:left;box-shadow:0 0 18px #4fe3ff44,inset 0 0 12px #4fe3ff22;white-space:normal;overflow:hidden;clip-path:inset(0 100% 0 0);animation:annIn .5s ease-out .5s forwards}
 .annonce::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#4fe3ff;box-shadow:0 0 8px #4fe3ff}
 @keyframes annIn{to{clip-path:inset(0 0 0 0)}}
+.rc-ov{background:radial-gradient(circle at 50% 46%,color-mix(in srgb,var(--c) 26%,#000) 0%,#000 70%)}
+.rc-ov.rc7{background:radial-gradient(circle at 50% 46%,#6a3000 0%,#1a0800 45%,#000 75%)}
+.rc-ov.rc6{background:radial-gradient(circle at 50% 46%,#0f4a3a 0%,#021a2e 45%,#000 75%)}
+.rc-svg{position:absolute;left:50%;top:50%;width:min(118vw,620px);height:min(118vw,620px);transform:translate(-50%,-56%);pointer-events:none;filter:drop-shadow(0 0 6px var(--rc));opacity:.9}
+.rc-draw{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:rcdraw 1.6s cubic-bezier(.4,0,.2,1) forwards}
+.rc-fade{opacity:0;animation:rcfade 1s ease-out .9s forwards}
+.rc-spin{transform-origin:100px 100px;animation:rcspin 40s linear infinite}
+.rc-spin-r{transform-origin:100px 100px;animation:rcspinr 60s linear infinite}
+@keyframes rcdraw{to{stroke-dashoffset:0}}
+@keyframes rcfade{to{opacity:1}}
+@keyframes rcspin{to{transform:rotate(360deg)}}@keyframes rcspinr{to{transform:rotate(-360deg)}}
+.rc-ov .rk-rays{opacity:.5}
+.rc7 .annonce{border-color:#ffcf5aaa;background:linear-gradient(180deg,#2a1400cc,#0a0400cc);color:#ffe9b0;box-shadow:0 0 18px #ffb43a55,inset 0 0 12px #ffb43a22}.rc7 .annonce::before{background:#ffcf5a;box-shadow:0 0 8px #ffcf5a}
+.rc5 .annonce{border-color:#ff7a2eaa;background:linear-gradient(180deg,#2a0a00cc,#0a0200cc);color:#ffd0b0}.rc5 .annonce::before{background:#ff7a2e;box-shadow:0 0 8px #ff7a2e}
+.reduce .rc-spin,.reduce .rc-spin-r{animation:none}
 </style>
 </head>
 <body>
@@ -570,7 +585,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261130210356"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261130210801"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -1468,50 +1483,62 @@ function drawSage(id){
 function drawReinc(t,T,id){
   if(t===7) return {art:drawRaphael(id),clip:CIRC,pipY:88};
   if(t===6) return {art:drawSage(id),clip:CIRC,pipY:88};
-  const c=T.c, gold="#ffd24a", D="rgba(0,0,0,.5)";
-  const runes=(r,n,len,w,op)=>Array.from({length:n},(_,i)=>{ const a=i*360/n*Math.PI/180; return `<line x1="${(50+r*Math.cos(a)).toFixed(1)}" y1="${(50+r*Math.sin(a)).toFixed(1)}" x2="${(50+(r-len)*Math.cos(a)).toFixed(1)}" y2="${(50+(r-len)*Math.sin(a)).toFixed(1)}" stroke="${c}" stroke-width="${w}" opacity="${op}"/>`; }).join("");
-  const poly=(n,r,rot)=>{ let d=""; for(let i=0;i<n;i++){ const a=(rot+i*360/n)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+","+(50+r*Math.sin(a)).toFixed(1); } return d+"Z"; };
-  const star=(n,r1,r2,rot)=>{ let d=""; for(let i=0;i<n*2;i++){ const r=i%2?r2:r1, a=(rot+i*180/n)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+","+(50+r*Math.sin(a)).toFixed(1); } return d+"Z"; };
-  // noyau : goutte → gemme → cristal → étoile → gemme démoniaque couronnée
+  const c=T.c, P=[ // palette par rang : fond intérieur, fond extérieur, lueur, accent 2
+    ["#2a3a32","#05070a","#9fb3a8","#cfe0d6"],["#0d4a2a","#020a06","#5fd88a","#c8ffb0"],["#065a5a","#01090b","#3fd4d4","#b8fff6"],
+    ["#14307a","#02040f","#5b9dff","#c9e2ff"],["#3a0f7a","#05020c","#b06bff","#ffb8f0"],["#7a1c00","#0a0200","#ff7a2e","#ffd04a"]][t];
+  const G=["M0,-2.6 L0,2.6 M0,-2.6 L1.9,-1","M0,-2.6 L0,2.6 M-1.6,-1 L1.6,1","M-1.6,2.6 L0,-2.6 L1.6,2.6","M0,-2.6 L0,2.6 M0,0 L1.7,-1.7 M0,0 L1.7,1.7","M-1.6,-2.6 L1.6,2.6 M1.6,-2.6 L-1.6,2.6","M-1.4,-2.6 L-1.4,2.6 M1.4,-2.6 L1.4,2.6 M-1.4,0 L1.4,0","M0,-2.6 L1.6,0 L0,2.6 L-1.6,0Z","M-1.6,-2.6 L1.6,-2.6 L-1.6,2.6 L1.6,2.6","M-1.6,-2.6 C1.6,-2.6 1.6,0 -1,0 C1.6,0 1.6,2.6 -1.6,2.6"];
+  const R=(x,y,a,d)=>`<animateTransform attributeName="transform" type="rotate" from="${a} 50 50" to="${a+d} 50 50" dur="${x}s" repeatCount="indefinite"/>`;
+  const glyphs=(r,n,sz,col,op,seed)=>Array.from({length:n},(_,i)=>{ const a=i*360/n, x=50+r*Math.cos(a*Math.PI/180), y=50+r*Math.sin(a*Math.PI/180); return `<path d="${G[(i*5+seed)%G.length]}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${(a+90).toFixed(0)}) scale(${sz})" stroke="${col}" stroke-width=".8" fill="none" stroke-linecap="round" opacity="${op}"/>`; }).join("");
+  const ticks=(r,n,len,col,op)=>Array.from({length:n},(_,i)=>{ const a=i*360/n*Math.PI/180; return `<line x1="${(50+r*Math.cos(a)).toFixed(1)}" y1="${(50+r*Math.sin(a)).toFixed(1)}" x2="${(50+(r-len*(i%3?1:1.8))*Math.cos(a)).toFixed(1)}" y2="${(50+(r-len*(i%3?1:1.8))*Math.sin(a)).toFixed(1)}" stroke="${col}" stroke-width="${i%3?.5:.9}" opacity="${op}"/>`; }).join("");
+  const poly=(n,r,rot)=>{ let d=""; for(let i=0;i<n;i++){ const a=(rot+i*360/n)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(2)+","+(50+r*Math.sin(a)).toFixed(2); } return d+"Z"; };
+  const star=(n,r1,r2,rot)=>{ let d=""; for(let i=0;i<n*2;i++){ const r=i%2?r2:r1, a=(rot+i*180/n)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(2)+","+(50+r*Math.sin(a)).toFixed(2); } return d+"Z"; };
+  // particules qui montent (braises, mana…)
+  const rise=(n,col,dur,spread)=>Array.from({length:n},(_,i)=>{ const x=50+((i*37)%(spread*2))-spread, y0=70+(i*13)%16, sz=.7+(i%3)*.45;
+    return `<circle cx="${x.toFixed(1)}" cy="${y0}" r="${sz}" fill="${col}" opacity="0"><animate attributeName="cy" values="${y0};${y0-46}" dur="${(dur+(i%4)*.6).toFixed(1)}s" begin="${((i*.41)%dur).toFixed(2)}s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;.95;0" dur="${(dur+(i%4)*.6).toFixed(1)}s" begin="${((i*.41)%dur).toFixed(2)}s" repeatCount="indefinite"/></circle>`; }).join("");
+  // petites lueurs qui orbitent
+  const orbit=(n,r,col,dur,sz)=>`<g>${Array.from({length:n},(_,i)=>{ const a=i*360/n*Math.PI/180; return `<circle cx="${(50+r*Math.cos(a)).toFixed(1)}" cy="${(50+r*Math.sin(a)).toFixed(1)}" r="${sz}" fill="#fff"/><circle cx="${(50+r*Math.cos(a)).toFixed(1)}" cy="${(50+r*Math.sin(a)).toFixed(1)}" r="${sz*2.6}" fill="${col}" opacity=".35"/>`; }).join("")}${R(dur,0,0,360)}</g>`;
+  const twinkle=(pts,col)=>pts.map(([x,y,s],i)=>`<path d="M0,-${s} L${s*.28},-${s*.28} L${s},0 L${s*.28},${s*.28} L0,${s} L-${s*.28},${s*.28} L-${s},0 L-${s*.28},-${s*.28}Z" transform="translate(${x} ${y})" fill="${col}" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="${(2+i*.37).toFixed(2)}s" begin="${(i*.53).toFixed(2)}s" repeatCount="indefinite"/></path>`).join("");
+  const pulse=(r0,r1,d)=>`<animate attributeName="r" values="${r0};${r1};${r0}" dur="${d}s" repeatCount="indefinite"/>`;
+
   const core=[
-    `<path d="M50,30 C58,42 64,50 64,58 C64,66 58,72 50,72 C42,72 36,66 36,58 C36,50 42,42 50,30Z" fill="url(#${id}c)" stroke="${c}" stroke-width="1.6"/><ellipse cx="45" cy="54" rx="3.5" ry="5" fill="#fff" opacity=".35"/>`,
-    `<path d="M50,28 C60,42 66,50 66,59 C66,68 59,74 50,74 C41,74 34,68 34,59 C34,50 40,42 50,28Z" fill="url(#${id}c)" stroke="${c}" stroke-width="1.8"/><path d="M50,40 L56,56 L50,66 L44,56Z" fill="#fff" opacity=".3"/>`,
-    `<path d="${poly(6,20,-90)}" fill="url(#${id}c)" stroke="${c}" stroke-width="1.8"/><path d="M50,30 L50,70 M33,40 L67,60 M67,40 L33,60" stroke="#fff" stroke-width=".8" opacity=".35"/>`,
-    `<path d="M50,26 L66,44 L58,72 L42,72 L34,44Z" fill="url(#${id}c)" stroke="${c}" stroke-width="1.8"/><path d="M34,44 L66,44 M50,26 L46,44 L50,72 L54,44Z" stroke="#fff" stroke-width=".9" fill="none" opacity=".4"/>`,
-    `<path d="${star(4,24,9,-90)}" fill="url(#${id}c)" stroke="${c}" stroke-width="1.6"/><circle cx="50" cy="50" r="6" fill="#fff" opacity=".85"/>`,
-    `<path d="${star(6,25,11,-90)}" fill="url(#${id}c)" stroke="${c}" stroke-width="1.6"/><circle cx="50" cy="50" r="7" fill="#fff3c0"/><circle cx="50" cy="50" r="12" fill="none" stroke="#fff" stroke-width=".8" opacity=".5"/>`,
-    // Grand Sage : œil d'analyse dans un hexagramme, anneaux de balayage
-    `<path d="${star(6,24,13.9,-90)}" fill="none" stroke="${c}" stroke-width="1.2" opacity=".8"/><circle cx="50" cy="50" r="17" fill="url(#${id}c)" stroke="${c}" stroke-width="1.6"/><path d="M36,50 Q50,38 64,50 Q50,62 36,50Z" fill="#021820" stroke="${c}" stroke-width="1.4"/><circle cx="50" cy="50" r="5.2" fill="${c}"/><circle cx="50" cy="50" r="2" fill="#fff"/><path d="M50,22 A28,28 0 0,1 76,40" fill="none" stroke="#fff" stroke-width="1.4" opacity=".7"/><path d="M24,60 A28,28 0 0,0 40,76" fill="none" stroke="#fff" stroke-width="1.4" opacity=".5"/>`,
-    // Raphaël : archange de la sagesse — halo, six ailes, œil radieux
-    `<ellipse cx="50" cy="15" rx="13" ry="3.6" fill="none" stroke="#ffd24a" stroke-width="2"/><g>${[1,-1].map(k=>`<g transform="translate(50 0) scale(${k},1) translate(-50 0)"><path d="M56,46 C64,30 78,20 94,16 C88,24 86,28 90,31 C82,33 80,37 85,40 C77,42 75,46 80,49 C72,51 66,54 58,54 Z" fill="#eef6ff" stroke="#ffd24a" stroke-width="1.1"/><path d="M62,44 C70,36 78,30 88,26 M64,48 C72,44 78,41 84,39" stroke="#9cc8ff" stroke-width=".8" fill="none"/></g>`).join("")}</g><path d="${star(8,24,10,-90)}" fill="url(#${id}c)" stroke="#ffd24a" stroke-width="1.4"/><circle cx="50" cy="50" r="12" fill="#fff" opacity=".95"/><path d="M40,50 Q50,42 60,50 Q50,58 40,50Z" fill="#cfeaff" stroke="#ffd24a" stroke-width="1"/><circle cx="50" cy="50" r="3.6" fill="#1b5fff"/><circle cx="50" cy="50" r="1.4" fill="#fff"/><path d="M50,30 L50,24 M50,70 L50,76" stroke="#ffd24a" stroke-width="1.4"/>`
+    // F : goutte terne qui « respire » (tremblote comme une gelée)
+    `<g><path d="M50,33 C57,43 62,50 62,57 C62,64 57,69 50,69 C43,69 38,64 38,57 C38,50 43,43 50,33Z" fill="url(#${id}c)" stroke="${c}" stroke-width="1.4"/><ellipse cx="45.5" cy="54" rx="3" ry="4.5" fill="#fff" opacity=".3"/><animateTransform attributeName="transform" type="scale" values="1 1;1.04 .96;.97 1.03;1 1" dur="3.4s" additive="sum" repeatCount="indefinite"/></g>`,
+    // D : goutte vivante, reflet, 3 lueurs qui tournent
+    `<circle cx="50" cy="54" r="16" fill="${P[2]}" opacity=".18">${pulse(14,18,3)}</circle><g><path d="M50,29 C59,41 65,49 65,58 C65,67 58,73 50,73 C42,73 35,67 35,58 C35,49 41,41 50,29Z" fill="url(#${id}c)" stroke="${c}" stroke-width="1.6"/><path d="M50,40 L55,55 L50,64 L45,55Z" fill="#fff" opacity=".35"/><ellipse cx="44" cy="55" rx="3" ry="5" fill="#fff" opacity=".35"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.6;0 0" dur="2.8s" repeatCount="indefinite"/></g>${orbit(3,26,c,9,1)}`,
+    // B : cristal hexagonal avec facettes et reflet qui balaie
+    `<circle cx="50" cy="50" r="22" fill="${P[2]}" opacity=".15">${pulse(20,24,3)}</circle><path d="${poly(6,20,-90)}" fill="url(#${id}c)" stroke="${c}" stroke-width="1.8"/><path d="M50,30 L50,70 M32.7,40 L67.3,60 M67.3,40 L32.7,60" stroke="#fff" stroke-width=".7" opacity=".4"/><path d="${poly(6,11,-90)}" fill="none" stroke="#fff" stroke-width=".8" opacity=".6"/>
+     <rect x="28" y="22" width="6" height="56" fill="#fff" opacity=".0" clip-path="url(#${id}hx)"><animate attributeName="x" values="22;78;78" dur="3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values=".55;.55;0" dur="3.6s" repeatCount="indefinite"/></rect>${orbit(6,30,c,14,.9)}`,
+    // A : gemme taillée, éclat, hexagramme
+    `<circle cx="50" cy="50" r="25" fill="${P[2]}" opacity=".18">${pulse(22,27,2.8)}</circle><path d="M50,24 L67,43 L59,73 L41,73 L33,43Z" fill="url(#${id}c)" stroke="${c}" stroke-width="1.8"/><path d="M33,43 L67,43 M50,24 L45,43 L50,73 L55,43Z M41,73 L45,43 M59,73 L55,43" stroke="#fff" stroke-width=".8" fill="none" opacity=".5"/>
+     <path d="M50,14 L51.2,22 L50,30 L48.8,22Z M36,48 L44,49.2 L36,50.4 Z" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;1;0;0" dur="3s" repeatCount="indefinite"/></path>${orbit(6,31,c,12,1.1)}${twinkle([[24,28,2.2],[76,30,1.8],[78,72,2],[22,70,1.6]],"#fff")}`,
+    // Spécial A : étoile de mana pulsante, nébuleuse, étincelles
+    `<circle cx="50" cy="50" r="28" fill="url(#${id}neb)">${pulse(26,31,3.4)}</circle><g><path d="${star(4,26,8,-90)}" fill="url(#${id}c)" stroke="${c}" stroke-width="1.4"/><path d="${star(4,16,6,-45)}" fill="${P[3]}" opacity=".6"/>${R(24,0,0,360)}</g><circle cx="50" cy="50" r="7" fill="#fff">${pulse(6,8.5,1.8)}</circle>${orbit(6,33,P[3],10,1.2)}${twinkle([[20,24,2.6],[80,22,2],[84,66,2.4],[18,72,2],[50,12,1.8],[64,86,1.6]],"#fff")}`,
+    // Désastre : soleil de feu, hexagramme brûlant, braises qui montent, éclairs
+    `<circle cx="50" cy="50" r="30" fill="url(#${id}neb)">${pulse(27,32,2)}</circle><g><path d="${star(6,26,11,-90)}" fill="url(#${id}c)" stroke="${c}" stroke-width="1.5"/>${R(30,0,0,360)}</g><circle cx="50" cy="50" r="9" fill="#fff3c0">${pulse(8,10.5,1.2)}</circle><circle cx="50" cy="50" r="14" fill="none" stroke="#fff" stroke-width=".8" opacity=".5"/>
+     ${rise(16,"#ffb02e",2.4,24)}
+     <path d="M20,26 L28,34 L25,36 L34,46" stroke="#ffe07a" stroke-width="1.2" fill="none" opacity="0"><animate attributeName="opacity" values="0;0;1;0;0;1;0" dur="3.1s" repeatCount="indefinite"/></path><path d="M80,70 L71,64 L74,61 L64,54" stroke="#ffe07a" stroke-width="1.1" fill="none" opacity="0"><animate attributeName="opacity" values="0;1;0;0;0;1;0" dur="4.3s" repeatCount="indefinite"/></path>`
   ][t];
-  const ring=t===7?gold:c, G=["M0,-2.6 L0,2.6 M0,-2.6 L1.9,-1","M0,-2.6 L0,2.6 M-1.6,-1 L1.6,1","M-1.6,2.6 L0,-2.6 L1.6,2.6","M0,-2.6 L0,2.6 M0,0 L1.7,-1.7 M0,0 L1.7,1.7","M-1.6,-2.6 L1.6,2.6 M1.6,-2.6 L-1.6,2.6","M-1.4,-2.6 L-1.4,2.6 M1.4,-2.6 L1.4,2.6 M-1.4,0 L1.4,0","M0,-2.6 L1.6,0 L0,2.6 L-1.6,0Z","M-1.6,-2.6 L1.6,-2.6 L-1.6,2.6 L1.6,2.6"];
-  // anneau de runes (pseudo-glyphes dessinés : pas de police nécessaire)
-  const glyphs=(r,n)=>Array.from({length:n},(_,i)=>{ const a=i*360/n, x=50+r*Math.cos(a*Math.PI/180), y=50+r*Math.sin(a*Math.PI/180); return `<path d="${G[(i*5+t*3)%G.length]}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a+90).toFixed(0)})" stroke="${ring}" stroke-width=".8" fill="none" stroke-linecap="round" opacity=".9"/>`; }).join("");
-  const nodes=(r,n,rot,sz)=>Array.from({length:n},(_,i)=>{ const a=(rot+i*360/n)*Math.PI/180; return `<circle cx="${(50+r*Math.cos(a)).toFixed(1)}" cy="${(50+r*Math.sin(a)).toFixed(1)}" r="${sz}" fill="#fff" stroke="${ring}" stroke-width="1"/>`; }).join("");
-  const tri=(r,rot)=>poly(3,r,rot);
   const geo=[
     "",
-    `<circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width=".8" stroke-dasharray="2 3" opacity=".7"/>`,
-    `<path d="${tri(33,-90)}" fill="none" stroke="${c}" stroke-width=".9" opacity=".6"/><circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width=".7" opacity=".6"/>`,
-    `<path d="${tri(33,-90)} ${tri(33,90)}" fill="none" stroke="${c}" stroke-width=".9" opacity=".65"/><circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width=".8" opacity=".7"/>`,
-    `<path d="${poly(4,33,-90)} ${poly(4,33,-45)}" fill="none" stroke="${c}" stroke-width=".9" opacity=".65"/><circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width=".9" opacity=".8"/><circle cx="50" cy="50" r="23.3" fill="none" stroke="${c}" stroke-width=".6" opacity=".5"/>`,
-    `<path d="${tri(33,-90)} ${tri(33,90)}" fill="none" stroke="${c}" stroke-width="1" opacity=".75"/><path d="${star(12,33,28,-90)}" fill="none" stroke="${c}" stroke-width=".7" opacity=".5"/><circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width="1" opacity=".85"/>`,
-    `<circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width="1" opacity=".85"/>${[0,1,2,3,4,5].map(k=>{ const a0=k*60+8, a1=k*60+52, P=a=>`${(50+29*Math.cos(a*Math.PI/180)).toFixed(1)},${(50+29*Math.sin(a*Math.PI/180)).toFixed(1)}`; return `<path d="M${P(a0)} A29,29 0 0,1 ${P(a1)}" fill="none" stroke="${c}" stroke-width="2.2" opacity="${k%2?.45:.9}"/>`; }).join("")}`,
-    `<circle cx="50" cy="50" r="33" fill="none" stroke="${gold}" stroke-width="1" opacity=".9"/><path d="${poly(4,33,-90)} ${poly(4,33,-45)}" fill="none" stroke="${gold}" stroke-width=".8" opacity=".55"/>`
+    `<g><circle cx="50" cy="50" r="33" fill="none" stroke="${c}" stroke-width=".8" stroke-dasharray="2 3" opacity=".8"/>${R(40,0,0,360)}</g>`,
+    `<g><path d="${poly(3,34,-90)}" fill="none" stroke="${c}" stroke-width=".9" opacity=".7"/>${R(50,0,0,360)}</g><g><path d="${poly(3,34,90)}" fill="none" stroke="${c}" stroke-width=".6" opacity=".4"/>${R(70,0,360,-360)}</g><circle cx="50" cy="50" r="34" fill="none" stroke="${c}" stroke-width=".7" opacity=".7"/>`,
+    `<g><path d="${poly(3,34,-90)} ${poly(3,34,90)}" fill="none" stroke="${c}" stroke-width="1" opacity=".75"/>${R(60,0,0,360)}</g><circle cx="50" cy="50" r="34" fill="none" stroke="${c}" stroke-width=".9" opacity=".8"/><g><circle cx="50" cy="50" r="27" fill="none" stroke="${P[3]}" stroke-width=".6" stroke-dasharray="1 4" opacity=".8"/>${R(30,0,360,-360)}</g>`,
+    `<g><path d="${poly(4,34,-90)} ${poly(4,34,-45)}" fill="none" stroke="${c}" stroke-width="1" opacity=".8"/>${R(45,0,0,360)}</g><g><path d="${poly(4,24,-90)} ${poly(4,24,-45)}" fill="none" stroke="${P[3]}" stroke-width=".7" opacity=".6"/>${R(30,0,360,-360)}</g><circle cx="50" cy="50" r="34" fill="none" stroke="${c}" stroke-width="1" opacity=".85"/>`,
+    `<g><path d="${poly(3,34,-90)} ${poly(3,34,90)}" fill="none" stroke="${c}" stroke-width="1.1" opacity=".85"/>${R(40,0,0,360)}</g><g><path d="${star(12,34,29,-90)}" fill="none" stroke="${P[3]}" stroke-width=".7" opacity=".6"/>${R(25,0,360,-360)}</g><circle cx="50" cy="50" r="34" fill="none" stroke="${c}" stroke-width="1.1" opacity=".9"/>`
   ][t];
-  const rays=t>=4?`<g opacity="${t>=6?.55:.35}">${Array.from({length:16},(_,i)=>{ const a=i*22.5*Math.PI/180, l=i%2?24:30; return `<line x1="50" y1="50" x2="${(50+l*Math.cos(a)).toFixed(1)}" y2="${(50+l*Math.sin(a)).toFixed(1)}" stroke="${t===7?"#fff":c}" stroke-width="${i%2?.5:.9}"/>`; }).join("")}</g>`:"";
-  const art=`<defs><radialGradient id="${id}c" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="${t===7?"#bfe6ff":c}"/><stop offset="1" stop-color="${t===7?"#1b5fff":T.c2}"/></radialGradient>
-    <linearGradient id="${id}w" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#d6ecff"/><stop offset="1" stop-color="#8fc4ff"/></linearGradient>
-    <radialGradient id="${id}bg" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="${t===7?"#0d2a66":T.c2}"/><stop offset="1" stop-color="#040406"/></radialGradient>
-    <radialGradient id="${id}m" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${t===7?"#fff":c}" stop-opacity="${.25+t*.06}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="50" cy="50" r="46" fill="url(#${id}bg)" stroke="${ring}" stroke-width="2.4"/>
-    <circle cx="50" cy="50" r="38" fill="url(#${id}m)"/>
-    <circle cx="50" cy="50" r="45" fill="none" stroke="${ring}" stroke-width=".6" opacity=".8"/>
-    <circle cx="50" cy="50" r="38.5" fill="none" stroke="${ring}" stroke-width="${t>=2?1:.6}" opacity=".85"/>
-    ${t>=2?`<g>${glyphs(41.8,t>=5?30:24)}${t>=3?`<animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="${t>=6?40:60}s" repeatCount="indefinite"/>`:""}</g>`:Array.from({length:24},(_,i)=>{ const a=i*15*Math.PI/180; return `<line x1="${(50+44*Math.cos(a)).toFixed(1)}" y1="${(50+44*Math.sin(a)).toFixed(1)}" x2="${(50+40*Math.cos(a)).toFixed(1)}" y2="${(50+40*Math.sin(a)).toFixed(1)}" stroke="${ring}" stroke-width="${i%3?.6:1.2}" opacity=".8"/>`; }).join("")}
-    <g>${geo}${t>=4?`<animateTransform attributeName="transform" type="rotate" from="360 50 50" to="0 50 50" dur="${t>=6?50:80}s" repeatCount="indefinite"/>`:""}</g>${rays}
-    ${t>=1?nodes(38.5,t>=4?6:3,-90,t>=4?1.8:1.4):""}
+  const rays=t>=3?`<g opacity="${t>=5?.55:.35}">${Array.from({length:24},(_,i)=>{ const a=i*15*Math.PI/180, l=i%2?24:32; return `<line x1="50" y1="50" x2="${(50+l*Math.cos(a)).toFixed(1)}" y2="${(50+l*Math.sin(a)).toFixed(1)}" stroke="${P[3]}" stroke-width="${i%2?.4:.8}"/>`; }).join("")}${R(t>=5?20:60,0,0,360)}</g>`:"";
+  const art=`<defs><radialGradient id="${id}c" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${T.c2}"/></radialGradient>
+    <radialGradient id="${id}bg" cx=".5" cy=".5" r=".62"><stop offset="0" stop-color="${P[0]}"/><stop offset="1" stop-color="${P[1]}"/></radialGradient>
+    <radialGradient id="${id}neb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${P[3]}" stop-opacity=".7"/><stop offset=".5" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+    <linearGradient id="${id}rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P[3]}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${P[1]}"/></linearGradient>
+    <clipPath id="${id}hx"><path d="${poly(6,20,-90)}"/></clipPath></defs>
+    <circle cx="50" cy="50" r="46" fill="url(#${id}bg)" stroke="url(#${id}rim)" stroke-width="${t>=3?2.6:2}"/>
+    <circle cx="50" cy="50" r="45" fill="none" stroke="${c}" stroke-width=".5" opacity=".8"/>
+    <circle cx="50" cy="50" r="38.5" fill="none" stroke="${c}" stroke-width="${t>=2?1:.6}" opacity=".85"/>
+    ${t>=2?`<g>${glyphs(41.8,t>=4?30:24,.9,c,.95,t)}${R(t>=4?40:70,0,0,360)}</g>`:`<g>${ticks(44,36,3,c,.85)}${t===1?R(90,0,0,360):""}</g>`}
+    ${t===5?`<circle cx="50" cy="50" r="45.5" fill="none" stroke="#ffd04a" stroke-width="1" stroke-dasharray="3 2 1 2" opacity=".8"><animate attributeName="stroke-dashoffset" values="0;-16" dur="1.6s" repeatCount="indefinite"/></circle>`:""}
+    ${geo}${rays}
+    ${t===0?"":`<g>${Array.from({length:t>=4?6:3},(_,i)=>{ const a=(-90+i*360/(t>=4?6:3))*Math.PI/180; return `<circle cx="${(50+38.5*Math.cos(a)).toFixed(1)}" cy="${(50+38.5*Math.sin(a)).toFixed(1)}" r="${t>=4?1.8:1.4}" fill="#fff" stroke="${c}" stroke-width="1"/>`; }).join("")}${R(t>=4?40:70,0,0,360)}</g>`}
     ${core}`;
   return {art,clip:CIRC,pipY:86};
 }
@@ -2337,6 +2364,19 @@ function showDefi(it){
   setTimeout(()=>{ const o=L.querySelector(".rk-ov"); if(o) o.dataset.ready=1; },2300);
 }
 function playRanks(q){ rkQueue=q; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch(e){} nextRank(); }
+// Grand cercle magique tracé en direct derrière l'emblème (révélations du thème Réincarnation)
+function reincCircle(t,T){
+  const c=t===7?"#ffcf5a":T.c, n=t>=6?48:t>=4?36:24, gl=["M0,-3 L0,3 M0,-3 L2,-1","M-2,3 L0,-3 L2,3","M-2,-3 L2,3 M2,-3 L-2,3","M0,-3 L2,0 L0,3 L-2,0Z","M-1.6,-3 L-1.6,3 M1.6,-3 L1.6,3 M-1.6,0 L1.6,0"];
+  const runes=Array.from({length:n},(_,i)=>{ const a=i*360/n; return `<path d="${gl[i%gl.length]}" transform="rotate(${a} 100 100) translate(100 12)" stroke="${c}" stroke-width="1" fill="none"/>`; }).join("");
+  const poly=(k,r,rot)=>{ let d=""; for(let i=0;i<k;i++){ const a=(rot+i*360/k)*Math.PI/180; d+=(i?"L":"M")+(100+r*Math.cos(a)).toFixed(1)+","+(100+r*Math.sin(a)).toFixed(1); } return d+"Z"; };
+  const shape=t>=7?poly(4,70,-90)+" "+poly(4,70,-45):t>=5?poly(3,72,-90)+" "+poly(3,72,90):t>=3?poly(3,72,-90)+" "+poly(3,72,90):poly(3,72,-90);
+  const net=t===6?Array.from({length:18},(_,i)=>{ const a=i*20*Math.PI/180, b=((i*7)%18)*20*Math.PI/180; return `<line x1="${(100+78*Math.cos(a)).toFixed(1)}" y1="${(100+78*Math.sin(a)).toFixed(1)}" x2="${(100+78*Math.cos(b)).toFixed(1)}" y2="${(100+78*Math.sin(b)).toFixed(1)}" stroke="#d9ff7a" stroke-width=".5" opacity=".55" class="rc-draw" style="--l:320;animation-delay:${(.8+i*.05).toFixed(2)}s"/>`; }).join(""):"";
+  return `<svg class="rc-svg" viewBox="0 0 200 200" style="--rc:${c}">
+    <g class="rc-spin"><circle cx="100" cy="100" r="94" fill="none" stroke="${c}" stroke-width="1.4" class="rc-draw" style="--l:600"/><circle cx="100" cy="100" r="82" fill="none" stroke="${c}" stroke-width=".8" class="rc-draw" style="--l:520;animation-delay:.15s"/><g class="rc-fade">${runes}</g></g>
+    <g class="rc-spin-r"><path d="${shape}" fill="none" stroke="${c}" stroke-width="1.1" class="rc-draw" style="--l:900;animation-delay:.35s"/><circle cx="100" cy="100" r="58" fill="none" stroke="${c}" stroke-width=".7" stroke-dasharray="3 5" class="rc-fade" style="animation-delay:.6s"/></g>
+    ${net}
+  </svg>`;
+}
 // Réincarnation : annonces originales, dans l'esprit des messages système de la série
 function annonceTxt(c,it,up,divOnly){ const n=rankName(it.to), t=Math.floor(it.to/3);
   if(t===7&&(!up||Math.floor(it.from/3)<7)) return `Annonce. Le Grand Sage dépasse ses limites… Évolution réussie : ${c.name} atteint Raphaël.`;
@@ -2357,8 +2397,9 @@ function nextRank(){
   const pop=up?1.25:1.0;
   let parts=""; for(let i=0;i<22;i++) parts+=`<i class="rk-p" style="--a:${Math.round(i*360/22+Math.random()*10)}deg;--d:${110+Math.random()*90}px;${i%3===0?"background:#fff;":""}${i%2?"border-radius:50%;":""}"></i>`;
   const next=it.to<(TIERS.length*3-1)?`Prochain : <b style="color:${TIERS[Math.floor((it.to+1)/3)].c}">${rankName(it.to+1)}</b> à ${fr1(stepThs(c)[it.to+1])} ${c.unit}`:"Rang maximum atteint 👑";
-  L.innerHTML=`<div class="rk-ov" style="--c:${T.c};--pop:${pop}s" onclick="if(this.dataset.ready)nextRank()">
-    <div class="rk-rays"></div><div class="rk-flash"></div>
+  const RC=(S.settings.rankTheme||"classic")==="reinc";
+  L.innerHTML=`<div class="rk-ov${RC?" rc-ov rc"+tTo:""}" style="--c:${T.c};--pop:${pop}s" onclick="if(this.dataset.ready)nextRank()">
+    ${RC?reincCircle(tTo,T):""}<div class="rk-rays"></div><div class="rk-flash"></div>
     <div class="rk-pre">${divOnly?"Division supérieure !":up?"Rang supérieur !":"Nouveau rang débloqué"}</div>
     <div style="color:#fff;font-weight:800;font-size:18px;margin-top:6px;position:relative">${c.name}</div>
     ${(S.settings.rankTheme||"classic")==="reinc"?`<div class="annonce" style="--n:${annonceTxt(c,it,up,divOnly).length}">${esc(annonceTxt(c,it,up,divOnly))}</div>`:""}
