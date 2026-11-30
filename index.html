@@ -481,6 +481,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 .rkh-tr{font-family:var(--hfont),sans-serif;font-size:17px;font-weight:700;margin-top:4px}
 .rkh-rem{font-family:var(--hfont),sans-serif;font-size:24px;font-weight:700;margin-top:10px}
 .rkh-go{margin-top:14px}
+.rkn{display:flex;align-items:center;gap:12px;cursor:pointer;border-color:color-mix(in srgb,var(--tc) 35%,var(--line))}.rkn-n{font-family:var(--hfont),sans-serif;font-size:19px;font-weight:700;line-height:1.1}.rkn .btn{width:auto;flex:none;padding:8px 14px}
 .rk-dist{display:flex;gap:6px;overflow-x:auto;margin:10px 0 4px;padding-bottom:2px}
 .rk-dist>div{flex:none;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 6px;border-radius:99px;background:var(--card);border:1px solid var(--line)}
 .rk-dist b{font-family:var(--hfont),sans-serif;font-size:17px}.rk-dist span{font-size:12px;color:var(--mut)}
@@ -1809,7 +1810,7 @@ function viewRangs(){
   const seg=`<div class="seg" style="margin-bottom:14px"><button class="${rangsSeg==="moi"?"on":""}" onclick="rangsSeg='moi';animateNext=true;render()">Mes rangs</button><button class="${rangsSeg==="defis"?"on":""}" onclick="rangsSeg='defis';animateNext=true;render()">Défis</button><button class="${rangsSeg==="potes"?"on":""}" onclick="rangsSeg='potes';animateNext=true;render();loadPotes(true)">Potes</button></div>`;
   if(rangsSeg==="potes") return header("Rangs")+seg+viewPotes();
   if(rangsSeg==="defis") return header("Rangs")+seg+viewDefis();
-  return header("Rangs")+seg+hero+rankHero(r)+rankDist(r)+xpCard(false)+`
+  return header("Rangs")+seg+globalHero(g)+rankHero(r)+rankDist(r)+xpCard(false)+`
   ${unseen.length?`<button class="btn" style="margin-bottom:12px" onclick="revealAll()">Révéler ${unseen.length} rang${unseen.length>1?"s":""}</button>`:""}
   <div class="rk-grid">${topCats().map(c=>rankCard(c,r[c.id],r)).join("")}</div>
   <div class="note" style="text-align:center">Rangs : ${TIERS.map(t=>`<b style="color:${t.c}">${t.n}</b>`).join(" › ")}, chacun en 3 divisions (I › II › III).<br>Touche une catégorie pour voir les paliers. Style des emblèmes : <a style="color:var(--acc);cursor:pointer" onclick="go('reglages')">Réglages</a></div>`;
@@ -1823,15 +1824,25 @@ function rankGo(id){ const c=CATS.find(x=>x.id===id); closeModal(); if(c.special
 function rankHero(r){
   const cand=CATS.filter(c=>!c.composite&&!c.special&&r[c.id].has).map(c=>({c,x:r[c.id],P:rankProg(c,r[c.id])})).filter(o=>o.P.nx!=null&&S.seen[o.c.id]!==undefined).sort((a,b)=>b.P.pct-a.P.pct);
   if(!cand.length) return "";
-  const {c,x,P}=cand[0], T=TIERS[Math.floor(P.nx/3)], C=2*Math.PI*80, ex=c.src[0][0];
+  const {c,x,P}=cand[0], T=TIERS[Math.floor(P.nx/3)];
+  return `<div class="card rkn" style="--tc:${T.c}" onclick="rankDetail('${c.id}')">
+    ${emblem(Math.floor(P.nx/3),62,false,P.nx%3)}
+    <div class="grow"><div class="small mut" style="font-weight:700">Prochain rang</div>
+      <div class="rkn-n">${esc(c.name)} <span class="mut">→</span> <b style="color:${T.c}">${rankName(P.nx)}</b></div>
+      <div class="small"><b>${rankRem(c,x,P)}</b> <span class="mut">· ${Math.round(P.pct)} %</span></div>
+      <div class="bar" style="margin-top:6px"><i style="width:${P.pct}%;background:${T.c}"></i></div></div>
+    <button class="btn sm" onclick="event.stopPropagation();rankGo('${c.id}')">Y aller</button>
+  </div>`;
+}
+function globalHero(g){
+  if(g.step<0) return `<div class="card" style="text-align:center">${emblem(-1,80)}<div style="font-weight:800;margin-top:6px">Non classé</div><div class="small mut">Termine une séance avec des exos classés pour obtenir tes premiers rangs.</div></div>`;
+  const T=TIERS[g.tier], max=g.step>=TIERS.length*3-1, pct=max?100:Math.max(0,Math.min(100,(g.avg-g.step)*100)), C=2*Math.PI*80, nx=max?null:g.step+1;
   return `<div class="rkh" style="--tc:${T.c}">
-    <div class="rkh-k">Prochain rang</div>
-    <div class="rkh-em"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5"/><circle cx="100" cy="100" r="80" fill="none" stroke="${T.c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-P.pct/100)}" transform="rotate(-90 100 100)" class="rkh-fill" style="--C:${C}"/></svg>${emblem(Math.floor(P.nx/3),118,false,P.nx%3)}</div>
-    <div class="rkh-n">${esc(c.name)}</div>
-    <div class="rkh-tr"><span style="color:${x.step>=0?TIERS[x.tier].c:"var(--mut)"}">${x.step>=0?rankName(x.step):"Non classé"}</span> <span class="mut">→</span> <b style="color:${T.c}">${rankName(P.nx)}</b></div>
-    <div class="rkh-rem">${rankRem(c,x,P)}</div>
-    <div class="small mut">sur ${esc(ex)}${c.src.length>1?" ou un exo équivalent":""} · ${Math.round(P.pct)} % du chemin</div>
-    <button class="btn rkh-go" onclick="rankGo('${c.id}')">Aller le chercher</button>
+    <div class="rkh-k">Rang global</div>
+    <div class="rkh-em"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="80" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="5"/><circle cx="100" cy="100" r="80" fill="none" stroke="${T.c}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct/100)}" transform="rotate(-90 100 100)" class="rkh-fill" style="--C:${C}"/></svg>${emblem(g.tier,124,false,g.div)}</div>
+    <div class="rkh-n" style="color:${T.c}">${rankName(g.step)}</div>
+    <div class="rkh-tr" style="font-weight:600">${g.n}/${CATS.length} catégories classées · <b>${fr(g.power)}</b> pts</div>
+    ${nx!=null?`<div class="rkh-rem" style="font-size:20px">${Math.round(pct)} % vers <span style="color:${TIERS[Math.floor(nx/3)].c}">${rankName(nx)}</span></div><div class="small mut">Ton rang global est la moyenne de toutes tes catégories : monte la plus faible pour le faire grimper.</div>`:`<div class="rkh-rem">Sommet atteint</div>`}
   </div>`;
 }
 function rankDist(r){ const cnt={}; topCats().forEach(c=>{ const x=r[c.id]; if(x.step>=0) cnt[x.tier]=(cnt[x.tier]||0)+1; });
