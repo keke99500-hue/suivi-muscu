@@ -556,6 +556,9 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 .coop-list>div.me{background:var(--acc-soft)}
 .coop-list .dot{width:10px;height:10px;border-radius:3px;flex:none}
 .coop-list .cap{font-size:10px;font-weight:800;color:#ffd24a;border:1px solid #ffd24a66;border-radius:6px;padding:0 4px}
+.annonce{position:relative;margin:14px auto 0;max-width:330px;padding:10px 14px;border:1px solid #4fe3ffaa;border-radius:6px;background:linear-gradient(180deg,#04202acc,#020b10cc);color:#bff4ff;font:600 14px/1.4 var(--font),sans-serif;text-align:left;box-shadow:0 0 18px #4fe3ff44,inset 0 0 12px #4fe3ff22;white-space:normal;overflow:hidden;clip-path:inset(0 100% 0 0);animation:annIn .5s ease-out .5s forwards}
+.annonce::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#4fe3ff;box-shadow:0 0 8px #4fe3ff}
+@keyframes annIn{to{clip-path:inset(0 0 0 0)}}
 </style>
 </head>
 <body>
@@ -567,7 +570,7 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261130164759"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261130165146"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -1264,8 +1267,8 @@ const RANK_THEMES={
     {n:"Hilote",c:"#a89a86",c2:"#2e2a24"},{n:"Périèque",c:"#c98b4e",c2:"#4a2a10"},{n:"Éphèbe",c:"#e0a85a",c2:"#5a3a10"},{n:"Hoplite",c:"#f0b850",c2:"#5a3800"},
     {n:"Lochage",c:"#ff7a4a",c2:"#4a1000"},{n:"Polémarque",c:"#ff4040",c2:"#4a0006"},{n:"Les 300",c:"#ff2a2a",c2:"#2a0000"},{n:"Léonidas",c:"#ffc93a",c2:"#e5202e",ultime:true,fixed:true}]},
   reinc:{l:"Réincarnation",d:"Du rang F à Raphaël",tiers:[
-    {n:"Rang F",c:"#9fb3a8",c2:"#1e2a24"},{n:"Rang D",c:"#5fd88a",c2:"#0b3a1e"},{n:"Rang B",c:"#3fd4d4",c2:"#063a3a"},{n:"Rang A",c:"#5b9dff",c2:"#0d2160"},
-    {n:"Spécial A",c:"#b06bff",c2:"#2c0b5c"},{n:"Désastre",c:"#ff7a2e",c2:"#4a1600"},{n:"Grand Sage",c:"#4fe3ff",c2:"#03283a"},{n:"Raphaël",c:"#eaf6ff",c2:"#ffd24a",ultime:true,fixed:true}]},
+    {n:"Rang F",lore:"Un monstre faible parmi tant d'autres. Tout commence ici.",c:"#9fb3a8",c2:"#1e2a24"},{n:"Rang D",lore:"On commence à te remarquer. Rien d'inquiétant… pour l'instant.",c:"#5fd88a",c2:"#0b3a1e"},{n:"Rang B",lore:"Une menace sérieuse pour un aventurier isolé.",c:"#3fd4d4",c2:"#063a3a"},{n:"Rang A",lore:"Il faut une équipe entière pour te tenir tête.",c:"#5b9dff",c2:"#0d2160"},
+    {n:"Spécial A",lore:"Au-delà des catégories normales. Peu osent t'affronter.",c:"#b06bff",c2:"#2c0b5c"},{n:"Désastre",lore:"Une région entière se prépare quand tu approches.",c:"#ff7a2e",c2:"#4a1600"},{n:"Grand Sage",lore:"Plus rien ne t'échappe : tu analyses, tu optimises, tu progresses.",c:"#4fe3ff",c2:"#03283a"},{n:"Raphaël",lore:"La sagesse absolue. Chaque série est calculée, chaque rep est parfaite.",c:"#eaf6ff",c2:"#ffd24a",ultime:true,fixed:true}]},
   cosmos:{l:"Cosmique",d:"De l'astéroïde au trou noir",tiers:[
     {n:"Astéroïde",c:"#b0b6c3",c2:"#3a3d44"},{n:"Lune",c:"#f4f1c9",c2:"#8a855a"},{n:"Planète",c:"#4fd1c5",c2:"#145c57"},{n:"Étoile",c:"#ffd75e",c2:"#a8740c"},
     {n:"Nébuleuse",c:"#ff7ad9",c2:"#6a1a5a"},{n:"Galaxie",c:"#a58bff",c2:"#33207a"},{n:"Trou noir",c:"#ff8a3d",c2:"#5a1d00"},{n:"Big Bang",c:"#ff7ae0",c2:"#3a0a7a",ultime:true}]},
@@ -1443,8 +1446,8 @@ function drawReinc(t,T,id){
     <circle cx="50" cy="50" r="38" fill="url(#${id}m)"/>
     <circle cx="50" cy="50" r="45" fill="none" stroke="${ring}" stroke-width=".6" opacity=".8"/>
     <circle cx="50" cy="50" r="38.5" fill="none" stroke="${ring}" stroke-width="${t>=2?1:.6}" opacity=".85"/>
-    ${t>=2?glyphs(41.8,t>=5?30:24):Array.from({length:24},(_,i)=>{ const a=i*15*Math.PI/180; return `<line x1="${(50+44*Math.cos(a)).toFixed(1)}" y1="${(50+44*Math.sin(a)).toFixed(1)}" x2="${(50+40*Math.cos(a)).toFixed(1)}" y2="${(50+40*Math.sin(a)).toFixed(1)}" stroke="${ring}" stroke-width="${i%3?.6:1.2}" opacity=".8"/>`; }).join("")}
-    ${geo}${rays}
+    ${t>=2?`<g>${glyphs(41.8,t>=5?30:24)}${t>=3?`<animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="${t>=6?40:60}s" repeatCount="indefinite"/>`:""}</g>`:Array.from({length:24},(_,i)=>{ const a=i*15*Math.PI/180; return `<line x1="${(50+44*Math.cos(a)).toFixed(1)}" y1="${(50+44*Math.sin(a)).toFixed(1)}" x2="${(50+40*Math.cos(a)).toFixed(1)}" y2="${(50+40*Math.sin(a)).toFixed(1)}" stroke="${ring}" stroke-width="${i%3?.6:1.2}" opacity=".8"/>`; }).join("")}
+    <g>${geo}${t>=4?`<animateTransform attributeName="transform" type="rotate" from="360 50 50" to="0 50 50" dur="${t>=6?50:80}s" repeatCount="indefinite"/>`:""}</g>${rays}
     ${t>=1?nodes(38.5,t>=4?6:3,-90,t>=4?1.8:1.4):""}
     ${core}`;
   return {art,clip:CIRC,pipY:86};
@@ -1975,6 +1978,7 @@ function rankDetail(id){
   if(c.composite) return compositeDetail(c,R);
   const srcs=c.special==="steps"?`<a style="color:var(--acc);cursor:pointer" onclick="closeModal();stepsBox()">＋ Noter mes pas</a>`:c.special?"Compte toutes tes séances terminées.":"Exos comptés : "+c.src.map(s=>esc(s[0])+(s[1]==="bw"?" (PDC)":s[2]!==1?` (×${String(s[2]).replace(".",",")})`:"")).join(", ");
   modal(`<div class="row" style="margin-bottom:10px">${emblem(x.tier,72,false,x.step>=0?x.div:null)}<div class="grow"><div class="small mut" style="font-weight:800">${c.name}</div><div style="font-size:24px;font-weight:800;color:${x.tier>=0?TIERS[x.tier].c:"var(--mut)"}">${rankName(x.step)}</div><div class="small mut">${x.has?`Ton record : <b style="color:var(--txt)">${fr1(x.score)} ${c.unit}</b>`:"Pas encore de données"}</div></div></div>
+    ${x.tier>=0&&TIERS[x.tier].lore?`<div class="annonce" style="animation:none;clip-path:none;margin:0 0 12px;max-width:none">${esc(TIERS[x.tier].lore)}</div>`:""}
     <div class="small mut" style="margin-bottom:10px">${c.desc}. ${srcs}</div>
     ${TIERS.map((t,i)=>`<div class="th-row ${i===x.tier?"cur":""}">${emblem(i,30)}<b style="color:${t.c};min-width:72px">${t.n}</b>
       <div class="grow row" style="gap:6px;justify-content:flex-end">${[0,1,2].map(d=>{ const k=i*3+d, ok=x.score>=st[k]; return `<span class="small" style="text-align:center;min-width:52px;${k===x.step?`color:${t.c};font-weight:800`:ok?"":"opacity:.45"}"><span style="font-size:10px;display:block;font-weight:800">${DIVS[d]}</span>${fr1(st[k])}</span>`; }).join("")}</div></div>`).slice().reverse().join("")}
@@ -2270,6 +2274,14 @@ function showDefi(it){
   setTimeout(()=>{ const o=L.querySelector(".rk-ov"); if(o) o.dataset.ready=1; },2300);
 }
 function playRanks(q){ rkQueue=q; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch(e){} nextRank(); }
+// Réincarnation : annonces originales, dans l'esprit des messages système de la série
+function annonceTxt(c,it,up,divOnly){ const n=rankName(it.to), t=Math.floor(it.to/3);
+  if(t===7&&(!up||Math.floor(it.from/3)<7)) return `Annonce. Le Grand Sage dépasse ses limites… Évolution réussie : ${c.name} atteint Raphaël.`;
+  if(t===6&&(!up||Math.floor(it.from/3)<6)) return `Annonce. Une compétence d'analyse s'éveille. ${c.name} : Grand Sage.`;
+  if(t===5&&(!up||Math.floor(it.from/3)<5)) return `Avertissement. Niveau de menace réévalué. ${c.name} classé Désastre.`;
+  if(divOnly) return `Annonce. Maîtrise en progression. ${c.name} : ${n}.`;
+  if(up) return `Annonce. Les conditions d'évolution sont remplies. ${c.name} : ${n}.`;
+  return `Analyse terminée. ${c.name} évalué : ${n}.`; }
 function nextRank(){
   const L=$("#rkLayer");
   if(!rkQueue.length){ L.innerHTML=""; saveMeta(); render(); return; }
@@ -2285,7 +2297,8 @@ function nextRank(){
   L.innerHTML=`<div class="rk-ov" style="--c:${T.c};--pop:${pop}s" onclick="if(this.dataset.ready)nextRank()">
     <div class="rk-rays"></div><div class="rk-flash"></div>
     <div class="rk-pre">${divOnly?"Division supérieure !":up?"Rang supérieur !":"Nouveau rang débloqué"}</div>
-    <div style="color:#fff;font-weight:800;font-size:18px;margin-top:6px;position:relative">${c.ic} ${c.name}</div>
+    <div style="color:#fff;font-weight:800;font-size:18px;margin-top:6px;position:relative">${c.name}</div>
+    ${(S.settings.rankTheme||"classic")==="reinc"?`<div class="annonce" style="--n:${annonceTxt(c,it,up,divOnly).length}">${esc(annonceTxt(c,it,up,divOnly))}</div>`:""}
     <div class="rk-stage">
       ${up?`<div class="rk-old">${emblem(tFrom,170,false,dFrom)}</div>`:`<div class="rk-mys">${emblem(-1,150,true)}</div>`}
       <div class="rk-new">${emblem(tTo,190,false,dTo)}</div>
