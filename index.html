@@ -791,6 +791,28 @@ body.modal-open #rpOrb *{animation:none!important}
 .th-raph .sheet{box-shadow:0 -10px 40px rgba(255,150,40,.16),inset 0 1px 0 rgba(255,215,122,.55)!important}
 .th-raph .timer{background:linear-gradient(90deg,rgba(255,200,90,.38) var(--tp,100%),rgba(4,26,34,.96) var(--tp,100%))!important;color:#ffe7b0;border:1px solid rgba(255,215,122,.7);box-shadow:0 0 22px rgba(255,170,50,.35),0 8px 30px rgba(0,0,0,.6)!important;font-family:"Cinzel",serif;letter-spacing:.5px;white-space:nowrap}
 .th-raph .timer button{background:rgba(4,30,40,.7);border:1px solid rgba(95,232,216,.4);color:#d8fbf6}
+/* fond plus riche et plus doré */
+#rcWorld.rp{background:radial-gradient(120% 85% at 50% 42%,#14404a 0%,#062832 40%,#01080c 100%)}
+.rp-glow{background:radial-gradient(closest-side at 50% 42%,rgba(255,196,80,.5),transparent 60%),radial-gradient(closest-side at 50% 42%,rgba(255,250,225,.3),transparent 24%),radial-gradient(38% 28% at 15% 24%,rgba(40,200,190,.24),transparent),radial-gradient(42% 32% at 88% 66%,rgba(30,150,210,.22),transparent),radial-gradient(40% 30% at 85% 12%,rgba(255,190,70,.2),transparent),radial-gradient(40% 30% at 12% 86%,rgba(255,170,50,.18),transparent),radial-gradient(30% 22% at 30% 70%,rgba(70,200,120,.14),transparent)!important}
+.rp-halo{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,transparent 0 33vmin,rgba(255,205,100,.2) 34vmin,transparent 35.5vmin,transparent 0 47vmin,rgba(255,215,122,.13) 48vmin,transparent 49.5vmin,transparent 0 62vmin,rgba(110,240,225,.1) 63vmin,transparent 64.5vmin)}
+.rp-big{opacity:.42!important}
+.rp-big .m-fe,.rp-big .m-flare{display:none}
+.rp-cols{color:#ffd77a!important;opacity:.36!important}
+.rp-glyphs i{color:#ffe7b0!important}
+.rp-motes i:nth-child(2n){background:radial-gradient(circle,#fff 0,#ffe9b8 30%,rgba(255,190,70,.35) 55%,transparent 72%)!important}
+.rp-motes i:nth-child(3n){background:radial-gradient(circle,#fff 0,#9ff8ea 30%,rgba(60,220,210,.3) 55%,transparent 72%)!important}
+/* interface : l'or au premier plan, le turquoise en soutien */
+body.th-raph{--line:rgba(255,207,106,.24)}
+.th-raph .card,.th-raph .rkh,.th-raph .defi-card,.th-raph .wk-card,.th-raph .coop,.th-raph .rkn,.th-raph .rc-tile,.th-raph .lb-row.me{border-color:rgba(255,207,106,.34)!important;
+  background:linear-gradient(#ffd77a,#ffd77a) top left/16px 2px no-repeat,linear-gradient(#ffd77a,#ffd77a) top left/2px 16px no-repeat,linear-gradient(#ffd77a,#ffd77a) top right/16px 2px no-repeat,linear-gradient(#ffd77a,#ffd77a) top right/2px 16px no-repeat,linear-gradient(#5fe8d8,#5fe8d8) bottom left/12px 2px no-repeat,linear-gradient(#5fe8d8,#5fe8d8) bottom left/2px 12px no-repeat,linear-gradient(#5fe8d8,#5fe8d8) bottom right/12px 2px no-repeat,linear-gradient(#5fe8d8,#5fe8d8) bottom right/2px 12px no-repeat,linear-gradient(90deg,transparent,rgba(255,225,150,.55),transparent) top center/70% 1px no-repeat,linear-gradient(180deg,rgba(10,40,50,.92),rgba(2,12,18,.95))!important}
+.th-raph h2{color:#ffe7b0!important;text-shadow:0 0 10px rgba(255,180,60,.55)!important}
+.th-raph h2::after{background:linear-gradient(90deg,#ffd77a,#5fe8d8 60%,transparent)!important}
+.th-raph .bar i,.th-raph .xpbar i{background:linear-gradient(90deg,#a8620a,#ffcf6a 55%,#fff3d0)!important;box-shadow:0 0 10px rgba(255,180,60,.7)!important}
+.th-raph nav{border-image:linear-gradient(90deg,transparent,#ffd77a,#fff3d0,#ffd77a,transparent) 1!important}
+.th-raph .chip,.th-raph .seg,.th-raph .btn.sec{border-color:rgba(255,207,106,.38)!important}
+.th-raph .btn.sec{color:#ffeccc!important}
+.th-raph .gauge-card .tn{text-shadow:0 0 16px var(--gc)}
+.th-raph .gauge .tn{font-size:30px;line-height:1.02;max-width:200px;margin:0 auto;text-wrap:balance}
 /* manifestation complète de Raphaël */
 .rp-man>div{position:absolute;inset:0}
 .rp-man .gl{stroke:#ffc24a;stroke-width:1.9}
@@ -1191,8 +1213,41 @@ const GAUGE=[
   {min:950,n:"Mythique",e:"🐐",c:"#b05cff",t:["LE GOAT. La salle va porter ton nom.","Les dieux grecs prennent des notes.","Hercule a demandé ton programme."]},
   {min:1300,n:"Ronnie Coleman",e:"🏋️",c:"#18d4e8",t:["YEAH BUDDYYY !","LIGHT WEIGHT BABY !","Ain't nothin' but a peanut.","8 fois Mr. Olympia, et maintenant toi.","Tout le monde veut être bodybuilder, mais personne veut soulever lourd. Sauf toi."]}
 ];
+// Thème Raphaël : paliers d'activité inspirés de l'évolution dans l'anime (parodie, usage perso)
+const GAUGE_RP=[
+  {min:0,n:"Slime",e:"💧",c:"#6fd3ff",t:["《Avis》 Forme actuelle : slime. Mobilité minimale.","Tu ondules au fond de ta grotte. Rien d'autre.","《Réponse》 Absorber le canapé ne compte pas comme un entraînement.","Même une gelée bouge plus que ça."]},
+  {min:1,n:"Gobelin nommé",e:"👺",c:"#86d96a",t:["Tu as reçu un nom. L'évolution commence.","《Confirmation》 Premiers signes d'activité détectés.","Un gobelin courageux. C'est déjà ça."]},
+  {min:120,n:"Loup de la Tempête",e:"🐺",c:"#7ab0ff",t:["Tu cours comme si une meute te suivait.","《Analyse terminée》 Endurance en nette hausse.","Ton ombre se déplace aussi vite que toi."]},
+  {min:260,n:"Kijin",e:"👹",c:"#ff8a5a",t:["Tes cornes poussent. Tu es devenu un Kijin.","《Avis》 Puissance comparable à un ogre évolué.","Le village te regarde avec respect."]},
+  {min:420,n:"Majin",e:"🔮",c:"#c27dff",t:["Ton aura fait trembler la salle.","《Confirmation》 Quantité de magicules anormale.","On murmure ton nom dans la forêt de Jura."]},
+  {min:650,n:"Seigneur Démon",e:"😈",c:"#ff3b5c",t:["Le Banquet des Seigneurs t'attend.","《Réponse》 Éveil en Seigneur Démon : réussi.","Ta séance a déclenché la Récolte."]},
+  {min:950,n:"Véritable Dragon",e:"🐉",c:"#ffd24a",t:["Tu rivalises avec la Tempête incarnée.","《Avis》 Niveau de menace : Catastrophe.","Même un dragon scellé 300 ans s'entraîne moins que toi."]},
+  {min:1300,n:"Ciel",e:"✨",c:"#fff1b8",t:["《Réponse》 Ton évolution est complète. Tu as dépassé toutes mes prévisions.","Le Seigneur de la Sagesse s'incline devant toi.","Puissance ultime atteinte. Il ne reste rien à analyser."]}
+];
+function gTiers(){ return isRaph()?GAUGE_RP:GAUGE; }
+function rpGaugeIcon(i,c,size){
+  const sw='stroke="'+c+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"', f='fill="'+c+'"';
+  const I=[
+    // Slime
+    `<path d="M8,36 C8,24 16,13 24,8 C32,13 40,24 40,36 C40,40 36,41.5 24,41.5 C12,41.5 8,40 8,36Z" ${sw}/><ellipse cx="19" cy="29" rx="1.8" ry="3.4" ${f}/><ellipse cx="29" cy="29" rx="1.8" ry="3.4" ${f}/><path d="M14,25 C15,20 18,16 21,14" ${sw} opacity=".5"/>`,
+    // Gobelin nommé
+    `<path d="M24,12 C31,12 34,18 34,24 C34,32 29,38 24,38 C19,38 14,32 14,24 C14,18 17,12 24,12Z" ${sw}/><path d="M14,21 L4,15 L14,28 M34,21 L44,15 L34,28" ${sw}/><circle cx="20" cy="24" r="1.7" ${f}/><circle cx="28" cy="24" r="1.7" ${f}/><path d="M19,31 L21,33.5 L24,31 L27,33.5 L29,31" ${sw}/>`,
+    // Loup de la Tempête (étoile au front)
+    `<path d="M10,8 L18,17 L30,17 L38,8 L38,24 C38,32 31,40 24,42 C17,40 10,32 10,24Z" ${sw}/><path d="M16,25 L21,27 M32,25 L27,27" ${sw}/><path d="M20,33 L24,37 L28,33" ${sw}/><path d="M24,18.5 L25.3,21.7 L28.5,23 L25.3,24.3 L24,27.5 L22.7,24.3 L19.5,23 L22.7,21.7Z" ${f}/>`,
+    // Kijin (cornes)
+    `<path d="M17,15 L13,3 L21,12 M31,15 L35,3 L27,12" ${sw}/><path d="M14,19 C14,14 34,14 34,19 L34,28 C34,36 29,42 24,42 C19,42 14,36 14,28Z" ${sw}/><path d="M18,26 L22,27.5 M30,26 L26,27.5" ${sw}/><path d="M20,34 L28,34" ${sw}/>`,
+    // Majin (aura + œil)
+    `<path d="M24,4 C30,12 38,18 36,30 C35,38 30,43 24,43 C18,43 13,38 12,30 C10,20 18,16 20,8 C22,14 24,16 24,16 C26,12 25,8 24,4Z" ${sw}/><path d="M16,30 Q24,23 32,30 Q24,37 16,30Z" ${sw}/><circle cx="24" cy="30" r="2.6" ${f}/>`,
+    // Seigneur Démon (couronne à cornes)
+    `<path d="M11,36 L37,36 L35,42 L13,42Z" ${sw}/><path d="M11,36 L9,21 L17,28 L24,14 L31,28 L39,21 L37,36" ${sw}/><path d="M9,21 C4,15 6,8 12,6 M39,21 C44,15 42,8 36,6" ${sw}/><path d="M24,28 L27,32 L24,36 L21,32Z" ${f}/>`,
+    // Véritable Dragon (tête + foudre)
+    `<path d="M5,30 C9,22 17,18 25,18 L33,11 L31,19 C37,20 41,23 44,27 L36,29 L40,33 C34,35.5 28,35.5 22,33.5 C16,37.5 9,37 5,30Z" ${sw}/><path d="M22,18 L18,7 L26,15" ${sw}/><circle cx="31" cy="23.5" r="1.8" ${f}/><path d="M14,46 L18,39 L15,39 L19,32" ${sw} opacity=".8"/>`,
+    // Ciel (sceau du Seigneur de la Sagesse)
+    `<path d="M24,3 L45,24 L24,45 L3,24Z" ${sw}/><path d="M24,11 L37,24 L24,37 L11,24Z" ${sw} opacity=".7"/><circle cx="24" cy="24" r="6.5" ${f}/><path d="M24,1 L24,7 M24,41 L24,47 M1,24 L7,24 M41,24 L47,24" ${sw}/>`
+  ];
+  return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${I[Math.max(0,Math.min(7,i))]}</svg>`; }
 /* Pictos de la jauge d'activité (trait, couleur du palier) */
-function gaugeIcon(i,c,size){
+function gaugeIcon(i,c,size){ if(isRaph()) return rpGaugeIcon(i,c,size);
   const sw='stroke="'+c+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"', f='fill="'+c+'"';
   const I=[
     // Sédentaire : canapé
@@ -1222,19 +1277,19 @@ function todayScore(){
   return {sc,nS,sets,steps,stepPts};
 }
 function gaugeOf(sc){
-  let t=0; GAUGE.forEach((g,i)=>{ if(sc>=g.min) t=i; });
-  const lo=GAUGE[t].min, hi=t<GAUGE.length-1?GAUGE[t+1].min:lo+700;
+  let t=0; gTiers().forEach((g,i)=>{ if(sc>=g.min) t=i; });
+  const lo=gTiers()[t].min, hi=t<gTiers().length-1?gTiers()[t+1].min:lo+700;
   const within=Math.max(0,Math.min(1,(sc-lo)/(hi-lo)));
-  return {t,g:GAUGE[t],frac:(t+(t===0&&sc===0?0:within))/GAUGE.length,next:t<GAUGE.length-1?GAUGE[t+1]:null,toNext:t<GAUGE.length-1?GAUGE[t+1].min-sc:0};
+  return {t,g:gTiers()[t],frac:(t+(t===0&&sc===0?0:within))/gTiers().length,next:t<gTiers().length-1?gTiers()[t+1]:null,toNext:t<gTiers().length-1?gTiers()[t+1].min-sc:0};
 }
 function arcPath(cx,cy,r,a0,a1){ const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)]; const [x0,y0]=p(a0),[x1,y1]=p(a1); return `M${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 ${a1-a0>180?1:0} 1 ${x1.toFixed(2)},${y1.toFixed(2)}`; }
 function gaugeSVG(G){
-  const cx=135,cy=125,r=100,A0=135,SPAN=270,len=r*SPAN*Math.PI/180, seg=SPAN/GAUGE.length;
-  let segs=""; GAUGE.forEach((g,i)=>{ segs+=`<path d="${arcPath(cx,cy,r,A0+i*seg+1.5,A0+(i+1)*seg-1.5)}" stroke="${g.c}" stroke-width="16" fill="none" opacity="${i<=G.t?.22:.1}"/>`; });
-  let ticks=""; GAUGE.forEach((g,i)=>{ const a=(A0+(i+.5)*seg)*Math.PI/180, R=r+24; ticks+=`<g transform="translate(${(cx+(r+22)*Math.cos(a)-8).toFixed(1)} ${(cy+(r+22)*Math.sin(a)-8).toFixed(1)})" opacity="${i<=G.t?1:.3}">${gaugeIcon(i,i<=G.t?g.c:"#8e8e98",16)}</g>`; });
+  const cx=135,cy=125,r=100,A0=135,SPAN=270,len=r*SPAN*Math.PI/180, seg=SPAN/gTiers().length;
+  let segs=""; gTiers().forEach((g,i)=>{ segs+=`<path d="${arcPath(cx,cy,r,A0+i*seg+1.5,A0+(i+1)*seg-1.5)}" stroke="${g.c}" stroke-width="16" fill="none" opacity="${i<=G.t?.22:.1}"/>`; });
+  let ticks=""; gTiers().forEach((g,i)=>{ const a=(A0+(i+.5)*seg)*Math.PI/180, R=r+24; ticks+=`<g transform="translate(${(cx+(r+22)*Math.cos(a)-8).toFixed(1)} ${(cy+(r+22)*Math.sin(a)-8).toFixed(1)})" opacity="${i<=G.t?1:.3}">${gaugeIcon(i,i<=G.t?g.c:"#8e8e98",16)}</g>`; });
   const off=len*(1-G.frac), ang=(A0+SPAN*G.frac)*Math.PI/180;
   return `<svg viewBox="0 0 270 225" width="270" height="225" style="overflow:visible"><defs><filter id="gglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
-    <linearGradient id="ggrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${GAUGE[Math.max(0,G.t-1)].c}"/><stop offset="1" stop-color="${G.g.c}"/></linearGradient></defs>
+    <linearGradient id="ggrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${gTiers()[Math.max(0,G.t-1)].c}"/><stop offset="1" stop-color="${G.g.c}"/></linearGradient></defs>
     ${segs}${ticks}
     <path class="garc" d="${arcPath(cx,cy,r,A0,A0+SPAN)}" stroke="${G.g.c}" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${off}" style="--len:${len}px" filter="url(#gglow)" opacity=".7"/>
     <path class="garc" d="${arcPath(cx,cy,r,A0,A0+SPAN)}" stroke="url(#ggrad)" stroke-width="16" fill="none" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${off}" style="--len:${len}px"/>
@@ -1243,7 +1298,7 @@ function gaugeSVG(G){
 }
 function gaugeInfo(){
   modal(`<h3>Jauge d'activité du jour</h3><div class="small mut" style="margin-bottom:12px">Calculée avec l'XP brute de tes séances du jour (durée, séries, reps, charge, effort de l'exo), plus un petit bonus pour tes pas (1 pt pour 250 pas, max 60). Pas de limite ici : vas-y, casse la jauge.</div>
-    ${GAUGE.map((g,i)=>`<div class="th-row"><span style="display:flex">${gaugeIcon(i,g.c,30)}</span><b class="grow" style="color:${g.c}">${g.n}</b><span class="mut small">${g.min?`dès ${g.min} pts`:"0 pt"}</span></div>`).join("")}
+    ${gTiers().map((g,i)=>`<div class="th-row"><span style="display:flex">${gaugeIcon(i,g.c,30)}</span><b class="grow" style="color:${g.c}">${g.n}</b><span class="mut small">${g.min?`dès ${g.min} pts`:"0 pt"}</span></div>`).join("")}
     <button class="btn sec" style="margin-top:14px" onclick="closeModal()">Fermer</button>`);
 }
 
@@ -2103,7 +2158,7 @@ function viewHome(){
   const T=todayScore(), G=gaugeOf(T.sc), k=todayKey();
   const seenT=(S.gauge&&S.gauge.d===k)?S.gauge.t:0, tierUp=G.t>seenT;
   if(G.t!==seenT||!S.gauge||S.gauge.d!==k){ S.gauge={d:k,t:G.t}; afterRender.push(()=>saveMeta()); }
-  if(tierUp) afterRender.push(()=>{ setTimeout(()=>{ confetti(70,[G.g.c,"#fff","#ffd75e"]); toast(`Nouveau palier : ${G.g.n}`); haptic([30,40,90]); },700); });
+  if(tierUp) afterRender.push(()=>{ setTimeout(()=>{ if(isRaph()&&S.settings.anim!=="reduced"){ rcBurst(innerWidth/2,innerHeight*.3,true); setTimeout(()=>rpSay(`Confirmation. Évolution détectée : tu es maintenant ${G.g.n}.`),900); } else confetti(70,[G.g.c,"#fff","#ffd75e"]); toast(`Nouveau palier : ${G.g.n}`); haptic([30,40,90]); },700); });
   const phrase=G.g.t[(new Date().getDate()+G.t)%G.g.t.length];
   const now=new Date(), dow=(now.getDay()+6)%7, days=[];
   for(let i=0;i<7;i++){ const d=new Date(now); d.setDate(now.getDate()-dow+i); const kk=todayKey(d); days.push({l:"LMMJVSD"[i],k:kk,on:S.sessions.some(s=>todayKey(new Date(s.date))===kk),today:kk===k,fut:i>dow}); }
@@ -3601,9 +3656,9 @@ function rpIntro(force){
 function rpWorldHtml(lite){
   const G=["ANALYSE · 0,0031 s","PENSÉE ACCÉLÉRÉE ×1000","Σ ( m · Δv² )","CORPS : 87 %","λ = 0,618","∴ CONFIRMÉ","PRÉDICTION ▸ +2,5 kg","MANA ▸ STABLE","∞ → 1"];
   const n=lite?4:8;
-  return `<div class="rp-glow"></div><div class="rp-bokeh"></div><div class="rp-beams"></div><div class="rp-cols l">◇ ANALYSE 0x00 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x01 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x02 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · </div><div class="rp-cols r">◇ ANALYSE 0x00 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x01 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x02 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · </div>${lite?"":`<div class="rp-big">${rpSigil(true)}</div>`}
+  return `<div class="rp-glow"></div><div class="rp-bokeh"></div><div class="rp-beams"></div><div class="rp-cols l">◇ ANALYSE 0x00 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x01 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x02 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · </div><div class="rp-cols r">◇ ANALYSE 0x00 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x01 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x02 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · </div><div class="rp-halo"></div>${lite?`<div class="rp-big">${rpSigil(true)}</div>`:`<div class="rp-big">${rpManifest("bg")}</div>`}
    <div class="rp-glyphs">${Array.from({length:n},(_,i)=>`<i style="left:${(i*41+7)%88}%;animation-duration:${22+(i%4)*5}s;animation-delay:-${(i*4.3).toFixed(1)}s">${G[i%G.length]}</i>`).join("")}</div>
-   <div class="rw-mana rp-motes">${Array.from({length:lite?6:12},(_,i)=>`<i style="left:${(i*29+11)%100}%;animation-duration:${12+(i%5)*2.6}s;animation-delay:-${((i*3.1)%14).toFixed(1)}s"></i>`).join("")}</div><div class="rw-vignette"></div>`; }
+   <div class="rw-mana rp-motes">${Array.from({length:lite?8:16},(_,i)=>`<i style="left:${(i*29+11)%100}%;animation-duration:${12+(i%5)*2.6}s;animation-delay:-${((i*3.1)%14).toFixed(1)}s"></i>`).join("")}</div><div class="rw-vignette"></div>`; }
 function rpUI(on){
   let o=document.getElementById("rpOrb"), b=document.getElementById("rpBubble");
   if(!on){ if(o) o.remove(); if(b) b.remove(); return; }
