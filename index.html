@@ -688,93 +688,99 @@ body.th-reinc #bgLayer{display:none}
 .reduce .toast .tw>i,.reduce .rc-scan{display:none}
 
 /* =====================  THÈME D'APP RAPHAËL (variante du thème Réincarnation)  ===================== */
-body.th-raph{--bg:#07041a;--card:rgba(22,14,48,.7);--card2:rgba(30,20,62,.85);--line:rgba(201,182,255,.22);--txt:#f4f0ff;--mut:#a99ecb;--acc:#c9b6ff;--acc-soft:rgba(201,182,255,.14);--acc-line:rgba(201,182,255,.5);--acc-ink:#12082a;--gold:#ffe3a0;background:#07041a;padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+body.th-raph{--bg:#0c0602;--card:rgba(40,22,8,.7);--card2:rgba(52,30,10,.85);--line:rgba(255,207,106,.22);--txt:#fff6e6;--mut:#c9a77a;--acc:#ffcf6a;--acc-soft:rgba(255,207,106,.14);--acc-line:rgba(255,207,106,.5);--acc-ink:#1e0f02;--gold:#fff3d0;background:#0c0602;padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 /* espace de pensée (décor) */
-#rcWorld.rp{background:radial-gradient(120% 80% at 50% 0%,#2a1a5e 0%,#100834 45%,#030110 100%)}
-.rp-hex{position:absolute;inset:0;opacity:.2;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49'%3E%3Cpath d='M14 0L28 8V24L14 32L0 24V8ZM14 32V49' fill='none' stroke='%23c9b6ff' stroke-width='.6'/%3E%3C/svg%3E");-webkit-mask-image:radial-gradient(70% 55% at 50% 42%,#000,transparent);mask-image:radial-gradient(70% 55% at 50% 42%,#000,transparent)}
-.rp-glow{position:absolute;inset:0;background:radial-gradient(closest-side at 50% 42%,rgba(150,110,255,.28),transparent),radial-gradient(closest-side at 15% 85%,rgba(255,210,120,.14),transparent),radial-gradient(closest-side at 90% 15%,rgba(110,200,255,.14),transparent)}
-.rp-big{position:absolute;left:50%;top:42%;width:118vmin;height:118vmin;margin:-59vmin 0 0 -59vmin;opacity:.2}
+#rcWorld.rp{background:radial-gradient(120% 80% at 50% 0%,#3a1e06 0%,#1a0c03 45%,#060301 100%)}
+.rp-beams{position:absolute;inset:-20%;background:repeating-conic-gradient(from 3deg at 50% 44%,rgba(255,200,110,0) 0deg 5deg,rgba(255,214,140,.13) 5.6deg 6.3deg,rgba(255,200,110,0) 7deg 11.5deg);-webkit-mask-image:radial-gradient(closest-side at 50% 44%,#000 6%,rgba(0,0,0,.45) 45%,transparent 80%);mask-image:radial-gradient(closest-side at 50% 44%,#000 6%,rgba(0,0,0,.45) 45%,transparent 80%)}
+.rp-glow{position:absolute;inset:0;background:radial-gradient(closest-side at 50% 42%,rgba(255,170,60,.32),transparent),radial-gradient(closest-side at 50% 42%,rgba(255,240,200,.18),transparent 40%),radial-gradient(closest-side at 15% 88%,rgba(255,120,30,.14),transparent),radial-gradient(closest-side at 88% 12%,rgba(255,220,150,.1),transparent)}
+.rp-big{position:absolute;left:50%;top:42%;width:118vmin;height:118vmin;margin:-59vmin 0 0 -59vmin;opacity:.32}
 .rp-big>div,.rp-sig>div{position:absolute;inset:0}
 .rp-big svg,.rp-sig svg{width:100%;height:100%;display:block;overflow:visible}
-.rp-sig svg *,.rp-big svg *{fill:none;stroke:#c9b6ff;stroke-width:1}
-.rp-sig .f,.rp-big .f{fill:#ffe3a0;stroke:none}
-.rp-sig .eye,.rp-big .eye{stroke:#ffe3a0;stroke-width:1.4}
-.rp-sig .iris,.rp-big .iris{stroke:#f4f0ff;stroke-width:1.2}
-.rp-sig .core,.rp-big .core{fill:#fff;stroke:none}
+.rp-sig svg *{fill:none;stroke:#ffcf6a;stroke-width:.7}
+.rp-sig .gl{stroke:#ffb43a;stroke-width:2.3;stroke-linecap:round}
+.rp-sig .ray{stroke:#fff1c8;stroke-width:.45}
+.rp-sig.big .ray{stroke-width:.3}
+.rp-sig .dia{stroke:#ffd77a;stroke-width:1.3;fill:rgba(60,28,4,.35)}
+.rp-sig .dia.t{stroke-width:.55;fill:none;opacity:.8}
+.rp-sig .f{fill:#fff3d0;stroke:none}
+.rp-sig .core-ring{stroke:#fff6e0;stroke-width:1.1}.rp-sig .core-ring.t{stroke-width:.5;opacity:.7}
+.rp-rays{will-change:opacity;animation:rpglow 4s ease-in-out infinite}
+@keyframes rpglow{0%,100%{opacity:.7}50%{opacity:1}}
 .rp-rot{will-change:transform;animation:rwspin 120s linear infinite}
 .rp-rot.r{animation-duration:180s;animation-direction:reverse}
-.rp-glyphs i{position:absolute;bottom:-24px;font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:1px;color:#d9ccff;white-space:nowrap;opacity:0;will-change:transform,opacity;animation:rpdrift 26s linear infinite}
+.rp-glyphs i{position:absolute;bottom:-24px;font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:1px;color:#ffe2a8;white-space:nowrap;opacity:0;will-change:transform,opacity;animation:rpdrift 26s linear infinite}
 @keyframes rpdrift{0%{transform:translate3d(0,0,0);opacity:0}12%{opacity:.3}80%{opacity:.18}100%{transform:translate3d(0,-108vh,0);opacity:0}}
 .rp-motes i{background:radial-gradient(circle,#fff 0,#ffe9b8 30%,rgba(255,210,120,.3) 55%,transparent 72%)!important}
-.rp-motes i:nth-child(3n){background:radial-gradient(circle,#fff 0,#dccfff 30%,rgba(170,140,255,.3) 55%,transparent 72%)!important}
+.rp-motes i:nth-child(3n){background:radial-gradient(circle,#fff 0,#ffe2a8 30%,rgba(255,160,50,.3) 55%,transparent 72%)!important}
 /* textes */
-.th-raph h1{background:linear-gradient(180deg,#ffffff,#ffe9b8 45%,#b89cff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.th-raph h2{color:#e8deff;text-shadow:0 0 10px rgba(201,182,255,.55)}
-.th-raph h2::after{background:linear-gradient(90deg,#c9b6ff,#ffe3a0,transparent)}
+.th-raph h1{background:linear-gradient(180deg,#ffffff,#ffe9b8 45%,#ffad33);-webkit-background-clip:text;background-clip:text;color:transparent}
+.th-raph h2{color:#fff0d2;text-shadow:0 0 10px rgba(255,207,106,.55)}
+.th-raph h2::after{background:linear-gradient(90deg,#ffcf6a,#fff3d0,transparent)}
 /* fenêtres */
-.th-raph .card,.th-raph .rkh,.th-raph .defi-card,.th-raph .wk-card,.th-raph .coop,.th-raph .rkn,.th-raph .rc-tile,.th-raph .lb-row.me{border-color:rgba(201,182,255,.33);box-shadow:0 0 22px rgba(160,130,255,.09),inset 0 0 22px rgba(201,182,255,.05);
-  background:linear-gradient(#c9b6ff,#c9b6ff) top left/14px 2px no-repeat,linear-gradient(#c9b6ff,#c9b6ff) top left/2px 14px no-repeat,linear-gradient(#c9b6ff,#c9b6ff) top right/14px 2px no-repeat,linear-gradient(#c9b6ff,#c9b6ff) top right/2px 14px no-repeat,linear-gradient(#ffe3a0,#ffe3a0) bottom left/14px 2px no-repeat,linear-gradient(#ffe3a0,#ffe3a0) bottom left/2px 14px no-repeat,linear-gradient(#ffe3a0,#ffe3a0) bottom right/14px 2px no-repeat,linear-gradient(#ffe3a0,#ffe3a0) bottom right/2px 14px no-repeat,linear-gradient(180deg,rgba(30,20,66,.92),rgba(10,6,28,.94))}
-.th-raph .btn:not(.sec):not(.danger){background:linear-gradient(135deg,#f3ecff,#a98bff);color:#150a33;box-shadow:0 0 18px rgba(185,156,255,.45),inset 0 1px 0 rgba(255,255,255,.7)}
-.th-raph .btn.sec{background:rgba(18,10,44,.6);border-color:rgba(201,182,255,.5);color:#e8deff}
-.th-raph .chip{background:rgba(18,10,44,.6);border-color:rgba(201,182,255,.3)}
-.th-raph .chip.on,.th-raph .seg button.on{background:linear-gradient(135deg,#e2d6ff,#8f6bff);color:#12082a;box-shadow:0 0 12px rgba(185,156,255,.5)}
-.th-raph .seg{background:rgba(14,8,34,.7);border-color:rgba(201,182,255,.3)}
-.th-raph input,.th-raph select,.th-raph textarea{background:rgba(10,6,28,.7)!important;border-color:rgba(201,182,255,.3)!important;color:#f4f0ff}
-.th-raph input:focus,.th-raph select:focus{box-shadow:0 0 0 2px rgba(201,182,255,.35),0 0 14px rgba(201,182,255,.4)}
-.th-raph .bar i,.th-raph .xpbar i{background:linear-gradient(90deg,#6a4cff,#c9b6ff,#ffe3a0)!important;box-shadow:0 0 10px rgba(185,156,255,.7)}
-.th-raph nav{background:linear-gradient(180deg,rgba(16,10,40,.88),rgba(5,3,14,.96));border-image:linear-gradient(90deg,transparent,#c9b6ff,#ffe3a0,#c9b6ff,transparent) 1}
-.th-raph nav button.on{color:#efe6ff;text-shadow:0 0 8px #b89cff}
-.th-raph nav button.on svg{filter:drop-shadow(0 0 6px #b89cff)}
-.th-raph nav button.on::before{border-color:rgba(201,182,255,.6);box-shadow:0 0 12px rgba(185,156,255,.35),inset 0 0 10px rgba(185,156,255,.25)}
-.th-raph .qa button{border-color:rgba(201,182,255,.35);box-shadow:inset 0 0 18px rgba(201,182,255,.08)}
-.th-raph .qa button.main{background:linear-gradient(135deg,#3a2a7a,#140c3a);box-shadow:0 0 22px rgba(160,130,255,.3)}
-.th-raph .sheet{background:linear-gradient(180deg,rgba(26,16,58,.97),rgba(7,4,20,.98))!important;border-top-color:#c9b6ff88;box-shadow:0 -10px 40px rgba(160,130,255,.2)}
+.th-raph .card,.th-raph .rkh,.th-raph .defi-card,.th-raph .wk-card,.th-raph .coop,.th-raph .rkn,.th-raph .rc-tile,.th-raph .lb-row.me{border-color:rgba(255,207,106,.33);box-shadow:0 0 22px rgba(255,150,40,.09),inset 0 0 22px rgba(255,207,106,.05);
+  background:linear-gradient(#ffcf6a,#ffcf6a) top left/14px 2px no-repeat,linear-gradient(#ffcf6a,#ffcf6a) top left/2px 14px no-repeat,linear-gradient(#ffcf6a,#ffcf6a) top right/14px 2px no-repeat,linear-gradient(#ffcf6a,#ffcf6a) top right/2px 14px no-repeat,linear-gradient(#fff3d0,#fff3d0) bottom left/14px 2px no-repeat,linear-gradient(#fff3d0,#fff3d0) bottom left/2px 14px no-repeat,linear-gradient(#fff3d0,#fff3d0) bottom right/14px 2px no-repeat,linear-gradient(#fff3d0,#fff3d0) bottom right/2px 14px no-repeat,linear-gradient(180deg,rgba(48,28,10,.92),rgba(16,9,3,.94))}
+.th-raph .btn:not(.sec):not(.danger){background:linear-gradient(135deg,#fff6e0,#ffb43a);color:#1e0f02;box-shadow:0 0 18px rgba(255,173,51,.45),inset 0 1px 0 rgba(255,255,255,.7)}
+.th-raph .btn.sec{background:rgba(34,18,6,.6);border-color:rgba(255,207,106,.5);color:#fff0d2}
+.th-raph .chip{background:rgba(34,18,6,.6);border-color:rgba(255,207,106,.3)}
+.th-raph .chip.on,.th-raph .seg button.on{background:linear-gradient(135deg,#ffe9b8,#e08a1a);color:#1e0f02;box-shadow:0 0 12px rgba(255,173,51,.5)}
+.th-raph .seg{background:rgba(26,14,4,.7);border-color:rgba(255,207,106,.3)}
+.th-raph input,.th-raph select,.th-raph textarea{background:rgba(16,9,3,.7)!important;border-color:rgba(255,207,106,.3)!important;color:#fff6e6}
+.th-raph input:focus,.th-raph select:focus{box-shadow:0 0 0 2px rgba(255,207,106,.35),0 0 14px rgba(255,207,106,.4)}
+.th-raph .bar i,.th-raph .xpbar i{background:linear-gradient(90deg,#b8540a,#ffcf6a,#fff3d0)!important;box-shadow:0 0 10px rgba(255,173,51,.7)}
+.th-raph nav{background:linear-gradient(180deg,rgba(30,16,5,.88),rgba(8,4,1,.96));border-image:linear-gradient(90deg,transparent,#ffcf6a,#fff3d0,#ffcf6a,transparent) 1}
+.th-raph nav button.on{color:#fff3d8;text-shadow:0 0 8px #ffad33}
+.th-raph nav button.on svg{filter:drop-shadow(0 0 6px #ffad33)}
+.th-raph nav button.on::before{border-color:rgba(255,207,106,.6);box-shadow:0 0 12px rgba(255,173,51,.35),inset 0 0 10px rgba(255,173,51,.25)}
+.th-raph .qa button{border-color:rgba(255,207,106,.35);box-shadow:inset 0 0 18px rgba(255,207,106,.08)}
+.th-raph .qa button.main{background:linear-gradient(135deg,#6a3a0a,#2a1404);box-shadow:0 0 22px rgba(255,150,40,.3)}
+.th-raph .sheet{background:linear-gradient(180deg,rgba(44,24,8,.97),rgba(10,5,2,.98))!important;border-top-color:#ffcf6a88;box-shadow:0 -10px 40px rgba(255,150,40,.2)}
 /* annonces de Raphaël */
-.th-raph .toast{background:linear-gradient(180deg,#1a1040,#08051a);border-color:#c9b6ffaa;color:#ece4ff;box-shadow:0 0 18px #b89cff55}
-.th-raph .toast::before{content:attr(data-p) " ";color:#ffe3a0}
-.th-raph .toast::after{background:#c9b6ff;box-shadow:0 0 8px #c9b6ff}
-.th-raph .toast .tw>i{background:linear-gradient(180deg,#1a1040,#08051a)}
-.th-raph .toast .tw>i::before{background:#ffe3a0;box-shadow:0 0 6px #ffe3a0}
-.th-raph .annonce{border-color:#c9b6ffaa;background:linear-gradient(180deg,#1c1240dd,#08051add);color:#efe8ff;box-shadow:0 0 18px #b89cff44,inset 0 0 12px #b89cff22}
-.th-raph .annonce::before{background:#ffe3a0;box-shadow:0 0 8px #ffe3a0}
-.th-raph .rc-skill{border-color:#c9b6ffaa;background:linear-gradient(180deg,rgba(32,20,72,.95),rgba(8,5,22,.97));box-shadow:0 0 30px rgba(170,140,255,.35),inset 0 0 24px rgba(201,182,255,.08)}
-.th-raph .rc-skill .k{color:#c9b6ff}.th-raph .rc-skill .l{color:#ddd2ff}
-.th-raph .rc-burst svg *{stroke:#d9ccff}.th-raph .rc-burst svg path{stroke:#ffe3a0}
-.th-raph .rc-scan{background:linear-gradient(90deg,transparent,#c9b6ff 20%,#fff 50%,#ffe3a0 80%,transparent);box-shadow:0 0 14px 2px rgba(185,156,255,.6)}
+.th-raph .toast{background:linear-gradient(180deg,#2e1806,#0c0602);border-color:#ffcf6aaa;color:#fff0d6;box-shadow:0 0 18px #ffad3355}
+.th-raph .toast::before{content:attr(data-p) " ";color:#fff3d0}
+.th-raph .toast::after{background:#ffcf6a;box-shadow:0 0 8px #ffcf6a}
+.th-raph .toast .tw>i{background:linear-gradient(180deg,#2e1806,#0c0602)}
+.th-raph .toast .tw>i::before{background:#fff3d0;box-shadow:0 0 6px #fff3d0}
+.th-raph .annonce{border-color:#ffcf6aaa;background:linear-gradient(180deg,#2e1a08dd,#0c0602dd);color:#fff2da;box-shadow:0 0 18px #ffad3344,inset 0 0 12px #ffad3322}
+.th-raph .annonce::before{background:#fff3d0;box-shadow:0 0 8px #fff3d0}
+.th-raph .rc-skill{border-color:#ffcf6aaa;background:linear-gradient(180deg,rgba(56,32,10,.95),rgba(12,6,2,.97));box-shadow:0 0 30px rgba(255,160,50,.35),inset 0 0 24px rgba(255,207,106,.08)}
+.th-raph .rc-skill .k{color:#ffcf6a}.th-raph .rc-skill .l{color:#ffe7bf}
+.th-raph .rc-burst svg *{stroke:#ffe2a8}.th-raph .rc-burst svg path{stroke:#fff3d0}
+.th-raph .rc-scan{background:linear-gradient(90deg,transparent,#ffcf6a 20%,#fff 50%,#fff3d0 80%,transparent);box-shadow:0 0 14px 2px rgba(255,173,51,.6)}
 /* transition : l'œil s'ouvre */
-.rp-trans{position:fixed;left:50%;top:45%;width:130vmin;height:62vmin;margin:-31vmin 0 0 -65vmin;z-index:55;pointer-events:none;border-radius:50%;border:2px solid #c9b6ff;box-shadow:0 0 30px rgba(185,156,255,.45),inset 0 0 30px rgba(185,156,255,.3);opacity:0;will-change:transform,opacity;animation:rptrans .6s cubic-bezier(.2,.7,.2,1)}
-.rp-trans::before{content:"";position:absolute;left:50%;top:50%;width:16vmin;height:16vmin;margin:-8vmin 0 0 -8vmin;border-radius:50%;border:1px solid #ffe3a0;box-shadow:0 0 24px #ffe3a0}
-@keyframes rptrans{0%{transform:scale(.15,.02);opacity:1}45%{transform:scale(.7,.7);opacity:.9}100%{transform:scale(1.25,1.25);opacity:0}}
+.rp-trans{position:fixed;left:50%;top:44%;width:64vmin;height:64vmin;margin:-32vmin 0 0 -32vmin;z-index:55;pointer-events:none;border:2px solid #ffd77a;box-shadow:0 0 34px rgba(255,180,60,.55),inset 0 0 34px rgba(255,180,60,.4);background:radial-gradient(closest-side,rgba(255,240,200,.35),transparent 60%);opacity:0;will-change:transform,opacity;animation:rptrans .6s cubic-bezier(.2,.7,.2,1)}
+.rp-trans::before{content:"";position:absolute;inset:18%;border:1px solid #fff3d0;box-shadow:0 0 20px #ffcf6a}
+@keyframes rptrans{0%{transform:rotate(45deg) scale(.05);opacity:1}45%{transform:rotate(45deg) scale(.7);opacity:.95}100%{transform:rotate(45deg) scale(1.6);opacity:0}}
 /* Raphaël : présence permanente */
-#rpOrb{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));width:56px;height:56px;z-index:11;padding:0;border-radius:50%;background:radial-gradient(circle,#2e1d66 0,#0d0728 72%);border:1px solid rgba(201,182,255,.55);box-shadow:0 0 18px rgba(185,156,255,.4),inset 0 0 12px rgba(201,182,255,.25);transition:opacity .25s,transform .25s}
+#rpOrb{position:fixed;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));width:56px;height:56px;z-index:11;padding:0;border-radius:50%;background:radial-gradient(circle,#4a2808 0,#140902 72%);border:1px solid rgba(255,207,106,.55);box-shadow:0 0 18px rgba(255,173,51,.4),inset 0 0 12px rgba(255,207,106,.25);transition:opacity .25s,transform .25s}
 #rpOrb .rp-sig{position:absolute;inset:4px}
 #rpOrb .rp-rot{animation-duration:18s}#rpOrb .rp-rot.r{animation-duration:26s}
-.rp-core{position:absolute;left:50%;top:50%;width:40%;height:40%;margin:-20% 0 0 -20%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9),rgba(201,182,255,.35) 45%,transparent 70%);will-change:opacity;animation:rpbreath 3.2s ease-in-out infinite}
-@keyframes rpbreath{0%,100%{opacity:.35}50%{opacity:1}}
+.rp-core{position:absolute;left:50%;top:50%;width:36%;height:36%;margin:-18% 0 0 -18%;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff3d0 28%,rgba(255,190,80,.55) 52%,rgba(255,150,40,0) 72%);will-change:opacity;animation:rpbreath 3.2s ease-in-out infinite}
+@keyframes rpbreath{0%,100%{opacity:.6}50%{opacity:1}}
 #rpOrb.talk .rp-core{animation-duration:.5s}
-#rpOrb::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(255,227,160,.5);opacity:0}
+#rpOrb::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(255,243,208,.5);opacity:0}
 #rpOrb.talk::after{will-change:transform,opacity;animation:rpping 1.2s ease-out infinite}
 @keyframes rpping{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.5);opacity:0}}
-#rpBubble{position:fixed;right:76px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:min(250px,calc(100vw - 96px));z-index:11;padding:9px 12px 10px;border-radius:12px 12px 3px 12px;background:linear-gradient(180deg,#22165af2,#0b0622f5);border:1px solid rgba(201,182,255,.55);box-shadow:0 0 20px rgba(160,130,255,.3);color:#f0eaff;font-size:13px;line-height:1.38;opacity:0;transform:translateY(8px) scale(.96);transform-origin:100% 100%;transition:opacity .25s,transform .25s;pointer-events:none}
+#rpBubble{position:fixed;right:76px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:min(250px,calc(100vw - 96px));z-index:11;padding:9px 12px 10px;border-radius:12px 12px 3px 12px;background:linear-gradient(180deg,#3a2008f2,#120802f5);border:1px solid rgba(255,207,106,.55);box-shadow:0 0 20px rgba(255,150,40,.3);color:#fff3dc;font-size:13px;line-height:1.38;opacity:0;transform:translateY(8px) scale(.96);transform-origin:100% 100%;transition:opacity .25s,transform .25s;pointer-events:none}
 #rpBubble.on{opacity:1;transform:none;pointer-events:auto}
-#rpBubble b{display:block;font-family:"Cinzel",serif;font-size:10.5px;letter-spacing:1.6px;color:#ffe3a0;margin-bottom:3px}
+#rpBubble b{display:block;font-family:"Cinzel",serif;font-size:10.5px;letter-spacing:1.6px;color:#fff3d0;margin-bottom:3px}
 body.modal-open #rpOrb,body.modal-open #rpBubble{opacity:0!important;pointer-events:none}
 body.modal-open #rpOrb *{animation:none!important}
 /* consultation */
 .rp-con{text-align:center}
-.rp-con .rp-sig{position:relative;width:128px;height:128px;margin:2px auto 4px;filter:drop-shadow(0 0 10px rgba(185,156,255,.6))}
+.rp-con .rp-sig{position:relative;width:168px;height:168px;margin:-4px auto 0;filter:drop-shadow(0 0 12px rgba(255,170,50,.65))}
 .rp-con .rp-rot{animation-duration:14s}.rp-con .rp-rot.r{animation-duration:20s}
 .rp-con.think .rp-rot{animation-duration:2.5s}.rp-con.think .rp-rot.r{animation-duration:3.5s}
-.rp-con h3{font-family:"Cinzel",serif;font-size:22px;margin:4px 0 0;background:linear-gradient(180deg,#fff,#ffe9b8 50%,#b89cff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.rp-ans{min-height:96px;text-align:left;margin:12px 0;padding:12px 14px;border-radius:10px;background:rgba(8,5,24,.65);border:1px solid rgba(201,182,255,.3);font-size:14px;line-height:1.5;color:#efe8ff;white-space:pre-line}
-.rp-ans .p{color:#ffe3a0;font-weight:800}
-.rp-think{color:#c9b6ff;font-style:italic}.rp-think i{display:inline-block;width:5px;height:5px;margin-left:3px;border-radius:50%;background:#c9b6ff;animation:rpbreath .9s infinite}.rp-think i:nth-child(2){animation-delay:.2s}.rp-think i:nth-child(3){animation-delay:.4s}
+.rp-con h3{font-family:"Cinzel",serif;font-size:22px;margin:4px 0 0;background:linear-gradient(180deg,#fff,#ffe9b8 50%,#ffad33);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rp-ans{min-height:96px;text-align:left;margin:12px 0;padding:12px 14px;border-radius:10px;background:rgba(14,8,2,.65);border:1px solid rgba(255,207,106,.3);font-size:14px;line-height:1.5;color:#fff2da;white-space:pre-line}
+.rp-ans .p{color:#fff3d0;font-weight:800}
+.rp-think{color:#ffcf6a;font-style:italic}.rp-think i{display:inline-block;width:5px;height:5px;margin-left:3px;border-radius:50%;background:#ffcf6a;animation:rpbreath .9s infinite}.rp-think i:nth-child(2){animation-delay:.2s}.rp-think i:nth-child(3){animation-delay:.4s}
 .rp-qs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .rp-qs .chip{font-size:13px;padding:8px 11px}
-.rc-tile.rp{background:radial-gradient(circle at 15% 50%,#3a2680,#120a34 60%,#05030f)}
-.rc-tile.rp b{color:#ffe3a0}.rc-tile.rp.on{border-color:#c9b6ff;box-shadow:0 0 20px rgba(185,156,255,.35)}
-.rc-tile .rp-sig{position:absolute;left:12px;top:50%;width:72px;height:72px;margin-top:-36px;filter:drop-shadow(0 0 6px #b89cff)}
+.rc-tile.rp{background:radial-gradient(circle at 15% 50%,#7a4410,#2a1404 60%,#080401)}
+.rc-tile.rp b{color:#fff3d0}.rc-tile.rp.on{border-color:#ffcf6a;box-shadow:0 0 20px rgba(255,173,51,.35)}
+.rc-tile .rp-sig{position:absolute;left:12px;top:50%;width:72px;height:72px;margin-top:-36px;filter:drop-shadow(0 0 6px #ffad33)}
 .reduce .rp-trans,.reduce .rp-glyphs{display:none}
+.reduce .rp-rays,.reduce .rp-core{animation:none}
 </style>
 </head>
 <body>
@@ -915,7 +921,7 @@ const QUICK_THEMES={
   luxe:{l:"Luxe doré",d:"Or et contours",s:{accent:"#f5b800",bg:"oled",bgType:"grad",bgGrad:"or",cardStyle:"outline",font:"poppins",hfont:"bebas",radius:"round"},pv:"linear-gradient(135deg,#4a3500,#000)"},
   matrix:{l:"Matrix",d:"Vert terminal",s:{accent:"#3ddc84",bg:"oled",bgType:"anim",bgAnim:"stars",cardStyle:"outline",font:"mono",hfont:"mono",radius:"sharp"},pv:"linear-gradient(135deg,#043a18,#000)"},
   clair:{l:"Clair",d:"Mode jour",s:{accent:"#3d7bff",bg:"clair",bgType:"grad",bgGrad:"accent",cardStyle:"solid",font:"inter",hfont:"inter",radius:"round"},pv:"linear-gradient(135deg,#ffffff,#d6e2fa)",dark:true},
-  raphael:{l:"Raphaël",d:"Variante Réincarnation : Raphaël analyse tout",special:1,s:{accent:"#c9b6ff",bg:"nuit",bgType:"solid",cardStyle:"solid",font:"barlow",hfont:"cinzel",radius:"normal",special:"raph",rankTheme:"reinc",anim:"full"},pv:"radial-gradient(circle at 50% 40%,#5a3aa8,#120a34 60%,#05030f)"},
+  raphael:{l:"Raphaël",d:"Variante Réincarnation : Raphaël analyse tout",special:1,s:{accent:"#ffcf6a",bg:"nuit",bgType:"solid",cardStyle:"solid",font:"barlow",hfont:"cinzel",radius:"normal",special:"raph",rankTheme:"reinc",anim:"full"},pv:"radial-gradient(circle at 50% 40%,#a8641a,#2a1404 60%,#080401)"},
   tensei:{l:"Réincarnation",d:"Refonte complète, animations max",special:1,s:{accent:"#4fe3ff",bg:"nuit",bgType:"solid",cardStyle:"solid",font:"barlow",hfont:"cinzel",radius:"normal",special:"reinc",rankTheme:"reinc",anim:"full"},pv:"radial-gradient(circle at 50% 40%,#1a6a8a,#04122a 60%,#01040c)"},
   rose:{l:"Néon rose",d:"Rose et violet",s:{accent:"#ff3d8b",bg:"nuit",bgType:"grad",bgGrad:"rose",cardStyle:"glass",font:"outfit",hfont:"outfit",radius:"round"},pv:"linear-gradient(135deg,#4a0a2e,#1a0f3a)"}
 };
@@ -3493,19 +3499,28 @@ document.addEventListener("pointerdown",e=>{ if(S.settings&&isRC()&&e.target.clo
 function isRC(){ const s=S.settings&&S.settings.special; return s==="reinc"||s==="raph"; }
 function isRaph(){ return !!(S.settings&&S.settings.special==="raph"); }
 function rpOn(){ return isRaph()&&S.settings.anim!=="reduced"; }
-// Sceau de Raphaël (dessin original) en 3 calques HTML : seules les rotations de calques sont animées (composité, pas de repeinte)
-function rpSigil(){
-  const ticks=Array.from({length:60},(_,i)=>`<line x1="50" y1="2.5" x2="50" y2="${i%5?5.5:8}" transform="rotate(${i*6} 50 50)"/>`).join("");
-  const ring=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47.5"/>${ticks}<circle cx="50" cy="50" r="41" stroke-dasharray="1 3"/></svg>`;
-  const tri=`<svg viewBox="0 0 100 100"><path d="M50,15 L80.3,67.5 L19.7,67.5Z M50,85 L19.7,32.5 L80.3,32.5Z" opacity=".55"/><circle cx="50" cy="50" r="35" opacity=".35"/><circle cx="50" cy="15" r="2.2" class="f"/><circle cx="80.3" cy="67.5" r="2.2" class="f"/><circle cx="19.7" cy="67.5" r="2.2" class="f"/></svg>`;
-  const eye=`<svg viewBox="0 0 100 100"><path d="M17,50 Q50,23 83,50 Q50,77 17,50Z" class="eye"/><circle cx="50" cy="50" r="11.5" class="iris"/><circle cx="50" cy="50" r="15.5" stroke-dasharray="2 2" opacity=".6"/><path d="M50,40.5 L55.5,50 L50,59.5 L44.5,50Z" class="core"/></svg>`;
-  return `<div class="rp-sig"><div class="rp-rot">${ring}</div><div class="rp-rot r">${tri}</div><div>${eye}</div><i class="rp-core"></i></div>`; }
+// Sceau de Raphaël (dessin original inspiré de l'œuvre : losange d'or, cœur de lumière, anneaux d'écriture)
+// En calques HTML : seules les rotations de calques sont animées (composité, pas de repeinte)
+const RP_GL=["M0,-5 C2.4,-5 2.4,-1 0,-1 C-2.4,-1 -2.4,3 0,5","M-1.5,-5 L-1.5,5 M-1.5,-1 C1.5,-3 2.2,1 1.2,5","M0,-5 L0,5 M-2,-2 L2,-2 M-2,2 C0,0 2,4 2,4","M-2,-4 C0,-6 2,-4 0,-1 C-2,2 2,3 0,5","M-2,-5 C2,-5 -2,0 2,0 C-2,0 2,5 -2,5","M0,-5 C-3,-2 3,2 0,5 M-2,0 L2,0","M-1,-5 L1,-5 L0,5 M-2,1 L2,1","M-2,-5 L-2,2 C-2,5 2,5 2,2 L2,-5","M-2,-5 L2,-1 L-2,3 L2,5","M0,-5 L0,-1 C-3,-1 -3,5 0,5 C3,5 3,-1 0,-1"];
+function rpScript(r,n,sc,seed){ let o=""; for(let i=0;i<n;i++) o+=`<path class="gl" d="${RP_GL[(i*7+seed*3+(i>>2))%RP_GL.length]}" transform="rotate(${(i*360/n).toFixed(2)} 50 50) translate(50 ${(50-r).toFixed(2)}) scale(${sc})"/>`; return o; }
+function rpPoly(k,r,rot){ let d=""; for(let i=0;i<k;i++){ const a=(rot+i*360/k)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(2)+","+(50+r*Math.sin(a)).toFixed(2); } return d+"Z"; }
+function rpRays(n,r0,r1,seed){ let o=""; for(let i=0;i<n;i++){ const a=(i*360/n+((i*37+seed)%7)-3)*Math.PI/180, L=r0+(r1-r0)*(.45+((i*53+seed)%11)/20); o+=`<line class="ray" x1="${(50+r0*Math.cos(a)).toFixed(2)}" y1="${(50+r0*Math.sin(a)).toFixed(2)}" x2="${(50+L*Math.cos(a)).toFixed(2)}" y2="${(50+L*Math.sin(a)).toFixed(2)}" style="opacity:${(.35+((i*29)%9)/13).toFixed(2)}"/>`; } return o; }
+let RP_SIG={};
+function rpSigil(big){ const k=big?"b":"s"; if(RP_SIG[k]) return RP_SIG[k];
+  const ticks=Array.from({length:72},(_,i)=>`<line x1="50" y1="2.2" x2="50" y2="${i%6?4.2:6}" transform="rotate(${i*5} 50 50)"/>`).join("");
+  const ring=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/>${ticks}<circle cx="50" cy="50" r="45.5"/>${rpScript(41.6,big?84:56,big?.36:.42,1)}<circle cx="50" cy="50" r="37.6"/></svg>`;
+  const ring2=`<svg viewBox="0 0 100 100">${rpScript(33.4,big?60:40,big?.3:.36,4)}<circle cx="50" cy="50" r="29.6" stroke-dasharray="1.2 1.8"/><circle cx="50" cy="50" r="27.6"/></svg>`;
+  const D=(r,cls)=>`<path class="${cls||"dia"}" d="M50,${50-r} L${50+r},50 L50,${50+r} L${50-r},50Z"/>`;
+  const side=x=>`<path class="dia" d="M${x},45.5 L${x+4.5},50 L${x},54.5 L${x-4.5},50Z"/><path class="f" d="M${x},47.8 L${x+2.2},50 L${x},52.2 L${x-2.2},50Z"/>`;
+  const dia=`<svg viewBox="0 0 100 100">${D(38)}${D(35.2,"dia t")}${D(24,"dia t")}${side(8)}${side(92)}<path class="dia t" d="M50,12 L50,26 M50,74 L50,88"/>${rpScript(30.5,8,.3,7).replace(/rotate\(([\d.]+) /g,(m,a)=>`rotate(${(+a+22.5).toFixed(2)} `)}</svg>`;
+  const rays=`<svg viewBox="0 0 100 100">${rpRays(big?72:40,11,big?58:44,3)}<path class="core-ring" d="${rpPoly(12,11.2,0)}"/><path class="core-ring t" d="${rpPoly(12,9.4,15)}"/></svg>`;
+  return RP_SIG[k]=`<div class="rp-sig${big?" big":""}"><div class="rp-rot">${ring}</div><div class="rp-rot r">${ring2}</div><div class="rp-rays">${rays}</div><div>${dia}</div><i class="rp-core"></i></div>`; }
 function rpWorldHtml(lite){
-  const G=["ANALYSE · 0,0031 s","PENSÉE ACCÉLÉRÉE ×1000","Σ ( m · Δv² )","CORPS : 87 %","λ = 0,618","∴ CONFIRMÉ","01010010 01000001","PRÉDICTION ▸ +2,5 kg","MANA ▸ STABLE","∞ → 1"];
-  const n=lite?4:9;
-  return `<div class="rp-glow"></div><div class="rp-hex"></div>${lite?"":`<div class="rp-big">${rpSigil().replace('<i class="rp-core"></i>',"")}</div>`}
+  const G=["ANALYSE · 0,0031 s","PENSÉE ACCÉLÉRÉE ×1000","Σ ( m · Δv² )","CORPS : 87 %","λ = 0,618","∴ CONFIRMÉ","PRÉDICTION ▸ +2,5 kg","MANA ▸ STABLE","∞ → 1"];
+  const n=lite?4:8;
+  return `<div class="rp-glow"></div><div class="rp-beams"></div>${lite?"":`<div class="rp-big">${rpSigil(true)}</div>`}
    <div class="rp-glyphs">${Array.from({length:n},(_,i)=>`<i style="left:${(i*41+7)%88}%;animation-duration:${22+(i%4)*5}s;animation-delay:-${(i*4.3).toFixed(1)}s">${G[i%G.length]}</i>`).join("")}</div>
-   <div class="rw-mana rp-motes">${Array.from({length:lite?5:10},(_,i)=>`<i style="left:${(i*29+11)%100}%;animation-duration:${12+(i%5)*2.6}s;animation-delay:-${((i*3.1)%14).toFixed(1)}s"></i>`).join("")}</div><div class="rw-vignette"></div>`; }
+   <div class="rw-mana rp-motes">${Array.from({length:lite?6:12},(_,i)=>`<i style="left:${(i*29+11)%100}%;animation-duration:${12+(i%5)*2.6}s;animation-delay:-${((i*3.1)%14).toFixed(1)}s"></i>`).join("")}</div><div class="rw-vignette"></div>`; }
 function rpUI(on){
   let o=document.getElementById("rpOrb"), b=document.getElementById("rpBubble");
   if(!on){ if(o) o.remove(); if(b) b.remove(); return; }
@@ -3583,7 +3598,7 @@ function rpAnswer(k){
   return ""; }
 function rpConsult(){
   const b=$("#rpBubble"); if(b) b.classList.remove("on");
-  modal(`<div class="rp-con" id="rpCon">${rpSigil()}<h3>Raphaël</h3><div class="small mut">Compétence de sagesse · Que souhaites-tu savoir ?</div>
+  modal(`<div class="rp-con" id="rpCon">${rpSigil(true)}<h3>Raphaël</h3><div class="small mut">Compétence de sagesse · Que souhaites-tu savoir ?</div>
     <div class="rp-ans" id="rpAns"><span class="p">Réponse.</span> Je suis à ton écoute. Choisis une question.</div>
     <div class="rp-qs">${RP_Q.map(([k,l])=>`<button class="chip" onclick="rpAsk('${k}')">${l}</button>`).join("")}</div>
     <button class="btn sec" style="margin-top:14px" onclick="closeModal()">Fermer</button></div>`);
