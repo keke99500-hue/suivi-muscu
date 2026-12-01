@@ -766,6 +766,7 @@ body.th-raph{--bg:#02101a;--card:rgba(6,30,40,.7);--card2:rgba(8,38,50,.85);--li
 #rpBubble{position:fixed;right:76px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:min(250px,calc(100vw - 96px));z-index:11;padding:9px 12px 10px;border-radius:12px 12px 3px 12px;background:linear-gradient(180deg,#073040f2,#02121af5);border:1px solid rgba(255,207,106,.55);box-shadow:0 0 20px rgba(255,150,40,.3);color:#fff3dc;font-size:13px;line-height:1.38;opacity:0;transform:translateY(8px) scale(.96);transform-origin:100% 100%;transition:opacity .25s,transform .25s;pointer-events:none}
 #rpBubble.on{opacity:1;transform:none;pointer-events:auto}
 #rpBubble b{display:block;font-family:"Cinzel",serif;font-size:10.5px;letter-spacing:1.6px;color:#fff3d0;margin-bottom:3px}
+body:has(#timer) #rpBubble{bottom:calc(146px + env(safe-area-inset-bottom))}
 body.modal-open #rpOrb,body.modal-open #rpBubble{opacity:0!important;pointer-events:none}
 body.modal-open #rpOrb *{animation:none!important}
 /* consultation */
@@ -813,6 +814,17 @@ body.th-raph{--line:rgba(255,207,106,.24)}
 .th-raph .btn.sec{color:#ffeccc!important}
 .th-raph .gauge-card .tn{text-shadow:0 0 16px var(--gc)}
 .th-raph .gauge .tn{font-size:30px;line-height:1.02;max-width:200px;margin:0 auto;text-wrap:balance}
+.rp-rep-h{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.rp-rep-h .rp-sig{position:relative;flex:none;width:74px;height:74px;filter:drop-shadow(0 0 10px rgba(255,180,60,.6))}
+.rp-rep-h .k{font-family:"Cinzel",serif;font-size:12px;letter-spacing:1.5px;color:#5fe8d8}
+.rp-rep-h h3{font-family:"Cinzel",serif;font-size:24px;margin:2px 0;background:linear-gradient(180deg,#fff,#ffe9b8 50%,#ffad33);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rp-rep{margin-top:10px;padding:12px 14px;border-radius:10px;background:rgba(2,14,20,.7);border:1px solid rgba(255,207,106,.35);box-shadow:inset 0 1px 0 rgba(255,225,150,.25)}
+.rp-rep-t{font-family:"Cinzel",serif;font-size:13px;letter-spacing:1.5px;color:#ffd77a;margin-bottom:8px}
+.rp-rep-l{display:flex;gap:9px;font-size:13.5px;line-height:1.4;color:#eefaf6;margin:5px 0;animation:inUp .45s cubic-bezier(.2,.8,.2,1) both}
+.rp-rep-l:nth-child(2){animation-delay:.25s}.rp-rep-l:nth-child(3){animation-delay:.45s}.rp-rep-l:nth-child(4){animation-delay:.65s}.rp-rep-l:nth-child(5){animation-delay:.85s}.rp-rep-l:nth-child(6){animation-delay:1.05s}.rp-rep-l:nth-child(7){animation-delay:1.25s}
+.rp-rep-l i{font-style:normal;color:#ffcf6a;flex:none;width:14px;text-align:center}
+.rp-rep-f{margin-top:9px;padding-top:8px;border-top:1px solid rgba(95,232,216,.25);font-size:13px;font-style:italic;color:#bff4ee}
+.reduce .rp-rep-l{animation:none}
 /* manifestation complète de Raphaël */
 .rp-man>div{position:absolute;inset:0}
 .rp-man .gl{stroke:#ffc24a;stroke-width:1.9}
@@ -1641,7 +1653,7 @@ function emblemRaw(t,size,mys,div,shapeKey,themeKey){
   const key=themeKey||S.settings.rankTheme||"classic";
   if(key==="classic"||t<0||mys) return classicEmblem(t,size,mys,div,key==="classic"?shapeKey:"medal");
   const th=RANK_THEMES[key], T=th.tiers[t], id="e"+(++embN);
-  const R={belts:drawBelt,army:drawArmy,cosmos:drawCosmos,animals:drawEmoji,gym:drawEmoji,medieval:drawMedieval,sparta:drawSparta,reinc:drawReinc}[key];
+  const R=key==="reinc"&&isRaph()?drawRaphRank:{belts:drawBelt,army:drawArmy,cosmos:drawCosmos,animals:drawEmoji,gym:drawEmoji,medieval:drawMedieval,sparta:drawSparta,reinc:drawReinc}[key];
   const {art,clip,pipY,noPips}=R(t,T,id,div);
   return fxWrap(t,size,noPips?null:div,T,id,art,clip,pipY);
 }
@@ -1799,6 +1811,28 @@ function drawSage(id){
     <circle cx="50" cy="50" r="11" fill="url(#${id}core)"><animate attributeName="r" values="10;12.5;10" dur="2.6s" repeatCount="indefinite"/></circle>
     <circle cx="50" cy="50" r="4.5" fill="#fff"/>`;
 }
+// Thème Raphaël : emblèmes en sceau doré, la pierre centrale garde la couleur du rang
+function drawRaphRank(t,T,id){
+  const G="#ffcf6a", GL="#fff1c8", D=(r)=>`M50,${50-r} L${50+r},50 L50,${50+r} L${50-r},50Z`;
+  const nT=24+t*6, nS=20+t*4, nR=8+t*4;
+  const ticks=Array.from({length:nT},(_,i)=>`<line x1="50" y1="5.5" x2="50" y2="${i%3?8:9.6}" transform="rotate(${(i*360/nT).toFixed(2)} 50 50)" stroke="${G}" stroke-width=".7"/>`).join("");
+  const script=t>=2?Array.from({length:nS},(_,i)=>`<path d="${rpGlyph(i,t)}" transform="rotate(${(i*360/nS).toFixed(2)} 50 50) translate(50 12.4) scale(.26)" stroke="${G}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`).join(""):"";
+  const rays=t>=3?Array.from({length:nR},(_,i)=>{ const ang=i*2*Math.PI/nR, r2=22+((i*7)%5)*2.4; return `<line x1="${(50+9*Math.cos(ang)).toFixed(2)}" y1="${(50+9*Math.sin(ang)).toFixed(2)}" x2="${(50+r2*Math.cos(ang)).toFixed(2)}" y2="${(50+r2*Math.sin(ang)).toFixed(2)}" stroke="${GL}" stroke-width=".45" opacity=".75"/>`; }).join(""):"";
+  const cart=t>=4?[[16.5,50],[83.5,50]].map(([x,y])=>`<rect x="${x-2}" y="${y-6.5}" width="4" height="13" rx=".6" fill="#120800" stroke="${G}" stroke-width=".5"/><path d="M${x},${y-4} L${x},${y+4} M${x-1},${y-1.5} L${x+1},${y-1.5} M${x-1},${y+1.8} L${x+1},${y+1.8}" stroke="${GL}" stroke-width=".45"/>`).join(""):"";
+  const dode=t>=5?(()=>{ let d=""; for(let i=0;i<12;i++){ const a=i*Math.PI/6; d+=(i?"L":"M")+(50+13.5*Math.cos(a)).toFixed(2)+","+(50+13.5*Math.sin(a)).toFixed(2); } return `<path d="${d}Z" fill="none" stroke="#fff" stroke-width="${t>=7?1.8:1.1}"/>`; })():"";
+  const art=`<defs><radialGradient id="${id}bg" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="${t>=6?"#4a2c06":"#0b3a44"}"/><stop offset=".7" stop-color="#03141a"/><stop offset="1" stop-color="#010507"/></radialGradient>
+     <radialGradient id="${id}gem" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${T.c}"/><stop offset="1" stop-color="${T.c2||"#000"}"/></radialGradient>
+     <radialGradient id="${id}core"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="${t>=6?"#ffd77a":T.c}" stop-opacity=".55"/><stop offset="1" stop-color="${T.c}" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="50" cy="50" r="46" fill="url(#${id}bg)"/>
+    <circle cx="50" cy="50" r="45.2" fill="none" stroke="${G}" stroke-width="${t>=5?2:1.4}"/>${ticks}
+    ${t>=1?`<circle cx="50" cy="50" r="40.6" fill="none" stroke="${G}" stroke-width=".6" opacity=".8"/>`:""}${script}
+    ${rays}<path d="${D(36)}" fill="rgba(30,16,0,.45)" stroke="${G}" stroke-width="${t>=4?1.8:1.3}"/>
+    ${t>=1?`<path d="${D(32.6)}" fill="none" stroke="${G}" stroke-width=".5" opacity=".8"/>`:""}${t>=2?`<path d="${D(22)}" fill="none" stroke="${GL}" stroke-width=".6" opacity=".7"/>`:""}
+    ${cart}<circle cx="50" cy="50" r="${t>=6?20:15}" fill="url(#${id}core)"/>${dode}
+    <path d="${D(t>=7?10:8.5)}" fill="url(#${id}gem)" stroke="#fff" stroke-width=".8"/>
+    <path d="M50,${50-(t>=7?10:8.5)} L${50+(t>=7?3:2.5)},50 L50,50Z" fill="#fff" opacity=".45"/>
+    ${[[50,14],[86,50],[50,86],[14,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${t>=4?1.6:1.1}" fill="${GL}"/>`).join("")}`;
+  return {art,clip:CIRC,pipY:88}; }
 function drawReinc(t,T,id){
   if(t===7) return {art:drawRaphael(id),clip:CIRC,pipY:88};
   if(t===6) return {art:drawSage(id),clip:CIRC,pipY:88};
@@ -2113,7 +2147,7 @@ function render(){
   renderNav();
   const views={auth:viewAuth,home:viewHome,seance:()=>S.current?viewWorkout():viewPrograms(),rangs:viewRangs,prog:viewProg,nutri:viewNutri,reglages:viewSettings,tpl:viewTplEdit};
   const app=$("#app");
-  app.innerHTML=(views[tab]||viewHome)();
+  app.innerHTML=(views[tab]||viewHome)(); if(S.settings.special==="raph") rpVoice(app);
   if(animateNext){
     app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter");
     [...app.children].forEach((el,i)=>el.style.setProperty("--i",Math.min(i,14)));
@@ -3011,6 +3045,7 @@ function viewSettings(){
     ${rpSigil()}
     <b>Raphaël</b><span>${st.special==="raph"?"Activé : touche pour revenir au thème classique":"Variante Réincarnation : Raphaël t'accompagne partout, analyse tes séances, tes rangs et ta nutrition, et répond à tes questions"}</span>
     <em>Animations au maximum : consomme plus de batterie</em><i class="rc-cap">« Réponse. Ce thème est optimal. »</i></button>
+  ${st.special==="raph"?`<div class="card" style="margin-top:10px"><div class="small mut" style="margin-bottom:8px">Raphaël parle</div><div class="seg"><button class="${st.rpTalk!=="low"?"on":""}" onclick="setSet('rpTalk','normal')">Souvent</button><button class="${st.rpTalk==="low"?"on":""}" onclick="setSet('rpTalk','low')">Rarement</button></div><div class="small mut" style="margin-top:8px">« Rarement » : moins de remarques sur les pages et pendant la séance. La consultation reste disponible en touchant son sceau.</div></div>`:""}
   <h2>Couleur d'accent</h2>
   <div class="card"><div class="swatches">${ACCENTS.map(([n,c])=>`<button class="sw ${st.accent===c?"on":""}" style="background:${c}" title="${n}" onclick="setSet('accent','${c}')"></button>`).join("")}
     <label class="sw" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;cursor:pointer" title="Perso"><input type="color" value="${st.accent}" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer" onchange="setSet('accent',this.value)"></label></div></div>
@@ -3125,7 +3160,7 @@ function pickBgImage(inp){
     S.settings.bgType="image"; S.settings.qtheme=null; bgKey=""; applyTheme(); saveMeta(); render(); toast("Fond appliqué"); };
   img.onerror=()=>toast("Image illisible"); img.src=url;
 }
-function setSet(k,v){ S.settings[k]=v; if(!["name","greet","rankTheme","rankStyle","qtheme"].includes(k)){ const q=QUICK_THEMES[S.settings.qtheme]; if(!q||q.s[k]!==v) S.settings.qtheme=null; } applyTheme(); saveMeta(); render(); }
+function setSet(k,v){ S.settings[k]=v; if(!["name","greet","rankTheme","rankStyle","qtheme","rpTalk"].includes(k)){ const q=QUICK_THEMES[S.settings.qtheme]; if(!q||q.s[k]!==v) S.settings.qtheme=null; } applyTheme(); saveMeta(); render(); }
 function exportData(){
   const data=JSON.stringify({app:"suivi-muscu",v:3,exported:new Date().toISOString(),data:S});
   try{ navigator.clipboard.writeText(data).then(()=>toast("Copié dans le presse-papiers ✓"),()=>showExport(data)); }catch(e){ showExport(data); }
@@ -3204,6 +3239,7 @@ function toggleSet(i,j){
     const prevBest=bestFor(e.name), now=perf(e.name,s.kg,s.reps);
     if(prevBest>0&&(num(s.kg)>0||isCardio(e.name))&&now>prevBest+0.01){ if(isRC()&&S.settings.anim!=="reduced") afterRender.push(()=>rcSkill(e.name,fmtSet(e.name,s))); else { toast("Nouveau record sur "+e.name+" !"); afterRender.push(()=>confetti(40)); } }
     if(e.sets.every(x=>x.done)) afterRender.push(()=>setTimeout(()=>toast("✅ "+e.name+" terminé !"),350));
+    else if(!(prevBest>0&&now>prevBest+0.01)) rpSetTalk(e,j);
     if(!isCardio(e.name)&&!isMinEx(e.name)) startTimer(S.profile.rest||90);
   } else s.done=false;
   saveMeta(); render();
@@ -3226,8 +3262,10 @@ async function finishWorkout(){
   saveMeta(true); await saveSession(c);
   const sets=c.exercises.reduce((a,e)=>a+e.sets.length,0);
   render();
-  modal(`<div style="text-align:center"><div style="font-size:44px">💪</div><h3>Séance terminée !</h3></div>
+  const RP=isRaph();
+  modal(`${RP?`<div class="rp-rep-h">${rpSigil()}<div><div class="k">《Analyse terminée》</div><h3>Rapport de combat</h3><div class="small mut">${esc(c.name||"Séance")} · ${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</div></div></div>`:`<div style="text-align:center"><div style="font-size:44px">💪</div><h3>Séance terminée !</h3></div>`}
     <div class="grid3"><div class="macro"><b>${c.duration} min</b><span>Durée</span></div><div class="macro"><b>${sets}</b><span>Séries</span></div><div class="macro"><b>${fr(vol(c))}</b><span>kg soulevés</span></div></div>
+    ${RP?rpReport(c,prs):""}
     <div class="macro" style="margin-top:10px"><div class="row"><b class="grow" style="color:var(--acc);font-size:22px">+${fr(g.gain)} XP</b><span class="small mut">Niv ${lv.L} · ${fr(lv.into)}/${fr(lv.need)}</span></div>
       <div class="bar" style="height:9px"><i id="xpFill" style="width:0;background:${lvlColor(lv.L)};transition:width 1.2s cubic-bezier(.2,.8,.2,1)"></i></div>
       ${g.gain<g.raw?`<div class="small" style="color:var(--org);margin-top:6px">Limite de ${XP_DAY_CAP} XP/jour atteinte (${fr(g.raw-g.gain)} XP non comptés)</div>`:""}</div>
@@ -3237,7 +3275,7 @@ async function finishWorkout(){
     <button class="btn sec" style="margin-top:8px" onclick="sessionToTpl('${c.id}')">Enregistrer comme programme</button>`);
   window.__rk=changes;
   setTimeout(()=>{ const f=$("#xpFill"); if(f) f.style.width=(lv.into/lv.need*100)+"%"; },120);
-  confetti(90); fanfare(3);
+  if(RP&&S.settings.anim!=="reduced") rcBurst(innerWidth/2,innerHeight*.25,true); else confetti(90); fanfare(3);
 }
 function cancelWorkout(){ S.current=null; stopTimer(); closeModal(); saveMeta(true); render(); }
 function toggleHist(id){ openHist=openHist===id?null:id; render(); }
@@ -3288,10 +3326,11 @@ function rmWeight(i){ S.weights.splice(i,1); saveMeta(); render(); }
 /* ================= Timer de repos ================= */
 let actx=null;
 function beep(){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); [0,.25,.5].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.15);}); }catch(e){} haptic([200,100,200]); }
-function startTimer(sec){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch(e){} timer.end=Date.now()+sec*1000; timer.total=sec*1000; clearInterval(timer.id); timer.id=setInterval(tick,250); renderTimer(); }
+function startTimer(sec){ try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); actx.resume(); }catch(e){} timer.end=Date.now()+sec*1000; timer.total=sec*1000; timer.half=0; clearInterval(timer.id); timer.id=setInterval(tick,250); renderTimer(); }
 function addTime(s){ timer.end+=s*1000; timer.total=Math.max(timer.total||0,timer.end-Date.now()); if(timer.end<=Date.now()) stopTimer(); else renderTimer(); }
 function stopTimer(){ clearInterval(timer.id); timer.end=0; renderTimer(); }
-function tick(){ if(Date.now()>=timer.end){ beep(); const el=$("#timer"); if(el){ el.classList.add("end"); } setTimeout(stopTimer,500); clearInterval(timer.id); toast(isRaph()?"Récupération terminée. Série suivante.":"Repos terminé, série suivante !"); } else renderTimer(); }
+function tick(){ if(isRaph()&&!timer.half&&timer.total>=60000&&timer.end-Date.now()<=timer.total/2){ timer.half=1; rpRestTalk(); }
+  if(Date.now()>=timer.end){ beep(); const el=$("#timer"); if(el){ el.classList.add("end"); } setTimeout(stopTimer,500); clearInterval(timer.id); toast(isRaph()?"Récupération terminée. Série suivante.":"Repos terminé, série suivante !"); } else renderTimer(); }
 function renderTimer(){
   let el=$("#timer");
   if(!timer.end||!S.current){ if(el) el.remove(); return; }
@@ -3304,7 +3343,7 @@ setInterval(()=>{ const el=$("#elapsed"); if(el&&S.current) el.textContent=elaps
 
 /* ================= Modales ================= */
 function closeModal(){ $("#overlay").innerHTML=""; document.body.classList.remove("modal-open"); watchAnims(); }
-function modal(html){ $("#overlay").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`; document.body.classList.add("modal-open"); watchAnims(); }
+function modal(html){ $("#overlay").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`; if(S.settings.special==="raph") rpVoice($("#overlay")); document.body.classList.add("modal-open"); watchAnims(); }
 function confirmBox(msg,action){ modal(`<h3>${msg}</h3><div class="row"><button class="btn sec" onclick="closeModal()">Annuler</button><button class="btn" onclick="closeModal();${action}">Confirmer</button></div>`); }
 function openPicker(){
   const recent=usedExercises().slice(0,8);
@@ -3665,7 +3704,7 @@ function rpUI(on){
   if(o) return;
   o=document.createElement("button"); o.id="rpOrb"; o.setAttribute("aria-label","Consulter Raphaël"); o.innerHTML=rpSigil(); o.onclick=()=>rpConsult(); document.body.appendChild(o);
   b=document.createElement("div"); b.id="rpBubble"; b.onclick=()=>{ b.classList.remove("on"); rpConsult(); }; document.body.appendChild(b);
-  if(S.settings.anim!=="reduced"){ rpIntro(false); setTimeout(()=>rpSay(rpLine("hello")),document.querySelector(".rp-intro")?4300:1400); }
+  if(S.settings.anim!=="reduced"){ rpIntro(false); const dl=document.querySelector(".rp-intro")?4300:1400; setTimeout(()=>{ if(!document.body.classList.contains("modal-open")&&tab==="home") rpWeekly(); if(!document.body.classList.contains("modal-open")) rpSay(rpLine("hello")); },dl); }
 }
 // Raphaël parle : bulle qui s'écrit, puis s'efface toute seule
 var rpTyp=0, rpHide=0, rpSaid={};
@@ -3717,7 +3756,54 @@ function rpLine(where){
     if(n.p>=n.pt) return `Confirmation. Objectif de protéines atteint (${n.p} g). Récupération optimale.`;
     return `Réponse. Il te manque ${n.pt-n.p} g de protéines et ${Math.max(0,n.kt-n.k)} kcal pour atteindre tes objectifs du jour.`; }
   return null; }
-function rpPage(t){ if(!isRaph()) return; rpHush(); if(!rpOn()) return; const now=Date.now(); if(rpSaid[t]&&now-rpSaid[t]<150000) return; rpSaid[t]=now; setTimeout(()=>{ if(tab===t||(t==="seance"&&tab==="seance")) rpSay(rpLine(t)); },850); }
+function rpPage(t){ if(!isRaph()) return; rpHush(); if(!rpOn()||(rpQuiet()&&Math.random()<.7)) return; const now=Date.now(); if(rpSaid[t]&&now-rpSaid[t]<150000) return; rpSaid[t]=now; setTimeout(()=>{ if(tab===t||(t==="seance"&&tab==="seance")) rpSay(rpLine(t)); },850); }
+// ---- commentaires pendant la séance (rares : au plus un toutes les 40 s) ----
+var rpWkLast=0;
+function rpQuiet(){ return S.settings.rpTalk==="low"; }
+function rpSetTalk(e,j){
+  if(!rpOn()) return; const now=Date.now(); const done=e.sets.filter(x=>x.done), s=e.sets[j], prev=e.sets.slice(0,j).reverse().find(x=>x.done);
+  let msg=null, force=false;
+  if(prev&&num(s.kg)>0&&num(s.kg)>=num(prev.kg)-0.01&&num(prev.reps)-num(s.reps)>=2){ msg=`Avis. Répétitions en baisse sur ${e.name} : fatigue détectée. Allonge un peu ta récupération.`; force=true; }
+  else if(e.sets.filter(x=>!x.done).length===1) msg=rpPick([`Dernière série de ${e.name}. Donne tout.`,`Proposition. Dernière série : vise une répétition de plus.`,`Confirmation. Plus qu'une série sur ${e.name}.`]);
+  else if(done.length===1&&Math.random()<.5) msg=rpPick(["Pensée accélérée activée. Exécution propre.","Analyse : amplitude correcte. Continue.","Confirmation. Première série validée."]);
+  if(!msg) return; if(!force&&(now-rpWkLast<40000||(rpQuiet()&&Math.random()<.7))) return;
+  rpWkLast=now; setTimeout(()=>rpSay(msg,2200),500); }
+function rpRestTalk(){ if(!rpOn()||rpQuiet()||Date.now()-rpWkLast<40000||Math.random()<.5) return; rpWkLast=Date.now();
+  rpSay(rpPick(["Récupération à 50 %. Prépare ta prochaine série.","Analyse : rythme cardiaque en baisse. Bientôt prêt.","Respire. Je compte pour toi."]),2000); }
+// ---- messages vides dans la voix de Raphaël (remplacement de texte après rendu) ----
+var RP_VOICE=[["Rien pour l'instant.","《Avis》 Aucune donnée enregistrée."],["Pas encore de données sur cet exo.","《Avis》 Aucune donnée sur cet exercice."],["Pas encore de données","《Avis》 Données insuffisantes"],["Termine une séance pour voir ta progression.","《Réponse》 Termine une séance : j'analyserai ta progression."],["Termine une séance avec des exos classés pour obtenir tes premiers rangs.","《Réponse》 Termine une séance avec des exos classés : j'évaluerai tes premiers rangs."],["Pas encore de séance enregistrée.","《Avis》 Aucune séance enregistrée."],["Pas encore d'aliment récent.","《Avis》 Aucun aliment récent en mémoire."],["Aucune séance pour l'instant.","《Avis》 Aucune séance enregistrée."],["Aucun exercice.","《Avis》 Aucun exercice."]];
+function rpVoice(root){ if(!root||!isRaph()) return; const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT); let n;
+  while((n=w.nextNode())){ const v=n.nodeValue; if(v.length<8) continue; for(const [a,b] of RP_VOICE){ if(v.includes(a)&&!v.includes("》")){ n.nodeValue=v.replace(a,b); break; } } } }
+// ---- rapport hebdomadaire (première ouverture de la semaine) ----
+function rpWeekly(){
+  if(!rpOn()) return; const b=weekBounds(); let seen=""; try{ seen=localStorage.getItem("rpWeek")||""; }catch(_){}
+  if(seen===b.key) return; try{ localStorage.setItem("rpWeek",b.key); }catch(_){}
+  const W=7*864e5, last=S.sessions.filter(s=>s.date>=b.start-W&&s.date<b.start), prev=S.sessions.filter(s=>s.date>=b.start-2*W&&s.date<b.start-W);
+  if(!last.length) return;
+  const V=a=>a.reduce((t,s)=>t+vol(s),0), v=V(last), pv=V(prev), prs=last.reduce((t,s)=>t+(s.prs||0),0), d=pv?Math.round((v/pv-1)*100):null;
+  const days=new Set(last.map(s=>todayKey(new Date(s.date)))).size, p=rpProgress()[0];
+  const L=[["◆",`${last.length} séance${last.length>1?"s":""} sur ${days} jour${days>1?"s":""}, ${fr(v)} kg soulevés.`]];
+  if(d!=null) L.push([d>=0?"▲":"▼",`Volume ${d>=0?"en hausse":"en baisse"} de ${Math.abs(d)} % par rapport à la semaine d'avant.`]);
+  if(prs) L.push(["◆",`${prs} record${prs>1?"s":""} battu${prs>1?"s":""}.`]);
+  if(p) L.push(["▲",`Meilleure progression sur 30 jours : ${p.n} (+${p.p} %).`]);
+  const wk=rpWeakest(); const fin=last.length>=prev.length?"Progression confirmée. Maintiens ce rythme cette semaine.":`Rythme en baisse. Je recommande ${prev.length} séances cette semaine${wk?`, dont une pour ${wk.c.name}`:""}.`;
+  modal(`<div class="rp-rep-h">${rpSigil()}<div><div class="k">《Analyse terminée》</div><h3>Rapport de la semaine</h3><div class="small mut">Semaine du ${new Date(b.start-W).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}</div></div></div>
+    <div class="rp-rep">${L.map(([i,t])=>`<div class="rp-rep-l"><i>${i}</i><span>${esc(t)}</span></div>`).join("")}<div class="rp-rep-f">《Proposition》 ${esc(fin)}</div></div>
+    <button class="btn" style="margin-top:14px" onclick="closeModal()">Compris</button>`); }
+// ---- rapport de fin de séance ----
+function rpPrevBest(name,excludeId){ for(const s of S.sessions){ if(s.id===excludeId) continue; const e=s.exercises.find(x=>x.name===name); if(e){ const v=Math.max(0,...e.sets.filter(x=>x.done).map(x=>perf(name,x.kg,x.reps))); if(v>0) return {v,date:s.date}; } } return null; }
+function rpReport(c,prs){
+  const L=[]; const cmp=c.exercises.map(e=>{ const now=Math.max(0,...e.sets.map(x=>perf(e.name,x.kg,x.reps))), p=rpPrevBest(e.name,c.id); return p&&now>0?{n:e.name,d:Math.round((now/p.v-1)*100)}:null; }).filter(Boolean).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  if(prs) L.push(["◆",`${prs} record${prs>1?"s":""} battu${prs>1?"s":""}. Mes prévisions sont mises à jour.`]);
+  const up=cmp.find(x=>x.d>0), down=cmp.find(x=>x.d<0);
+  if(up) L.push(["▲",`${up.n} : +${up.d} % par rapport à ta séance précédente.`]);
+  if(down&&down.d<=-5) L.push(["▼",`${down.n} : ${down.d} %. Fatigue probable, rien d'alarmant.`]);
+  const prev=S.sessions.filter(s=>s.id!==c.id).slice(0,5); if(prev.length>=2){ const avg=prev.reduce((a,s)=>a+vol(s),0)/prev.length; if(avg>0){ const d=Math.round((vol(c)/avg-1)*100); L.push([d>=0?"▲":"▼",`Volume ${d>=0?"supérieur":"inférieur"} de ${Math.abs(d)} % à ta moyenne récente.`]); } }
+  const hit=CATS.filter(k=>k.src&&!k.special&&c.exercises.some(e=>k.src.some(x=>x[0]===e.name))).map(k=>k.name);
+  if(hit.length) L.push(["◇",`Zones sollicitées : ${hit.slice(0,5).join(", ")}.`]);
+  const nx=rpNextRank(); if(nx) L.push(["◈",`Prévision : ${nx.c.name} à ${Math.round(nx.P.pct)} % de ${rankName(nx.P.nx)}.`]);
+  const fin=c.duration>=75?"Séance longue. Récupération recommandée : 48 h, hydrate-toi.":hit.length?`Récupération recommandée pour ${hit[0]} : 48 h.`:"Bonne récupération.";
+  return `<div class="rp-rep"><div class="rp-rep-t">Analyse de Raphaël</div>${L.map(([i,t])=>`<div class="rp-rep-l"><i>${i}</i><span>${esc(t)}</span></div>`).join("")}<div class="rp-rep-f">《Proposition》 ${esc(fin)}</div></div>`; }
 // ---- consultation (toucher Raphaël) ----
 var RP_Q=[["quoi","Que dois-je entraîner ?"],["semaine","Analyse ma semaine"],["faible","Mon point faible"],["rang","Mon prochain rang"],["records","Mes derniers records"],["nutri","Ma nutrition du jour"],["qui","Qui es-tu ?"]];
 function rpAnswer(k){
