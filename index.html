@@ -152,7 +152,7 @@ svg.chart text{fill:var(--mut);font-size:11px;font-family:Inter,sans-serif}
 .rk-stage{position:relative;width:210px;height:210px;margin:10px 0 6px}
 .rk-stage>div{position:absolute;inset:0;display:grid;place-items:center}
 .rk-new{opacity:0;transform:scale(.2) rotate(-200deg);animation:pop .8s cubic-bezier(.2,1.6,.4,1) var(--pop) forwards}
-.rk-new svg{filter:drop-shadow(0 0 28px var(--c))}
+.rk-new .emb svg{filter:none}.rk-new .emb{filter:drop-shadow(0 0 28px var(--c))}.rk-new svg{filter:drop-shadow(0 0 28px var(--c))}
 @keyframes pop{to{opacity:1;transform:scale(1) rotate(0)}}
 .rk-old{animation:shake .9s ease-in-out .2s,shatter .35s ease-in calc(var(--pop) - .25s) forwards}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px) rotate(-3deg)}40%{transform:translateX(6px) rotate(3deg)}60%{transform:translateX(-8px) rotate(-4deg)}80%{transform:translateX(8px) rotate(4deg)}}
@@ -244,9 +244,15 @@ nav button.on.bump svg{animation:bump .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes shakeT{20%,60%{transform:translateX(-54%)}40%,80%{transform:translateX(-46%)}}
 @property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
 .rk-card.hi{border-color:transparent;box-shadow:0 0 22px -6px var(--tc)}
-.rk-card.hi:after{content:"";position:absolute;inset:0;border-radius:16px;padding:1.6px;background:conic-gradient(from var(--ang),transparent 0 55%,var(--tc) 75%,#fff 80%,var(--tc) 85%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spinb 3.2s linear infinite;pointer-events:none}
+.rk-ring{position:absolute;inset:0;border-radius:16px;padding:1.6px;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.rk-ring>i{position:absolute;left:50%;top:50%;width:240%;aspect-ratio:1;margin:-120% 0 0 -120%;background:conic-gradient(transparent 0 55%,var(--tc) 75%,#fff 80%,var(--tc) 85%,transparent 100%);will-change:transform;animation:rkspin 3.2s linear infinite}
+@keyframes rkspin{to{transform:rotate(360deg)}}
+.reduce .rk-ring>i{animation:none}
 @keyframes spinb{to{--ang:360deg}}
-.rk-card.hi .tier{text-shadow:0 0 14px var(--tc);animation:tglow 2s ease-in-out infinite}
+.rk-card.hi .tier{text-shadow:0 0 14px var(--tc);position:relative;isolation:isolate}
+.rk-card.hi .tier::before{content:"";position:absolute;inset:-6px -14px;z-index:-1;background:radial-gradient(closest-side,color-mix(in srgb,var(--tc) 50%,transparent),transparent);opacity:0;will-change:opacity;animation:tglowo 2s ease-in-out infinite;pointer-events:none}
+@keyframes tglowo{50%{opacity:.85}}
+.reduce .rk-card.hi .tier::before{animation:none}
 @keyframes tglow{50%{text-shadow:0 0 22px var(--tc),0 0 2px #fff}}
 .rk-hero.hi{border-color:var(--tc);box-shadow:0 0 30px -8px var(--tc)}
 .bodymap{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px auto 10px;max-width:330px}
@@ -340,8 +346,8 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .steps-bars i{width:100%;border-radius:5px;background:var(--line);min-height:3px;transition:height .6s}
 .steps-bars .ok i{background:var(--acc)}
 @keyframes hueSpin{to{filter:hue-rotate(360deg) saturate(1.3)}}
-svg.ultime{animation:hueSpin 7s linear infinite}
-.reduce svg.ultime{animation:none}
+svg.ultime,.emb.ultime{animation:hueSpin 7s linear infinite}
+.reduce svg.ultime,.reduce .emb.ultime{animation:none}
 @keyframes lvspin{to{transform:rotate(360deg)}}@keyframes lvspinr{to{transform:rotate(-360deg)}}
 @keyframes lvpulse{0%,100%{opacity:.35;transform:scale(.96)}50%{opacity:.75;transform:scale(1.06)}}
 @keyframes lvshine{0%,45%{transform:translateX(-50px)}85%,100%{transform:translateX(140px)}}
@@ -506,7 +512,19 @@ nav button{font-size:12px;font-weight:600;letter-spacing:.2px}
 .rkh{position:relative;text-align:center;padding:16px 16px 20px;margin:0 0 12px;border-radius:var(--r);border:1px solid color-mix(in srgb,var(--tc) 40%,transparent);background:radial-gradient(80% 65% at 50% 35%,color-mix(in srgb,var(--tc) 22%,transparent),transparent 72%),var(--card);overflow:hidden}
 .rkh-k{font-family:var(--hfont),sans-serif;font-weight:700;font-size:15px;color:var(--tc)}
 .rkh-em{position:relative;width:170px;height:170px;margin:4px auto 0;display:grid;place-items:center}
-.rkh-em>svg{position:absolute;inset:0;width:100%;height:100%}
+.rkh-em>svg,.rkh-em>.emb{position:absolute;inset:0;width:100%;height:100%}
+.emb{display:inline-block;position:relative;flex:none;width:var(--sz);height:var(--sz);vertical-align:middle}.emb>svg,.emb>.fx{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.emb .fx>svg{display:block;width:100%;height:100%;overflow:visible}.emb>svg.fx-defs{width:0;height:0}
+.fx-rot{will-change:transform;animation:fxspin var(--d) linear infinite}.fx-rot.rev{animation-direction:reverse}
+@keyframes fxspin{to{transform:rotate(360deg)}}
+.fx-pulse{will-change:opacity;animation:fxpulse var(--d) linear infinite}@keyframes fxpulse{0%,100%{opacity:.45}50%{opacity:1}}
+.fx-flame{transform-origin:50% 64.29%;will-change:transform;animation:fxflame var(--d) linear infinite}@keyframes fxflame{0%,100%{transform:none}50%{transform:scaleY(1.3333)}}
+.fx-shine{overflow:hidden}.fx-shine>i{position:absolute;top:0;bottom:0;left:-28.57%;width:14.29%;opacity:.6;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));transform-origin:300% 14.29%;will-change:transform;animation:fxshine var(--d) linear infinite}
+@keyframes fxshine{0%,55%{transform:skewX(-18deg) translateX(0)}100%{transform:skewX(-18deg) translateX(1050%)}}
+.fx-spark{position:absolute;opacity:0;will-change:opacity;animation:fxspark 2.2s linear infinite}.fx-spark>svg{display:block;width:100%;height:100%}
+@keyframes fxspark{0%,100%{opacity:0}50%{opacity:1}}
+.emb.still *,.reduce .emb *{animation:none!important}.emb.still .fx-spark,.reduce .emb .fx-spark{opacity:0}
+body.modal-open #app .emb *{animation-play-state:paused!important}
 .rkh-fill{animation:dfring 1.3s cubic-bezier(.2,.8,.2,1) both}
 .rkh-n{font-family:var(--hfont),sans-serif;font-size:32px;font-weight:800;line-height:1;margin-top:2px}
 .rkh-tr{font-family:var(--hfont),sans-serif;font-size:17px;font-weight:700;margin-top:4px}
@@ -766,7 +784,7 @@ body.th-raph{--bg:#02101a;--card:rgba(6,30,40,.7);--card2:rgba(8,38,50,.85);--li
 #rpBubble{position:fixed;right:76px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:min(250px,calc(100vw - 96px));z-index:11;padding:9px 12px 10px;border-radius:12px 12px 3px 12px;background:linear-gradient(180deg,#073040f2,#02121af5);border:1px solid rgba(255,207,106,.55);box-shadow:0 0 20px rgba(255,150,40,.3);color:#fff3dc;font-size:13px;line-height:1.38;opacity:0;transform:translateY(8px) scale(.96);transform-origin:100% 100%;transition:opacity .25s,transform .25s;pointer-events:none}
 #rpBubble.on{opacity:1;transform:none;pointer-events:auto}
 #rpBubble b{display:block;font-family:"Cinzel",serif;font-size:10.5px;letter-spacing:1.6px;color:#fff3d0;margin-bottom:3px}
-body:has(#timer) #rpBubble{bottom:calc(146px + env(safe-area-inset-bottom))}
+body.has-timer #rpBubble{bottom:calc(146px + env(safe-area-inset-bottom))}
 body.modal-open #rpOrb,body.modal-open #rpBubble{opacity:0!important;pointer-events:none}
 body.modal-open #rpOrb *{animation:none!important}
 /* consultation */
@@ -860,6 +878,7 @@ body.th-raph{--line:rgba(255,207,106,.24)}
 .rp-con .m-rays svg{overflow:hidden}
 .rp-con .m-fe{display:none}
 .rk-ov .rp-man{position:absolute;left:50%;top:46%;width:min(118vw,620px);height:min(118vw,620px);margin:calc(min(118vw,620px) / -2) 0 0 calc(min(118vw,620px) / -2);pointer-events:none;opacity:.32}
+.rk-ov .rp-man.burst{animation-name:rpburstrk}@keyframes rpburstrk{0%{transform:scale(.15) rotate(-40deg);opacity:0}55%{transform:scale(1.06) rotate(4deg);opacity:.4}100%{transform:none;opacity:.32}}
 .th-raph .rc-ov{background:radial-gradient(circle at 50% 46%,rgba(255,180,60,.38) 0%,#05343e 30%,#000 72%)!important}
 .reduce .m-fe,.reduce .rp-intro{display:none}.reduce .rp-man.burst,.reduce .m-bloom,.reduce .rp-man .m-rays{animation:none}
 .reduce .rp-trans,.reduce .rp-glyphs{display:none}
@@ -1648,11 +1667,12 @@ function ultimeFX(id,T){
 }
 // Petits emblèmes (cartes, listes, classement) : version figée, sans animation SVG — gros gain de batterie
 const stillSVG=h=>h.replace(/<animate(Transform|Motion)?\b[^>]*\/>/g,"");
-function emblem(t,size,mys,div,shapeKey,themeKey){ const h=emblemRaw(t,size,mys,div,shapeKey,themeKey); return size<26?stillSVG(h):h; }
+function emblem(t,size,mys,div,shapeKey,themeKey){ const h=emblemRaw(t,size,mys,div,shapeKey,themeKey); return size<26?stillSVG(h).replace('class="emb','class="emb still'):h; }
 function emblemRaw(t,size,mys,div,shapeKey,themeKey){
   const key=themeKey||S.settings.rankTheme||"classic";
   if(key==="classic"||t<0||mys) return classicEmblem(t,size,mys,div,key==="classic"?shapeKey:"medal");
   const th=RANK_THEMES[key], T=th.tiers[t], id="e"+(++embN);
+  RP_EMB_SZ=size;
   const R=key==="reinc"&&isRaph()?drawRaphRank:{belts:drawBelt,army:drawArmy,cosmos:drawCosmos,animals:drawEmoji,gym:drawEmoji,medieval:drawMedieval,sparta:drawSparta,reinc:drawReinc}[key];
   const {art,clip,pipY,noPips}=R(t,T,id,div);
   return fxWrap(t,size,noPips?null:div,T,id,art,clip,pipY);
@@ -1665,18 +1685,26 @@ function fxWrap(t,size,div,T,id,art,clip,pipY){
     <linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <clipPath id="${id}c"><path d="${clip}"/></clipPath><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
   if(t<4) return `<svg viewBox="-4 -4 108 108" width="${size}" height="${size}">${defs}${art}${pips}</svg>`;
-  const spin=(dur,rev)=>`<animateTransform attributeName="transform" type="rotate" from="${rev?360:0} 50 50" to="${rev?0:360} 50 50" dur="${dur}s" repeatCount="indefinite"/>`;
-  const spark=(x,y,sc,dl)=>`<g transform="translate(${x} ${y}) scale(${sc})"><path d="M0,-6 L1.4,-1.4 L6,0 L1.4,1.4 L0,6 L-1.4,1.4 L-6,0 L-1.4,-1.4Z" fill="#fff" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="2.2s" begin="${dl}s" repeatCount="indefinite"/></path></g>`;
-  const aura=`<circle cx="50" cy="50" r="${t>=6?64:58}" fill="url(#${id}a)"><animate attributeName="opacity" values=".45;1;.45" dur="${t>=6?1.6:2.6}s" repeatCount="indefinite"/></circle>`;
-  const r1=`<circle cx="50" cy="50" r="56" fill="none" stroke="${T.c}" stroke-width="1.6" stroke-dasharray="1.5 7" stroke-linecap="round">${spin(14)}</circle>`;
-  const r2=t>=5?`<circle cx="50" cy="50" r="51" fill="none" stroke="${T.c}" stroke-width="1" stroke-dasharray="14 6" opacity=".5">${spin(9,1)}</circle>`:"";
-  const flames=t>=6?[[-14,0],[0,.35],[14,.7]].map(([dx,d])=>`<ellipse cx="${50+dx}" cy="30" rx="16" ry="34" fill="${T.c}" filter="url(#${id}f)" opacity=".45"><animate attributeName="ry" values="30;40;30" dur="${.9+d}s" repeatCount="indefinite"/><animate attributeName="cy" values="34;22;34" dur="${.9+d}s" repeatCount="indefinite"/></ellipse>`).join(""):"";
-  const embers=t>=6?[0,1.2,2.4,3.6].map((b,i)=>`<circle r="${i%2?1.8:2.6}" fill="${i%2?"#fff":T.c}"><animateMotion dur="4.8s" begin="-${b}s" repeatCount="indefinite" path="M50,-6 A56,56 0 1,1 49.9,-6"/></circle>`).join(""):"";
-  const shine=`<g clip-path="url(#${id}c)"><rect x="-40" y="-10" width="20" height="130" fill="url(#${id}w)" transform="skewX(-18)" opacity=".6"><animate attributeName="x" values="-60;-60;150" keyTimes="0;.55;1" dur="${t>=6?2.4:3.2}s" repeatCount="indefinite"/></rect></g>`;
+  // perf : tous les effets animés sont des calques HTML animés en CSS (rotation / opacité / échelle),
+  // gérés par la carte graphique : plus aucun recalcul SVG à chaque image. Rendu identique à l'ancienne version SMIL.
+  const vb='viewBox="-20 -20 140 140"', P=u=>((u+20)/1.4).toFixed(2)+"%";
+  const L=(cls,st,inner)=>`<div class="fx ${cls}" style="${st}"><svg ${vb}>${inner}</svg></div>`;
+  const aura=L("fx-pulse",`--d:${t>=6?1.6:2.6}s`,`<circle cx="50" cy="50" r="${t>=6?64:58}" fill="url(#${id}a)"/>`);
+  const r1=L("fx-rot","--d:14s",`<circle cx="50" cy="50" r="56" fill="none" stroke="${T.c}" stroke-width="1.6" stroke-dasharray="1.5 7" stroke-linecap="round"/>`);
+  const r2=t>=5?L("fx-rot rev","--d:9s",`<circle cx="50" cy="50" r="51" fill="none" stroke="${T.c}" stroke-width="1" stroke-dasharray="14 6" opacity=".5"/>`):"";
+  const flames=t>=6?[[-14,0],[0,.35],[14,.7]].map(([dx,d])=>L("fx-flame",`--d:${.9+d}s`,`<ellipse cx="${50+dx}" cy="34" rx="16" ry="30" fill="${T.c}" filter="url(#${id}f)" opacity=".45"/>`)).join(""):"";
+  const embers=t>=6?[0,1.2,2.4,3.6].map((bg,i)=>L("fx-rot",`--d:4.8s;animation-delay:-${bg}s`,`<circle cx="50" cy="-6" r="${i%2?1.8:2.6}" fill="${i%2?"#fff":T.c}"/>`)).join(""):"";
+  const shine=`<div class="fx fx-shine" style="clip-path:url(#${id}cb);-webkit-clip-path:url(#${id}cb)"><i style="--d:${t>=6?2.4:3.2}s"></i></div>`;
+  const spark=(x,y,sc,dl)=>`<div class="fx-spark" style="left:${P(x-6*sc)};top:${P(y-6*sc)};width:${(12*sc/1.4).toFixed(2)}%;height:${(12*sc/1.4).toFixed(2)}%;animation-delay:${dl}s"><svg viewBox="-6 -6 12 12"><path d="M0,-6 L1.4,-1.4 L6,0 L1.4,1.4 L0,6 L-1.4,1.4 L-6,0 L-1.4,-1.4Z" fill="#fff"/></svg></div>`;
   const sparks=[[-2,8,.9,0],[104,4,.8,.8],[100,92,.7,1.5],[0,96,.75,.4],...(t>=5?[[50,-14,.7,1.1],[110,52,.6,1.8]]:[]),...(t>=6?[[-12,52,.8,.6],[86,-12,.7,1.3]]:[])].map(a=>spark(...a)).join("");
-  const ult=T.ultime?ultimeFX(id,T):{back:"",front:""};
+  let ult={back:"",front:""};
+  if(T.ultime){ if(T.predator){ const u=predatorFX(id,T); ult={back:`<svg ${vb}>${u.back}</svg>`,front:`<svg ${vb}>${u.front}</svg>`}; }
+    else { const rays=Array.from({length:12},(_,i)=>`<path d="M50,50 L${(50+70*Math.cos(i*Math.PI/6-.06)).toFixed(1)},${(50+70*Math.sin(i*Math.PI/6-.06)).toFixed(1)} L${(50+70*Math.cos(i*Math.PI/6+.06)).toFixed(1)},${(50+70*Math.sin(i*Math.PI/6+.06)).toFixed(1)}Z" fill="${i%2?T.c:T.fixed?T.c2:"#fff"}" opacity="${T.fixed?.28:.18}"/>`).join("");
+      ult.back=L("fx-rot","--d:16s",rays)+L("fx-rot rev","--d:7s",`<circle cx="50" cy="50" r="62" fill="none" stroke="${T.fixed?T.c2:T.c}" stroke-width="2.5" stroke-dasharray="2 5" opacity=".9"/>`);
+      ult.front=[0,1.5,3,4.5].map(bg=>L("fx-rot",`--d:6s;animation-delay:-${bg}s`,`<path d="M50,-18 L51,-15 L54,-14 L51,-13 L50,-10 L49,-13 L46,-14 L49,-15Z" fill="#fff"/>`)).join(""); } }
   const sz=Math.round(size*(T.ultime?1.3:1.2));
-  return `<svg viewBox="-20 -20 140 140" width="${sz}" height="${sz}" class="${T.ultime&&!T.fixed?"ultime":""}" style="overflow:visible;margin:${-(sz-size)/2}px">${defs}${ult.back}${aura}${flames}${r1}${r2}${art}${shine}${pips}${embers}${sparks}${ult.front}</svg>`;
+  const defs2=defs.replace("</defs>",`<clipPath id="${id}cb" clipPathUnits="objectBoundingBox"><path d="${clip}" transform="translate(${(20/140).toFixed(5)} ${(20/140).toFixed(5)}) scale(${(1/140).toFixed(6)})"/></clipPath></defs>`);
+  return `<span class="emb${T.ultime&&!T.fixed?" ultime":""}" style="--sz:${sz}px;margin:${-(sz-size)/2}px"><svg ${vb} class="fx-defs">${defs2}</svg>${ult.back}${aura}${flames}${r1}${r2}<svg ${vb}>${art}</svg>${shine}<svg ${vb}>${pips}</svg>${embers}${sparks}${ult.front}</span>`;
 }
 const CIRC="M50,4 A46,46 0 1,1 49.9,4Z";
 function badgeBg(T,id,inner){ return `<defs><radialGradient id="${id}bg" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="${inner||"#2a2a33"}"/><stop offset="1" stop-color="#0b0b0f"/></radialGradient></defs>
@@ -1812,11 +1840,12 @@ function drawSage(id){
     <circle cx="50" cy="50" r="4.5" fill="#fff"/>`;
 }
 // Thème Raphaël : emblèmes en sceau doré, la pierre centrale garde la couleur du rang
-function drawRaphRank(t,T,id){
+var RP_EMB_SZ=100;
+function drawRaphRank(t,T,id){ const small=RP_EMB_SZ<44; // petits emblèmes : texture équivalente, 5× moins d'éléments
   const G="#ffcf6a", GL="#fff1c8", D=(r)=>`M50,${50-r} L${50+r},50 L50,${50+r} L${50-r},50Z`;
-  const nT=24+t*6, nS=20+t*4, nR=8+t*4;
+  const nT=small?24:24+t*6, nS=20+t*4, nR=small?Math.min(12,8+t*4):8+t*4;
   const ticks=Array.from({length:nT},(_,i)=>`<line x1="50" y1="5.5" x2="50" y2="${i%3?8:9.6}" transform="rotate(${(i*360/nT).toFixed(2)} 50 50)" stroke="${G}" stroke-width=".7"/>`).join("");
-  const script=t>=2?Array.from({length:nS},(_,i)=>`<path d="${rpGlyph(i,t)}" transform="rotate(${(i*360/nS).toFixed(2)} 50 50) translate(50 12.4) scale(.26)" stroke="${G}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`).join(""):"";
+  const script=t>=2&&small?`<circle cx="50" cy="50" r="37.6" fill="none" stroke="${G}" stroke-width="2.4" stroke-dasharray="1.1 1.5" opacity=".75"/>`:t>=2?Array.from({length:nS},(_,i)=>`<path d="${rpGlyph(i,t)}" transform="rotate(${(i*360/nS).toFixed(2)} 50 50) translate(50 12.4) scale(.26)" stroke="${G}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`).join(""):"";
   const rays=t>=3?Array.from({length:nR},(_,i)=>{ const ang=i*2*Math.PI/nR, r2=22+((i*7)%5)*2.4; return `<line x1="${(50+9*Math.cos(ang)).toFixed(2)}" y1="${(50+9*Math.sin(ang)).toFixed(2)}" x2="${(50+r2*Math.cos(ang)).toFixed(2)}" y2="${(50+r2*Math.sin(ang)).toFixed(2)}" stroke="${GL}" stroke-width=".45" opacity=".75"/>`; }).join(""):"";
   const cart=t>=4?[[16.5,50],[83.5,50]].map(([x,y])=>`<rect x="${x-2}" y="${y-6.5}" width="4" height="13" rx=".6" fill="#120800" stroke="${G}" stroke-width=".5"/><path d="M${x},${y-4} L${x},${y+4} M${x-1},${y-1.5} L${x+1},${y-1.5} M${x-1},${y+1.8} L${x+1},${y+1.8}" stroke="${GL}" stroke-width=".45"/>`).join(""):"";
   const dode=t>=5?(()=>{ let d=""; for(let i=0;i<12;i++){ const a=i*Math.PI/6; d+=(i?"L":"M")+(50+13.5*Math.cos(a)).toFixed(2)+","+(50+13.5*Math.sin(a)).toFixed(2); } return `<path d="${d}Z" fill="none" stroke="#fff" stroke-width="${t>=7?1.8:1.1}"/>`; })():"";
@@ -2409,7 +2438,7 @@ function rankCard(c,x,r){
   const mys=x.step>=0&&S.seen[c.id]===undefined;
   if(mys) return `<button class="rk-card mystery" onclick="revealOne('${c.id}')">${emblem(-1,64,true)}<div class="cat">${c.name}</div><div class="tier" style="color:var(--acc)">???</div><div class="val">Touche pour révéler</div></button>`;
   const T=x.step>=0?TIERS[x.tier]:null, P=rankProg(c,x), nx=P.nx, hi=P.hi, pct=P.pct;
-  return `<button class="rk-card ${x.tier>=4?"hi":""}" style="${x.tier>=4?`--tc:${TIERS[x.tier].c}`:""}" onclick="rankDetail('${c.id}')">${T?`<div class="glow" style="background:radial-gradient(circle,${T.c},transparent 60%)"></div>`:""}
+  return `<button class="rk-card ${x.tier>=4?"hi":""}" style="${x.tier>=4?`--tc:${TIERS[x.tier].c}`:""}" onclick="rankDetail('${c.id}')">${x.tier>=4?`<span class="rk-ring"><i></i></span>`:""}${T?`<div class="glow" style="background:radial-gradient(circle,${T.c},transparent 60%)"></div>`:""}
     ${emblem(x.tier,64,false,x.step>=0?x.div:null)}<div class="cat">${c.name}</div>
     <div class="tier" style="color:${T?T.c:"var(--mut)"}">${T?rankName(x.step):(x.has?"Non classé":"—")}</div>
     ${c.composite&&r?`<div class="subranks">${c.composite.map(id=>{ const sc=CATS.find(k=>k.id===id), sx=r[id]; return `<div title="${sc.name}">${emblem(sx.tier,24,false,null)}<span style="color:${sx.tier>=0?TIERS[sx.tier].c:"var(--mut)"}">${sc.name}</span></div>`; }).join("")}</div>`
@@ -3333,11 +3362,14 @@ function tick(){ if(isRaph()&&!timer.half&&timer.total>=60000&&timer.end-Date.no
   if(Date.now()>=timer.end){ beep(); const el=$("#timer"); if(el){ el.classList.add("end"); } setTimeout(stopTimer,500); clearInterval(timer.id); toast(isRaph()?"Récupération terminée. Série suivante.":"Repos terminé, série suivante !"); } else renderTimer(); }
 function renderTimer(){
   let el=$("#timer");
-  if(!timer.end||!S.current){ if(el) el.remove(); return; }
-  if(!el){ el=document.createElement("div"); el.id="timer"; el.className="timer"; document.body.appendChild(el); }
-  const r=Math.max(0,Math.ceil((timer.end-Date.now())/1000));
+  if(!timer.end||!S.current){ if(el) el.remove(); document.body.classList.remove("has-timer"); return; }
+  const ic=isRaph()?"◈":"⏱";
+  if(!el||el.dataset.ic!==ic){ if(!el){ el=document.createElement("div"); el.id="timer"; el.className="timer"; document.body.appendChild(el); }
+    el.dataset.ic=ic; el.innerHTML=`${ic} <span class="tt"></span> <button onclick="addTime(-15)">−15</button><button onclick="addTime(15)">+15</button><button onclick="stopTimer()">✕</button>`; }
+  document.body.classList.add("has-timer");
+  const r=Math.max(0,Math.ceil((timer.end-Date.now())/1000)), txt=`${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}`, tt=el.querySelector(".tt");
   el.style.setProperty("--tp",Math.max(0,Math.min(100,(timer.end-Date.now())/(timer.total||1)*100))+"%");
-  el.innerHTML=`${isRaph()?"◈":"⏱"} ${Math.floor(r/60)}:${String(r%60).padStart(2,"0")} <button onclick="addTime(-15)">−15</button><button onclick="addTime(15)">+15</button><button onclick="stopTimer()">✕</button>`;
+  if(tt.textContent!==txt) tt.textContent=txt;
 }
 setInterval(()=>{ const el=$("#elapsed"); if(el&&S.current) el.textContent=elapsed(); },20000);
 
@@ -3653,8 +3685,9 @@ function rpRays(n,r0,r1,seed){ let o=""; for(let i=0;i<n;i++){ const a=(i*360/n+
 var RP_SIG={};
 function rpSigil(big){ const k=big?"b":"s"; if(RP_SIG[k]) return RP_SIG[k];
   const ticks=Array.from({length:72},(_,i)=>`<line x1="50" y1="2.2" x2="50" y2="${i%6?4.2:6}" transform="rotate(${i*5} 50 50)"/>`).join("");
-  const ring=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/>${ticks}<circle cx="50" cy="50" r="45.5"/>${rpScript(41.6,big?84:56,big?.36:.42,1)}<circle cx="50" cy="50" r="37.6"/></svg>`;
-  const ring2=`<svg viewBox="0 0 100 100">${rpScript(33.4,big?60:40,big?.3:.36,4)}<circle cx="50" cy="50" r="29.6" stroke-dasharray="1.2 1.8"/><circle cx="50" cy="50" r="27.6"/></svg>`;
+  const sc1=rpScript(41.6,big?84:56,big?.36:.42,1), sc2=rpScript(33.4,big?60:40,big?.3:.36,4);
+  const ring=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48"/>${ticks}<circle cx="50" cy="50" r="45.5"/>${sc1}<circle cx="50" cy="50" r="37.6"/></svg>`;
+  const ring2=`<svg viewBox="0 0 100 100">${sc2}<circle cx="50" cy="50" r="29.6" stroke-dasharray="1.2 1.8"/><circle cx="50" cy="50" r="27.6"/></svg>`;
   const D=(r,cls)=>`<path class="${cls||"dia"}" d="M50,${50-r} L${50+r},50 L50,${50+r} L${50-r},50Z"/>`;
   const side=x=>`<path class="dia" d="M${x},45.5 L${x+4.5},50 L${x},54.5 L${x-4.5},50Z"/><path class="f" d="M${x},47.8 L${x+2.2},50 L${x},52.2 L${x-2.2},50Z"/>`;
   const dia=`<svg viewBox="0 0 100 100">${D(38)}${D(35.2,"dia t")}${D(24,"dia t")}${side(8)}${side(92)}<path class="dia t" d="M50,12 L50,26 M50,74 L50,88"/>${rpScript(30.5,8,.3,7).replace(/rotate\(([\d.]+) /g,(m,a)=>`rotate(${(+a+22.5).toFixed(2)} `)}</svg>`;
@@ -3844,7 +3877,7 @@ function smilTick(ts){ smilRaf=0; if(!smilVis.size) return; const dt=ts-smilLast
 function smilKick(){ if(!smilRaf&&smilVis.size&&!document.hidden){ smilLast=performance.now(); smilRaf=requestAnimationFrame(smilTick); } }
 const animIO="IntersectionObserver" in window?new IntersectionObserver(es=>{ es.forEach(e=>{ const el=e.target; el.classList.toggle("offscreen",!e.isIntersecting); if(smilOwn.has(el)){ e.isIntersecting?smilVis.add(el):smilVis.delete(el); } }); smilKick(); },{rootMargin:"80px"}):null;
 function watchAnims(){ if(!animIO) return; animIO.disconnect(); smilVis.clear();
-  document.querySelectorAll(document.body.classList.contains("modal-open")?"#overlay svg":"#app svg,.relic,.lvb,.rk-card .glow,.df-beam"+(document.body.classList.contains("th-reinc")?",#app .btn:not(.sec):not(.danger),#app .bar,#app .xpbar":"")).forEach(el=>{ if(el.tagName==="svg"){ if(el.ownerSVGElement||!el.querySelector("animate,animateTransform,animateMotion")) return; try{ el.pauseAnimations(); smilOwn.add(el); }catch(_){ return; } } animIO.observe(el); });
+  document.querySelectorAll(document.body.classList.contains("modal-open")?"#overlay svg,#overlay .emb":"#app svg,#app .emb,.relic,.lvb,.rk-card .glow,.df-beam"+(document.body.classList.contains("th-reinc")?",#app .btn:not(.sec):not(.danger),#app .bar,#app .xpbar":"")).forEach(el=>{ if(el.tagName==="svg"){ if(el.ownerSVGElement||!el.querySelector("animate,animateTransform,animateMotion")) return; try{ el.pauseAnimations(); smilOwn.add(el); }catch(_){ return; } } animIO.observe(el); });
   smilKick(); }
 document.addEventListener("visibilitychange",()=>{ document.querySelectorAll("svg").forEach(s=>{ if(smilOwn.has(s)) return; try{ document.hidden?s.pauseAnimations():s.unpauseAnimations(); }catch(_){} }); smilKick(); });
 /* ---------- Mises à jour rapides ---------- */
