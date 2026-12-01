@@ -782,6 +782,15 @@ body.modal-open #rpOrb *{animation:none!important}
 .rc-tile.rp{background:radial-gradient(circle at 15% 50%,#7a5a1a,#0a3a44 45%,#01070b)}
 .rc-tile.rp b{color:#fff3d0}.rc-tile.rp.on{border-color:#ffcf6a;box-shadow:0 0 20px rgba(255,173,51,.35)}
 .rc-tile .rp-sig{position:absolute;left:12px;top:50%;width:72px;height:72px;margin-top:-36px;filter:drop-shadow(0 0 6px #ffad33)}
+/* finitions Raphaël */
+.th-raph h2::before{content:"";flex:none;width:7px;height:7px;margin-right:9px;transform:rotate(45deg);border:1px solid #ffd77a;background:rgba(255,207,106,.35);box-shadow:0 0 8px rgba(255,190,80,.7)}
+.th-raph h2{justify-content:flex-start}.th-raph h2>a,.th-raph h2>span:last-child{margin-left:auto}
+.th-raph nav button.on::before{width:30px;height:30px;margin-left:-15px;top:5px;border-radius:3px;border:1px solid rgba(255,215,122,.75);transform:rotate(45deg);animation:none;box-shadow:0 0 14px rgba(255,180,60,.45),inset 0 0 10px rgba(95,232,216,.25)}
+.th-raph .card,.th-raph .rkh,.th-raph .defi-card,.th-raph .wk-card,.th-raph .coop,.th-raph .rkn{box-shadow:0 0 22px rgba(40,200,200,.1),inset 0 0 22px rgba(95,232,216,.05),inset 0 1px 0 rgba(150,245,235,.18)}
+.th-raph .stat b,.th-raph .big{color:#fff8e6;text-shadow:0 0 12px rgba(255,190,80,.35)}
+.th-raph .sheet{box-shadow:0 -10px 40px rgba(255,150,40,.16),inset 0 1px 0 rgba(255,215,122,.55)!important}
+.th-raph .timer{background:linear-gradient(90deg,rgba(255,200,90,.38) var(--tp,100%),rgba(4,26,34,.96) var(--tp,100%))!important;color:#ffe7b0;border:1px solid rgba(255,215,122,.7);box-shadow:0 0 22px rgba(255,170,50,.35),0 8px 30px rgba(0,0,0,.6)!important;font-family:"Cinzel",serif;letter-spacing:.5px;white-space:nowrap}
+.th-raph .timer button{background:rgba(4,30,40,.7);border:1px solid rgba(95,232,216,.4);color:#d8fbf6}
 /* manifestation complète de Raphaël */
 .rp-man>div{position:absolute;inset:0}
 .rp-man .gl{stroke:#ffc24a;stroke-width:1.9}
@@ -3234,7 +3243,7 @@ function renderTimer(){
   if(!el){ el=document.createElement("div"); el.id="timer"; el.className="timer"; document.body.appendChild(el); }
   const r=Math.max(0,Math.ceil((timer.end-Date.now())/1000));
   el.style.setProperty("--tp",Math.max(0,Math.min(100,(timer.end-Date.now())/(timer.total||1)*100))+"%");
-  el.innerHTML=`${isRaph()?"◈ Récup.":"⏱"} ${Math.floor(r/60)}:${String(r%60).padStart(2,"0")} <button onclick="addTime(-15)">−15</button><button onclick="addTime(15)">+15</button><button onclick="stopTimer()">✕</button>`;
+  el.innerHTML=`${isRaph()?"◈":"⏱"} ${Math.floor(r/60)}:${String(r%60).padStart(2,"0")} <button onclick="addTime(-15)">−15</button><button onclick="addTime(15)">+15</button><button onclick="stopTimer()">✕</button>`;
 }
 setInterval(()=>{ const el=$("#elapsed"); if(el&&S.current) el.textContent=elapsed(); },20000);
 
@@ -3543,7 +3552,7 @@ function rpOn(){ return isRaph()&&S.settings.anim!=="reduced"; }
 // En calques HTML : seules les rotations de calques sont animées (composité, pas de repeinte)
 // écriture « runique » de Raphaël : chaque signe combine 2 à 3 traits calligraphiques (générés, déterministes)
 var RP_P=["M0,-6 C3,-6 3,-2 0,-2","M0,-2 C-3,-2 -3,3 0,3","M0,3 L0,6","M-3,-6 L-3,6","M3,-6 L3,6","M-3,0 L3,0","M-3,-3 C0,-5 3,-1 3,-3","M-3,6 C-1,2 1,2 3,6","M0,-6 L0,6","M-2.5,-6 L2.5,-6","M-3,4 C0,6 3,4 2,1","M-2,-1 A2,2 0 1 0 2,-1 A2,2 0 1 0 -2,-1","M-3,-6 L3,6","M3,-6 C-2,-3 3,2 -2,6","M-3,-6 C-3,0 3,0 3,6","M-3,2 L0,-1 L3,2"];
-function rpGlyph(i,seed){ const h=(i*2654435761+seed*97)>>>0; const a=RP_P[h%16], b=RP_P[(h>>4)%16], c=(h>>8)%3===0?" "+RP_P[(h>>12)%16]:""; return a+" "+b+c+((h>>16)%4===0?" M2.6,-4.6 L2.7,-4.5":""); }
+function rpGlyph(i,seed){ const h=(i*2654435761+seed*97)>>>0; const a=RP_P[h%16], b=RP_P[(h>>>4)%16], c=(h>>>8)%3===0?" "+RP_P[(h>>>12)%16]:""; return a+" "+b+c+((h>>>16)%4===0?" M2.6,-4.6 L2.7,-4.5":""); }
 function rpScript(r,n,sc,seed){ let o=""; for(let i=0;i<n;i++) o+=`<path class="gl" d="${rpGlyph(i,seed)}" transform="rotate(${(i*360/n).toFixed(2)} 50 50) translate(50 ${(50-r).toFixed(2)}) scale(${sc})"/>`; return o; }
 function rpPoly(k,r,rot){ let d=""; for(let i=0;i<k;i++){ const a=(rot+i*360/k)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(2)+","+(50+r*Math.sin(a)).toFixed(2); } return d+"Z"; }
 function rpRays(n,r0,r1,seed){ let o=""; for(let i=0;i<n;i++){ const a=(i*360/n+((i*37+seed)%7)-3)*Math.PI/180, L=r0+(r1-r0)*(.45+((i*53+seed)%11)/20); o+=`<line class="ray" x1="${(50+r0*Math.cos(a)).toFixed(2)}" y1="${(50+r0*Math.sin(a)).toFixed(2)}" x2="${(50+L*Math.cos(a)).toFixed(2)}" y2="${(50+L*Math.sin(a)).toFixed(2)}" style="opacity:${(.35+((i*29)%9)/13).toFixed(2)}"/>`; } return o; }
@@ -3605,11 +3614,14 @@ function rpUI(on){
 }
 // Raphaël parle : bulle qui s'écrit, puis s'efface toute seule
 var rpTyp=0, rpHide=0, rpSaid={};
-function rpSay(txt,hold){ if(!txt||!isRaph()) return; txt=rpFmt(txt); const b=$("#rpBubble"), o=$("#rpOrb"); if(!b||document.body.classList.contains("modal-open")) return;
+var rpShown=0;
+function rpSay(txt,hold){ if(!txt||!isRaph()) return; txt=rpFmt(txt); rpShown=Date.now(); const b=$("#rpBubble"), o=$("#rpOrb"); if(!b||document.body.classList.contains("modal-open")) return;
   clearInterval(rpTyp); clearTimeout(rpHide); b.innerHTML=`<b>RAPHAËL</b><span></span>`; b.classList.add("on"); o&&o.classList.add("talk");
   const sp=b.lastChild; if(S.settings.anim==="reduced"){ sp.textContent=txt; o&&o.classList.remove("talk"); }
   else { let i=0; rpTyp=setInterval(()=>{ i+=2; sp.textContent=txt.slice(0,i); if(i>=txt.length){ clearInterval(rpTyp); o&&o.classList.remove("talk"); } },28); }
-  rpHide=setTimeout(()=>{ b.classList.remove("on"); o&&o.classList.remove("talk"); },(hold||4200)+txt.length*30); }
+  rpHide=setTimeout(rpHush,(hold||3200)+txt.length*22); }
+function rpHush(){ clearInterval(rpTyp); clearTimeout(rpHide); const b=$("#rpBubble"), o=$("#rpOrb"); if(b) b.classList.remove("on"); if(o) o.classList.remove("talk"); }
+addEventListener("scroll",()=>{ const b=document.getElementById("rpBubble"); if(b&&b.classList.contains("on")&&Date.now()-rpShown>900) rpHush(); },{passive:true});
 // ---- analyses (calculées à la demande, uniquement quand Raphaël parle) ----
 var rpPick=a=>a[Math.floor(Math.random()*a.length)];
 function rpDaysSince(){ const s=S.sessions[0]; return s?Math.floor((Date.now()-s.date)/864e5):null; }
@@ -3650,7 +3662,7 @@ function rpLine(where){
     if(n.p>=n.pt) return `Confirmation. Objectif de protéines atteint (${n.p} g). Récupération optimale.`;
     return `Réponse. Il te manque ${n.pt-n.p} g de protéines et ${Math.max(0,n.kt-n.k)} kcal pour atteindre tes objectifs du jour.`; }
   return null; }
-function rpPage(t){ if(!rpOn()) return; const now=Date.now(); if(rpSaid[t]&&now-rpSaid[t]<150000) return; rpSaid[t]=now; setTimeout(()=>{ if(tab===t||(t==="seance"&&tab==="seance")) rpSay(rpLine(t)); },850); }
+function rpPage(t){ if(!isRaph()) return; rpHush(); if(!rpOn()) return; const now=Date.now(); if(rpSaid[t]&&now-rpSaid[t]<150000) return; rpSaid[t]=now; setTimeout(()=>{ if(tab===t||(t==="seance"&&tab==="seance")) rpSay(rpLine(t)); },850); }
 // ---- consultation (toucher Raphaël) ----
 var RP_Q=[["quoi","Que dois-je entraîner ?"],["semaine","Analyse ma semaine"],["faible","Mon point faible"],["rang","Mon prochain rang"],["records","Mes derniers records"],["nutri","Ma nutrition du jour"],["qui","Qui es-tu ?"]];
 function rpAnswer(k){
