@@ -1115,6 +1115,8 @@ body.rb-hyper #rpBubble{border-color:#ffb347;box-shadow:0 0 24px rgba(255,140,30
 @keyframes cflip{0%,74%{transform:perspective(700px) rotateY(0)}87%{transform:perspective(700px) rotateY(180deg)}100%{transform:perspective(700px) rotateY(360deg)}}
 .reduce .cflip,.offscreen .cflip,.cflip.offscreen{animation-play-state:paused}.reduce .cflip{animation:none}
 body.modal-open #app .cflip{animation-play-state:paused}
+.sheet>.mx{position:sticky;top:-6px;float:right;z-index:5;width:40px;height:40px;margin:-8px -6px 0 8px;border-radius:50%;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:18px;display:grid;place-items:center}
+.dchip{padding:2px 8px;border-radius:99px;background:var(--acc-soft);border:1px solid var(--acc-line);color:var(--txt);font-size:12px;font-weight:700}
 </style>
 </head>
 <body>
@@ -2718,7 +2720,7 @@ function elapsed(){ const m=Math.floor((Date.now()-S.current.date)/60000); retur
 function viewWorkout(){
   const c=S.current, done=c.exercises.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0), total=c.exercises.reduce((a,e)=>a+e.sets.length,0), rest=S.profile.rest||90;
   return `<header><div class="grow"><h1 contenteditable="true" spellcheck="false" onblur="renameCur(this.innerText)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" style="outline:none">${esc(c.name)}</h1>
-    <div class="small mut"><span id="elapsed">${elapsed()}</span> · ${done}/${total} séries${vol(c)?` · ${fr(vol(c))} kg`:""}${sessKm(c)?` · ${fr1(sessKm(c))} km`:""} · <b style="color:var(--acc)">+${fr(curXP())} XP</b></div></div>
+    <div class="small mut"><button class="dchip" onclick="pickWkDate()">📅 ${wkDateLbl()}</button> · <span id="elapsed">${elapsed()}</span> · ${done}/${total} séries${vol(c)?` · ${fr(vol(c))} kg`:""}${sessKm(c)?` · ${fr1(sessKm(c))} km`:""} · <b style="color:var(--acc)">+${fr(curXP())} XP</b></div></div>
   <button class="btn sm" onclick="finishWorkout()">Terminer</button></header>
   <div class="bar" style="margin:-8px 0 14px"><i style="width:${total?done/total*100:0}%"></i></div>
   <div class="restsel"><span>Repos</span>${[30,45,60,90,120,180].map(s=>`<button class="chip ${rest===s?"on":""}" onclick="setRest(${s})">${s<60?s+"s":s%60?Math.floor(s/60)+"m"+(s%60):(s/60)+"min"}</button>`).join("")}</div>
@@ -3628,6 +3630,17 @@ function barChart(v){
 }
 
 /* ================= Actions séance ================= */
+function wkDay(off){ const d=new Date(); d.setDate(d.getDate()-off); d.setHours(18,0,0,0); return d.getTime(); }
+function wkDateLbl(){ const f=S.current&&S.current.forDay; if(!f) return "Aujourd'hui"; const k=todayKey(new Date(f)); return k===todayKey(new Date(wkDay(1)))?"Hier":new Date(f).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}); }
+function pickWkDate(){ const k=S.current.forDay?todayKey(new Date(S.current.forDay)):todayKey();
+  modal(`<h3>Date de la séance</h3><div class="small mut" style="margin-bottom:12px">Tu as oublié de noter une séance ? Choisis le jour où tu l'as faite.</div>
+   <div class="grid2"><button class="btn ${!S.current.forDay?"":"sec"}" onclick="setWkDate(0)">Aujourd'hui</button><button class="btn ${k===todayKey(new Date(wkDay(1)))?"":"sec"}" onclick="setWkDate(1)">Hier</button></div>
+   <label class="l" style="margin-top:12px">Autre jour</label><input class="field" type="date" max="${todayKey()}" value="${k}" onchange="setWkDate(null,this.value)">`); }
+function setWkDate(off,iso){ let t; if(iso){ const [y,m,d]=iso.split("-").map(Number); t=new Date(y,m-1,d,18).getTime(); } else t=wkDay(off);
+  if(t>Date.now()) t=Date.now(); const today=todayKey(new Date(t))===todayKey();
+  if(today) delete S.current.forDay; else S.current.forDay=t;
+  if(/^Séance du /.test(S.current.name)) S.current.name="Séance du "+new Date(t).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+  saveMeta(); closeModal(); render(); }
 function startWorkout(){ S.current={id:uid(),date:Date.now(),name:"Séance du "+new Date().toLocaleDateString("fr-FR",{day:"numeric",month:"short"}),exercises:[]}; saveMeta(); tab="seance"; render(); pickerTarget="workout"; openPicker(); }
 function cloneFrom(s){ S.current={id:uid(),date:Date.now(),name:s.name,exercises:s.exercises.map(e=>({name:e.name,sets:e.sets.map(()=>({kg:"",reps:"",done:false}))}))}; saveMeta(); tab="seance"; render(); toast("Séance prête, tes perfs d'avant sont en gris"); }
 function repeatLast(){ if(S.sessions[0]) cloneFrom(S.sessions[0]); }
@@ -3674,7 +3687,7 @@ async function finishWorkout(){
   let prs=0;
   ex.forEach(e=>{ const b=bestFor(e.name), m=Math.max(0,...e.sets.filter(x=>x.done).map(x=>perf(e.name,x.kg,x.reps))); if(b>0&&m>b+0.01) prs++; });
   c.exercises=ex.map(e=>({name:e.name,sets:e.sets.filter(x=>x.done).map(x=>({kg:num(x.kg),reps:num(x.reps),done:true}))}));
-  c.duration=Math.round((Date.now()-c.date)/60000); c.prs=prs;
+  c.duration=Math.round((Date.now()-c.date)/60000); c.prs=prs; if(c.forDay){ c.date=c.forDay; delete c.forDay; }
   const lvBefore=levelOf(computeXP().total).L, wkBefore=Object.keys(S.weekWins||{}).length;
   S.sessions.unshift(c); weeklyNow(); const wkWon=Object.keys(S.weekWins||{}).length>wkBefore; S.current=null; stopTimer(); tab="home"; animateNext=true;
   const X=computeXP(), g=X.per[c.id]||{raw:0,gain:0}, lv=levelOf(X.total);
@@ -3768,7 +3781,7 @@ setInterval(()=>{ const el=$("#elapsed"); if(el&&S.current) el.textContent=elaps
 
 /* ================= Modales ================= */
 function closeModal(){ $("#overlay").innerHTML=""; document.body.classList.remove("modal-open"); watchAnims(); }
-function modal(html){ $("#overlay").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`; if(isAsst()) rpVoice($("#overlay")); document.body.classList.add("modal-open"); watchAnims(); }
+function modal(html){ $("#overlay").innerHTML=`<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><button class="mx" onclick="closeModal()" aria-label="Fermer">✕</button>${html}</div></div>`; if(isAsst()) rpVoice($("#overlay")); document.body.classList.add("modal-open"); watchAnims(); }
 function confirmBox(msg,action){ modal(`<h3>${msg}</h3><div class="row"><button class="btn sec" onclick="closeModal()">Annuler</button><button class="btn" onclick="closeModal();${action}">Confirmer</button></div>`); }
 function openPicker(){
   const recent=usedExercises().slice(0,8);
