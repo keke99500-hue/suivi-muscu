@@ -4167,27 +4167,26 @@ function rbWorldHtml(lite){
   return `<div class="rb-glow"></div><div class="rw-mana rb-embers">${Array.from({length:lite?4:7},(_,i)=>`<i style="left:${(i*41+9)%100}%;animation-duration:${12+(i%4)*3}s;animation-delay:-${((i*3.7)%14).toFixed(1)}s"></i>`).join("")}</div>`; }
 // Paliers d'activité du jour
 var GAUGE_TS=[
-  {min:0,n:"Dame-Tsuna",e:"😴",c:"#9aa0a8",t:["Tout le monde commence ici. L'important, c'est de se lever.","Pas encore de mouvement aujourd'hui. Un premier pas suffit.","Ta flamme attend que tu l'allumes."]},
-  {min:1,n:"Réveillé par Reborn",e:"🔫",c:"#ffd23a",t:["Tu as bougé. C'est un début, continue.","Le réveil est fait. Maintenant, avance.","Un pas, puis un autre. Je suis avec toi."]},
-  {min:120,n:"Dernière Volonté",e:"🔥",c:"#5fe36a",t:["La flamme s'allume sur ton front !","Tu fonces sans réfléchir. Ça marche, apparemment.","Plus rien ne t'arrête… sauf le vestiaire."]},
-  {min:260,n:"Gardien",e:"💍",c:"#3fa9ff",t:["Tu protèges ta séance comme un gardien.","Solide. Fiable. Presque un pilier de la famille.","Ta résolution commence à se voir."]},
-  {min:420,n:"Hyper mode",e:"✊",c:"#a35cff",t:["Calme. Concentré. La flamme brûle pure.","Ton regard a changé. Celui d'un combattant.","Plus de peur. Juste la volonté."]},
-  {min:650,n:"X-Burner",e:"✖️",c:"#6f6bff",t:["Puissance à gauche, stabilité à droite. Feu !","Tu as tout déchargé. Impressionnant.","Même les murs tremblent."]},
-  {min:950,n:"Boss de la famille",e:"🛡️",c:"#ff4a3a",t:["Toute la famille compte sur toi, et tu assures.","Un vrai boss. Pas un Dame-Tsuna.","Ta flamme protège tout le monde."]},
-  {min:1300,n:"Vongola Decimo",e:"👑",c:"#ff8a1f",t:["La Flamme du Ciel dans toute sa pureté.","Tu as atteint le sommet. Reborn sourit (un peu).","Le dixième boss, c'est toi."]}
+  {min:0,n:"Civile",e:"🛋️",c:"#9aa0a8",t:["Pas encore de mouvement. La famille attend que tu te lèves.","Un civil, pour l'instant. Rien d'irréversible.","Lève-toi. Personne ne devient Don assis."]},
+  {min:1,n:"Fattorino",e:"📦",c:"#c8a06a",t:["Premières courses pour la famille. C'est un début.","Tu bouges. Continue, on te remarque.","Chaque livraison compte."]},
+  {min:120,n:"Esattore",e:"💰",c:"#5fe36a",t:["Tu encaisses les séries comme un collecteur.","Le travail paie. Continue.","Ta journée commence à rapporter."]},
+  {min:260,n:"Uomo d'onore",e:"🎩",c:"#3fa9ff",t:["Homme d'honneur. Ta parole et tes séries comptent.","Fiable et solide. La famille te respecte.","Tu tiens tes engagements."]},
+  {min:420,n:"Sicario",e:"🗡️",c:"#a35cff",t:["Précis et froid. Chaque série touche sa cible.","Concentré. Rien ne t'arrête.","Travail propre, sans un mot de trop."]},
+  {min:650,n:"Braccio destro",e:"✊",c:"#ff4a3a",t:["Le bras droit du boss. On compte sur toi.","Tu portes la famille aujourd'hui.","Puissance et loyauté."]},
+  {min:950,n:"Don",e:"💍",c:"#ff8a1f",t:["On baise ta bague. Journée de Don.","Ton nom fait trembler le quartier.","Tu commandes, ton corps obéit."]},
+  {min:1300,n:"Padrino",e:"👑",c:"#ffc23a",t:["Le Parrain. Il n'y a rien au-dessus.","Une journée qui restera dans l'histoire de la famille.","Tout le monde te doit le respect."]}
 ];
 function tsGaugeIcon(i,c,size){
   const s='stroke="'+c+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"', f='fill="'+c+'"';
-  const fl=(x,y,k)=>`<path d="M${x},${y-10*k} C${x+4*k},${y-4*k} ${x+7*k},${y} ${x+5*k},${y+4*k} C${x+4*k},${y+7*k} ${x+2*k},${y+8*k} ${x},${y+8*k} C${x-2*k},${y+8*k} ${x-4*k},${y+7*k} ${x-5*k},${y+4*k} C${x-7*k},${y} ${x-4*k},${y-4*k} ${x},${y-10*k}Z" ${s}/>`;
   const I=[
-    `<path d="M6,34 L42,34 M8,34 L8,26 C8,22 12,20 16,20 L40,22 L40,34" ${s}/><circle cx="15" cy="26" r="3" ${s}/><path d="M28,8 L34,8 L28,14 L34,14 M36,4 L40,4 L36,8 L40,8" ${s}/>`,
-    `<path d="M8,30 L30,30 L36,24 L30,18 L8,18Z" ${s}/><path d="M36,24 L44,24" ${s}/><path d="M14,18 L14,30 M20,18 L20,30" ${s} opacity=".6"/>`,
-    `<circle cx="24" cy="32" r="10" ${s}/>${fl(24,12,1)}<path d="M19,33 L22,33 M26,33 L29,33" ${s}/>`,
-    `<circle cx="24" cy="28" r="12" ${s}/><circle cx="24" cy="28" r="6" ${s}/><path d="M18,10 L24,4 L30,10 L24,16Z" ${s}/>`,
-    `<path d="M14,44 L14,26 C14,20 18,18 24,18 L30,18 C36,18 38,22 38,28 L38,44Z" ${s}/><path d="M20,26 L32,36 M32,26 L20,36" ${s}/>${fl(26,8,.8)}`,
-    `<path d="M8,8 L40,40 M40,8 L8,40" stroke="${c}" stroke-width="4" stroke-linecap="round"/>${fl(24,24,.7)}`,
-    `<path d="M24,4 L42,10 L40,28 C38,38 32,43 24,46 C16,43 10,38 8,28 L6,10Z" ${s}/>${fl(24,26,.9)}`,
-    `<path d="M8,20 L8,10 L16,16 L24,6 L32,16 L40,10 L40,20Z" ${s}/>${fl(24,34,1)}`
+    `<path d="M8,30 L8,22 L40,22 L40,30 M6,30 L42,30 L42,36 L6,36Z M10,36 L10,40 M38,36 L38,40" ${s}/><path d="M14,22 L14,16 L34,16 L34,22" ${s}/>`,
+    `<path d="M8,18 L24,10 L40,18 L40,36 L24,44 L8,36Z M8,18 L24,26 L40,18 M24,26 L24,44" ${s}/><path d="M16,14 L32,22" ${s} opacity=".6"/>`,
+    `<path d="M18,10 L30,10 L27,16 L21,16Z" ${s}/><path d="M21,16 C10,20 8,40 24,42 C40,40 38,20 27,16" ${s}/><path d="M24,24 L24,36 M28,26 C26,24 21,24 21,27 C21,30 28,30 28,33 C28,36 22,36 20,34" ${s}/>`,
+    `<path d="M14,28 C14,16 18,10 24,10 C30,10 34,16 34,28Z" ${s}/><path d="M14,24 L34,24" ${s}/><path d="M4,30 Q24,40 44,30 Q38,36 24,37 Q10,36 4,30Z" ${s}/>`,
+    `<path d="M24,4 L28,30 L24,34 L20,30Z" ${s}/><path d="M14,30 L34,30 M24,34 L24,44 M20,44 L28,44" ${s}/>`,
+    `<path d="M14,44 L14,26 C14,20 18,18 24,18 L30,18 C36,18 38,22 38,28 L38,44Z" ${s}/><path d="M20,18 L20,28 M26,18 L26,28 M32,18 L32,28" ${s}/>`,
+    `<ellipse cx="24" cy="32" rx="12" ry="9" ${s}/><rect x="17" y="8" width="14" height="12" rx="4" ${s}/><path d="M24,10 L28,14 L24,18 L20,14Z" ${f}/>`,
+    `<path d="M8,30 L6,12 L16,20 L24,6 L32,20 L42,12 L40,30Z" ${s}/><path d="M8,36 L40,36" ${s}/><circle cx="24" cy="6" r="2" ${f}/><circle cx="16" cy="20" r="1.6" ${f}/><circle cx="32" cy="20" r="1.6" ${f}/>`
   ];
   return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${I[Math.max(0,Math.min(7,i))]}</svg>`; }
 function tsAnnonce(c,it,up,divOnly){ const n=rankName(it.to), t=Math.floor(it.to/3), f=up?Math.floor(it.from/3):-1;
