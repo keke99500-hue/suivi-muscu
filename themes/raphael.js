@@ -173,9 +173,12 @@ const DOM=[
   {id:"vie",n:"Discipline",u:"Roi du Temps",a:198,k:["pas","regu"],ic:"M0,-6 A6,6 0 1 1 -.1,-6 M0,-3 L0,0 L3,2"}];
 let rxPos={};
 function domStat(d,r){ const xs=d.k.map(id=>r[id]).filter(Boolean), on=xs.filter(x=>x.step>=0); const avg=xs.reduce((a,x)=>a+Math.max(0,x.step+1),0)/(xs.length*24); const minT=xs.length&&on.length===xs.length?Math.min(...xs.map(x=>x.tier)):-1; return {on:on.length,n:xs.length,avg,minT,ult:minT>=6}; }
+const segOf=cur=>`<div class="seg rx-seg" style="margin-bottom:14px">${[["moi","Compétences"],["defis","Épreuves"],["potes","Alliés"]].map(([k,l])=>`<button class="${cur===k?"on":""}" onclick="rangsSeg='${k}';animateNext=true;render()${k==="potes"?";loadPotes(true)":""}">${l}</button>`).join("")}</div>`;
 function rangs(){
+  if(rangsSeg==="defis") return defis();
+  if(rangsSeg==="potes") return `<div class="rx">${header("Rangs")}${segOf("potes")}<div class="rx-potes">${viewPotes()}</div></div>`;
   const r=allRanks(), g=globalRank(r), cats=topCats(), byId=Object.fromEntries(cats.map(c=>[c.id,c]));
-  const seg=`<div class="seg" style="margin-bottom:14px"><button class="on" onclick="rangsSeg='moi';animateNext=true;render()">Mes rangs</button><button onclick="rangsSeg='defis';animateNext=true;render()">Défis</button><button onclick="rangsSeg='potes';animateNext=true;render();loadPotes(true)">Potes</button></div>`;
+  const seg=segOf("moi");
   const gT=g.step>=0?TIERS[g.tier]:null, frac=g.step>=0&&g.step<TIERS.length*3-1?(g.avg-g.step):1;
   rxPos={}; let edges="", hubs="", nodes="", guide="";
   const P=(rr,a)=>{ const [x,y]=pol(rr,a); return [50+x,50+y]; };
@@ -189,7 +192,9 @@ function rangs(){
       nodes+=`<button class="rx-node${o?" on":""}${o&&xr.tier>=6?" ult":""}" data-id="${id}" style="--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%;--k:${o?SG[id][0]:"#4a5a6a"};--i:${di*4+j}" onclick="rxZoom('${id}')"><span class="rx-em">${sig(id,o?xr.tier:-1,30)}</span><b>${esc(c.name)}</b><small>${o?esc(skName(id,xr.tier)):"Non acquise"}</small></button>`; }); });
   const book=cats.filter(c=>r[c.id].step>=0).sort((a,b)=>r[b.id].step-r[a.id].step).map(c=>{ const x=r[c.id], k=SK_CLS[skClass(x.tier)], Pr=rankProg(c,x);
     return `<button class="rx-row" style="--k:${SG[c.id][0]}" onclick="window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>rxZoom('${c.id}'),250)">${sig(c.id,x.tier,34,x.div)}<div><b>${esc(skName(c.id,x.tier))}</b><span>${k[0]} · ${esc(c.name)}</span></div><em>${DIVS[x.div]}</em><u><s style="width:${Pr.pct.toFixed(0)}%"></s></u></button>`; }).join("");
+  const unseen=CATS.filter(c=>r[c.id].step>=0&&S.seen[c.id]===undefined);
   return `<div class="rx">${header("Rangs")}${seg}
+  ${unseen.length?`<button class="rx-reveal" onclick="revealAll()"><i></i>Analyse en attente : révéler ${unseen.length} compétence${unseen.length>1?"s":""}</button>`:""}
   <section class="rx-net">
     <div class="rx-label"><span>Arbre des compétences</span><span class="mut">${g.n}/${cats.length} acquises</span></div>
     <div class="rx-sky" id="rxSky"><div class="rx-zoom" id="rxZoom">
@@ -200,8 +205,42 @@ function rangs(){
       <div class="rx-panel" id="rxPanel"></div></div>
     <div class="rx-next">${g.step>=0&&g.step<TIERS.length*3-1?`Maîtrise globale <b>${Math.round(frac*100)} %</b> vers <b style="color:${TIERS[Math.floor((g.step+1)/3)].c}">${esc(rankName(g.step+1))}</b>`:""}</div>
   </section>
+  ${synth(r,cats)}
   ${book?`<section><div class="rx-label"><span>Grimoire</span></div><div class="rx-book">${book}</div></section>`:""}
   ${typeof xpCard==="function"?xpCard(false):""}</div>`; }
+function synth(r,cats){
+  const cnt=[0,0,0,0]; let acq=0; cats.forEach(c=>{ const x=r[c.id]; if(x&&x.step>=0){ cnt[skClass(x.tier)]++; acq++; } });
+  const cls=`<div class="rx-cls">${SK_CLS.map((k,i)=>`<div style="--k:${k[1]}"><b>${cnt[i]}</b><span>${k[0].replace("Compétence ","")}</span></div>`).join("")}<div style="--k:#5a6f80"><b>${cats.length-acq}</b><span>À acquérir</span></div></div>`;
+  const doms=DOM.map(d=>{ const st=domStat(d,r); return `<button class="rx-dom" onclick="window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>rxZoom('g:${d.id}'),250)"><svg viewBox="-12 -12 24 24"><path d="${d.ic}"/></svg><div><b>${d.n}</b><u><s style="width:${(st.avg*100).toFixed(0)}%"></s></u></div><em>${Math.round(st.avg*100)} %</em></button>`; }).join("");
+  const near=cats.map(c=>{ const x=r[c.id]; if(!x||x.step<0) return null; const P=rankProg(c,x); return P.nx==null?null:{c,x,P}; }).filter(Boolean).sort((a,b)=>b.P.pct-a.P.pct).slice(0,3)
+    .map(({c,x,P})=>{ const ev=Math.floor(P.nx/3)>x.tier; return `<button class="rx-near" style="--k:${SG[c.id][0]}" onclick="window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>rxZoom('${c.id}'),250)">${sig(c.id,x.tier,38,x.div)}<div><b>${esc(skName(c.id,x.tier))}</b><span>${ev?`évolue en « ${esc(skName(c.id,Math.floor(P.nx/3)))} »`:`maîtrise ${DIVS[P.nx%3]}`}</span></div><em>${Math.round(P.pct)} %</em></button>`; }).join("");
+  return `<section class="rx-card"><div class="rx-label"><span>Synthèse</span><span class="mut">par classe</span></div>${cls}</section>
+  <section class="rx-card"><div class="rx-label"><span>Domaines</span><span class="mut">maîtrise moyenne</span></div>${doms}</section>
+  ${near?`<section class="rx-card"><div class="rx-label"><span>Évolutions imminentes</span></div>${near}</section>`:""}`; }
+/* ------------------------------ ÉPREUVES (défis) ------------------------------ */
+function defis(){
+  S.defSeen=S.defSeen||{};
+  const st=DEFIS.map(D=>({D,s:defiState(D)})), got=st.reduce((a,x)=>a+x.s.l,0), max=DEFIS.length*3;
+  if(defiChanges().length) afterRender.push(()=>setTimeout(()=>{ const L=$("#rkLayer"); if(rkQueue.length||(L&&L.innerHTML.trim())) return; const p=defiChanges(); if(p.length) playRanks(p); },350));
+  const open=st.filter(x=>x.s.nx!=null&&!(x.D.secret&&!x.s.l)).sort((a,b)=>(b.s.pct+(b.D.ex?8:0))-(a.s.pct+(a.D.ex?8:0)));
+  const F=open[0], owned=st.filter(x=>x.s.l>0).sort((a,b)=>b.s.l-a.s.l);
+  const lvd=l=>[1,2,3].map(i=>`<i class="${l>=i?"on g"+i:""}"></i>`).join("");
+  const C=2*Math.PI*46;
+  const hero=F?`<section class="rx-trial" style="--h:${F.D.h}">
+      <div class="rx-label"><span>Prochaine épreuve</span><span class="mut">${DEF_LVN[F.s.l]}</span></div>
+      <div class="rx-trial-s"><svg viewBox="-50 -50 100 100" class="rx-trial-r"><circle r="46" class="bg"/><circle r="46" class="fg" stroke-dasharray="${(F.s.pct/100*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90)"/><circle r="49" class="tk"/></svg>
+        <div class="rx-trial-o">${relic(F.D,Math.min(3,F.s.l+1),132,{ghost:true})}</div><b class="rx-trial-p">${Math.round(F.s.pct)} %</b></div>
+      <h2>${esc(F.D.n())}</h2><p class="rx-trial-a">《Annonce》 ${esc(defiRem(F.D,F.s))}.</p><p class="rx-trial-t">${esc(F.D.tag)}</p>
+      <button class="rx-main" onclick="${F.D.ex?`defiGo('${F.D.id}')`:"go('seance')"}"><span class="rx-shine"></span><b>${F.D.ex?"Relever l'épreuve":"Lancer une séance"}</b><small>${F.D.ex?esc(F.D.ex):"Chaque série compte"}</small></button></section>`
+    :`<section class="rx-trial" style="--h:45"><h2>Toutes les épreuves sont accomplies</h2><p class="rx-trial-t">Il ne reste rien à analyser.</p></section>`;
+  const shelf=owned.length?`<div class="rx-titles">${owned.map(({D,s})=>`<button style="--h:${D.h}" onclick="defiDetail('${D.id}')">${relic(D,s.l,64,{small:true})}<b>${esc(D.n())}</b><span class="rx-lv">${lvd(s.l)}</span></button>`).join("")}</div>`:`<p class="rx-empty">Aucun titre pour l'instant. Le premier est le plus dur à obtenir.</p>`;
+  const list=st.filter(x=>x.s.l<3).sort((a,b)=>(a.D.secret&&!a.s.l)-(b.D.secret&&!b.s.l)||b.s.pct-a.s.pct).map(({D,s})=>D.secret&&!s.l
+    ?`<div class="rx-q secret"><span class="rx-q-i">?</span><div><b>Épreuve scellée</b><span>Conditions inconnues. Continue à t'entraîner.</span></div></div>`
+    :`<button class="rx-q" style="--h:${D.h}" onclick="defiDetail('${D.id}')"><span class="rx-q-i">${relic(D,s.l,44,{small:true})}</span><div><b>${esc(D.n())}</b><span>${esc(defiRem(D,s))}</span><u><s style="width:${s.pct}%"></s></u></div><span class="rx-lv">${lvd(s.l)}</span></button>`).join("");
+  return `<div class="rx">${header("Rangs")}${segOf("defis")}${hero}
+  <div class="rx-wk">${weeklyCard()}</div>
+  <section class="rx-card"><div class="rx-label"><span>Titres</span><span class="mut">${got} / ${max} niveaux</span></div><div class="rx-ticks">${st.flatMap(x=>[1,2,3].map(i=>`<i class="${x.s.l>=i?"g"+i:""}"></i>`)).join("")}</div>${shelf}</section>
+  <section><div class="rx-label"><span>Épreuves en cours</span><span class="mut">${st.filter(x=>x.s.l<3).length}</span></div>${list}</section></div>`; }
 function domPanel(d){ const r=allRanks(), st=domStat(d,r);
   const rows=d.k.map(id=>{ const c=CATS.find(k=>k.id===id), x=r[id], o=x&&x.step>=0, k=o?SK_CLS[skClass(x.tier)]:["","#5a6f80"]; return `<button class="rx-pr" style="--k:${k[1]}" onclick="rxZoom('${id}')"><b>${esc(c.name)}</b><span>${o?esc(skName(id,x.tier)):"Non acquise"}</span><em>${o?DIVS[x.div]:"—"}</em></button>`; }).join("");
   return `<div class="rx-p-k">Domaine · ${st.on}/${st.n} compétences</div><div class="rx-p-n">${esc(d.n)}</div>${rows}
