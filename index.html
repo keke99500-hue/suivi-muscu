@@ -1866,25 +1866,40 @@ function rpInterior(t,T,id){
         <radialGradient id="${id}fb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a0800"/><stop offset=".7" stop-color="#160300"/><stop offset="1" stop-color="#050100"/></radialGradient></defs>
       <circle cx="50" cy="50" r="35" fill="url(#${id}fb)" stroke="#ffcf6a" stroke-width=".7"/><path d="${poly(3,33.5,-90)} ${poly(3,33.5,90)}" fill="none" stroke="${G}" stroke-width="1" opacity=".9"/>
       ${petals}${cracks}<circle cx="50" cy="50" r="23" fill="url(#${id}co)"/><circle cx="50" cy="50" r="12.2" fill="#000" stroke="${c}" stroke-width=".8"/>${gem(50,50,5.5)}`; }
-  if(t===6){ // Grand Sage : réseau d'analyse en hexagones autour d'un œil de sagesse
-    const o=Array.from({length:6},(_,i)=>pt(31,i*60-90)), n=Array.from({length:6},(_,i)=>pt(19,i*60-60));
-    let lines=""; for(let i=0;i<6;i++){ lines+=`<line x1="${o[i][0]}" y1="${o[i][1]}" x2="${o[(i+1)%6][0]}" y2="${o[(i+1)%6][1]}"/><line x1="${o[i][0]}" y1="${o[i][1]}" x2="${n[i][0]}" y2="${n[i][1]}"/><line x1="${o[i][0]}" y1="${o[i][1]}" x2="${n[(i+5)%6][0]}" y2="${n[(i+5)%6][1]}"/><line x1="${n[i][0]}" y1="${n[i][1]}" x2="${n[(i+2)%6][0]}" y2="${n[(i+2)%6][1]}"/>`; }
-    const nodes=o.concat(n).map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i<6?1.5:1}" fill="#fff"/><circle cx="${x}" cy="${y}" r="${i<6?3:2}" fill="${c}" opacity=".35"/>`).join("");
-    const frags=Array.from({length:10},(_,i)=>{ const [x,y]=pt(12+(i*7)%22,i*67); return `<rect x="${(+x-.9).toFixed(1)}" y="${(+y-.6).toFixed(1)}" width="1.8" height="1.2" fill="${GL}" opacity=".6"/>`; }).join("");
-    return `<defs>${defs}<radialGradient id="${id}sg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0f5a6a"/><stop offset=".7" stop-color="#03202a"/><stop offset="1" stop-color="#010a10"/></radialGradient>
-        <radialGradient id="${id}ir" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${c}"/><stop offset=".85" stop-color="#063a4a"/></radialGradient></defs>
-      <circle cx="50" cy="50" r="35" fill="url(#${id}sg)" stroke="#ffcf6a" stroke-width=".7"/><g stroke="${c}" stroke-width=".55" opacity=".75">${lines}</g>${frags}${nodes}
-      <path d="M24,50 Q50,30 76,50 Q50,70 24,50Z" fill="#020e14" stroke="${G}" stroke-width="1.5"/><path d="M28,50 Q50,35 72,50" fill="none" stroke="${GL}" stroke-width=".4" opacity=".6"/>
-      <circle cx="50" cy="50" r="10" fill="url(#${id}ir)" stroke="${GL}" stroke-width=".6"/><circle cx="50" cy="50" r="13" fill="none" stroke="${G}" stroke-width=".4" stroke-dasharray="1 1.4"/>
-      <path d="M50,44 L52.6,50 L50,56 L47.4,50Z" fill="#fff"/><circle cx="46.5" cy="46.5" r="1.6" fill="#fff" opacity=".8"/>`; }
-  // Raphaël : manifestation miniature (losange à cartouches, cœur incandescent, rayons)
-  const rays=Array.from({length:48},(_,i)=>{ const a=i*7.5, L=[34,26,30,22][i%4]; const [x1,y1]=pt(9,a), [x2,y2]=pt(L,a); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fffdf0" stroke-width="${i%2?.25:.45}" opacity="${i%2?.55:.85}"/>`; }).join("");
-  const cart=(x,y,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-4.6" y="-1.8" width="9.2" height="3.6" rx=".5" fill="#120800" stroke="${G}" stroke-width=".45"/>${[0,1].map(i=>`<path d="${rpGlyph(i,11+x)}" transform="translate(${-2+i*4} 0) scale(.23)" stroke="${GL}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`).join("")}</g>`;
-  return `<defs>${defs}<radialGradient id="${id}rb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#fff6d8"/><stop offset=".42" stop-color="#ffc24a" stop-opacity=".75"/><stop offset=".75" stop-color="#5a3206" stop-opacity=".6"/><stop offset="1" stop-color="#140a02"/></radialGradient></defs>
-    <circle cx="50" cy="50" r="35" fill="url(#${id}rb)" stroke="#ffcf6a" stroke-width=".7"/>${rays}
-    <path d="${D(32)}" fill="rgba(40,22,2,.35)" stroke="${G}" stroke-width="1.7"/><path d="${D(29.4)}" fill="none" stroke="${GL}" stroke-width=".45"/><path d="${D(19)}" fill="none" stroke="${G}" stroke-width=".7" opacity=".9"/>
-    ${cart(50,18,0)}${cart(82,50,90)}${cart(50,82,0)}${cart(18,50,90)}
-    <circle cx="50" cy="50" r="16" fill="url(#${id}rb)" opacity=".9"/><path d="${poly(12,12,0)}" fill="none" stroke="#fff" stroke-width="2"/><path d="${poly(12,10.2,15)}" fill="none" stroke="${GL}" stroke-width=".5"/>${gem(50,50,7.5)}`; }
+  if(t===6){ // Grand Sage : astrolabe d'analyse — cristal au cœur d'orbites entrecroisées, réticule de visée, données
+    const orbit=(rx,ry,rot,col,w,op)=>`<ellipse cx="50" cy="50" rx="${rx}" ry="${ry}" transform="rotate(${rot} 50 50)" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}"/>`;
+    const node=(rx,ry,rot,ang,r)=>{ const x=rx*Math.cos(ang*R), y=ry*Math.sin(ang*R), cr=Math.cos(rot*R), sr=Math.sin(rot*R); const X=(50+x*cr-y*sr).toFixed(2), Y=(50+x*sr+y*cr).toFixed(2); return `<circle cx="${X}" cy="${Y}" r="${r*2.4}" fill="${c}" opacity=".3"/><circle cx="${X}" cy="${Y}" r="${r}" fill="#fff"/>`; };
+    const ret=[0,90,180,270].map(a=>`<path d="M${pt(31,a-12)} A31,31 0 0 1 ${pt(31,a+12)}" fill="none" stroke="#e8fdff" stroke-width="1.1"/><line x1="${pt(27,a)[0]}" y1="${pt(27,a)[1]}" x2="${pt(33.5,a)[0]}" y2="${pt(33.5,a)[1]}" stroke="#e8fdff" stroke-width=".8"/>`).join("");
+    const tick=Array.from({length:36},(_,i)=>{ const [x1,y1]=pt(24.5,i*10), [x2,y2]=pt(i%3?23.2:22,i*10); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width=".4" opacity=".8"/>`; }).join("");
+    const data=Array.from({length:14},(_,i)=>{ const [x,y]=pt(9+(i*5)%21,i*53+11); return `<rect x="${(+x-.8).toFixed(1)}" y="${(+y-.5).toFixed(1)}" width="${(1+(i%3)*.6).toFixed(1)}" height="1" fill="#e8fdff" opacity=".55"/>`; }).join("");
+    return `<defs>${defs}<radialGradient id="${id}sg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1a7a8a"/><stop offset=".55" stop-color="#05303c"/><stop offset="1" stop-color="#010a10"/></radialGradient>
+        <radialGradient id="${id}sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="50" cy="50" r="35" fill="url(#${id}sg)" stroke="#ffcf6a" stroke-width=".7"/>${data}
+      <circle cx="50" cy="50" r="24.5" fill="none" stroke="${c}" stroke-width=".5" opacity=".7"/>${tick}<circle cx="50" cy="50" r="17" fill="none" stroke="#e8fdff" stroke-width=".35" stroke-dasharray="1.5 2" opacity=".7"/>
+      ${orbit(29,10,-30,"#bff6ff",.8,.9)}${orbit(29,10,30,"#bff6ff",.8,.9)}${orbit(29,10,90,c,.9,.85)}
+      ${node(29,10,-30,200,1.2)}${node(29,10,30,-25,1.2)}${node(29,10,90,65,1.3)}${ret}
+      <circle cx="50" cy="50" r="13" fill="url(#${id}sh)"/>
+      <path d="${poly(6,8.5,-90)}" fill="url(#${id}ig)" stroke="#fff" stroke-width=".7"/><path d="M50,41.5 L50,58.5 M42.6,45.75 L57.4,54.25 M57.4,45.75 L42.6,54.25" stroke="#fff" stroke-width=".4" opacity=".55"/><path d="${poly(6,4.2,-90)}" fill="#fff" opacity=".55"/>`; }
+  // Raphaël : le sceau de Raphaël assistant (losange à cartouches, double écriture, cœur incandescent, rayons, éclat)
+  const k=.74, T0=`translate(50 50) scale(${k}) translate(-50 -50)`;
+  const Dm=(r)=>`M50,${50-r} L${50+r},50 L50,${50+r} L${50-r},50Z`;
+  const col=(x,y,n,v)=>Array.from({length:n},(_,i)=>`<path d="${rpGlyph(i+x*3,9)}" transform="translate(${v?x:x+(i-(n-1)/2)*3.4} ${v?y+(i-(n-1)/2)*3.6:y}) scale(.24)" stroke="#ffe2a0" stroke-width="1.5" fill="none" stroke-linecap="round"/>`).join("");
+  const cartR=(x,y,w,h)=>`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx=".8" fill="#180c00" stroke="${G}" stroke-width=".5"/>`;
+  const script=Array.from({length:44},(_,i)=>`<path d="${rpGlyph(i,5)}" transform="rotate(${(i*360/44).toFixed(2)} 50 50) translate(50 ${(50-32.4).toFixed(2)}) scale(.38)" stroke="#ffc24a" stroke-width="1.9" fill="none" stroke-linecap="round"/>`).join("");
+  const rays=Array.from({length:56},(_,i)=>{ const a=i*360/56+((i*37)%9)-4, L=26+((i*53)%40)*.45; const [x1,y1]=pt(10,a), [x2,y2]=pt(L,a); return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f2fdff" stroke-width="${(.25+((i*29)%5)*.12).toFixed(2)}" opacity="${(.35+((i*17)%8)/12).toFixed(2)}"/>`; }).join("");
+  const pts=[[50,6],[94,50],[50,94],[6,50]], mids=[[50,21],[79,50],[50,79],[21,50]];
+  return `<defs>${defs}<radialGradient id="${id}rb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3a2a08"/><stop offset=".6" stop-color="#0b2a32"/><stop offset="1" stop-color="#03141a"/></radialGradient>
+      <radialGradient id="${id}bl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".16" stop-color="#fffbe8"/><stop offset=".3" stop-color="#ffe08c" stop-opacity=".9"/><stop offset=".52" stop-color="#ffaa32" stop-opacity=".42"/><stop offset=".71" stop-color="#ff9628" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}fl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8cebff" stop-opacity="0"/><stop offset=".25" stop-color="#8cebff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff"/><stop offset=".75" stop-color="#8cebff" stop-opacity=".45"/><stop offset="1" stop-color="#8cebff" stop-opacity="0"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="35" fill="url(#${id}rb)" stroke="#ffcf6a" stroke-width=".7"/>
+    <g transform="${T0}">${rays}${script}<circle cx="50" cy="50" r="28.6" fill="none" stroke="${G}" stroke-width=".7"/><circle cx="50" cy="50" r="27.4" fill="none" stroke="${G}" stroke-width=".5" stroke-dasharray="3 1.5"/>
+      <path d="${Dm(44)}" fill="rgba(36,18,0,.38)" stroke="#ffd77a" stroke-width="2.1"/><path d="${Dm(41.4)}" fill="none" stroke="#ffd77a" stroke-width=".45" opacity=".85"/><path d="${Dm(29)}" fill="none" stroke="#ffd77a" stroke-width="1"/><path d="${Dm(27)}" fill="none" stroke="#ffd77a" stroke-width=".45" opacity=".85"/>
+      <path d="M50,6 L50,21 M50,79 L50,94 M6,50 L21,50 M79,50 L94,50" stroke="#ffd77a" stroke-width=".45" opacity=".85"/>
+      ${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.5" fill="#fff3d0"/><circle cx="${x}" cy="${y}" r="3" fill="none" stroke="${G}" stroke-width=".7"/>`).join("")}
+      ${cartR(13.5,50,4.2,17)}${col(13.5,50,4,1)}${cartR(86.5,50,4.2,17)}${col(86.5,50,4,1)}${cartR(50,13.5,14,4.4)}${col(50,13.5,3,0)}${cartR(50,86.5,14,4.4)}${col(50,86.5,3,0)}
+      ${mids.map(([x,y])=>`<path d="M${x},${y-1.6} L${x+1.6},${y} L${x},${y+1.6} L${x-1.6},${y}Z" fill="#fff3d0"/>`).join("")}
+      <circle cx="50" cy="50" r="25" fill="url(#${id}bl)"/><path d="${poly(12,12.6,0)}" fill="none" stroke="#fff" stroke-width="2.6"/><path d="${poly(12,10.6,15)}" fill="none" stroke="#fff1c8" stroke-width=".5" opacity=".8"/><circle cx="50" cy="50" r="15" fill="none" stroke="#fff1c8" stroke-width=".5" opacity=".7"/>
+      <rect x="2" y="48.6" width="96" height="2.8" fill="url(#${id}fl)"/><circle cx="50" cy="50" r="9" fill="#fff" opacity=".55"/><path d="M50,40.5 L55.5,50 L50,59.5 L44.5,50Z" fill="#fff"/></g>`; }
 var RP_EMB_SZ=100;
 function drawRaphRank(t,T,id){ const small=RP_EMB_SZ<44; // petits emblèmes : texture équivalente, 5× moins d'éléments
   const G="#ffcf6a", GL="#fff1c8", D=(r)=>`M50,${50-r} L${50+r},50 L50,${50+r} L${50-r},50Z`;
