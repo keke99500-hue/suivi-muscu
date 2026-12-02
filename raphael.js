@@ -18,29 +18,60 @@ const core=(inner,frac,col)=>`<div class="rx-core">
   ${L("",`<circle r="58" fill="rgba(4,10,20,.78)" stroke="${col}" stroke-opacity=".5"/>${inner}`)}</div>`;
 
 
-/* ---------- Compétences : chaque catégorie possède sa compétence, qui évolue avec le rang ---------- */
+/* ---------- Compétences : chaque groupe possède 8 compétences (une par ancien rang), chacune en 3 maîtrises ---------- */
 const SK_CLS=[["Compétence commune","#9fb3c8"],["Compétence extra","#6fd3ff"],["Compétence unique","#c99bff"],["Compétence ultime","#ffd77a"]];
 const SK={
-  bras:["Bras renforcés","Membres d'acier","Forge du Titan","Belzébuth, Seigneur des Bras"],
-  biceps:["Traction simple","Flexion renforcée","Poigne du Colosse","Atlas, Seigneur de la Force"],
-  triceps:["Extension","Poussée renforcée","Piston d'acier","Héphaïstos, Seigneur du Marteau"],
-  avantbras:["Prise ferme","Poigne de fer","Étau implacable","Gungnir, Seigneur de la Prise"],
-  pecs:["Poussée","Poussée renforcée","Bouclier d'acier","Aegis, Seigneur du Rempart"],
-  epaules:["Soutien","Épaules d'airain","Porteur du ciel","Uriel, Seigneur des Cieux"],
-  dos:["Tirage","Ailes dorsales","Envergure du Dragon","Veldora, Seigneur de la Tempête"],
-  jambes:["Appui","Jambes de granit","Pas du Géant","Gaïa, Seigneur de la Terre"],
-  force:["Soulevé","Force brute","Briseur de limites","Raphaël, Seigneur de la Puissance"],
-  tractions:["Ascension","Escalade éclair","Envol vertical","Michaël, Seigneur de l'Ascension"],
-  pompes:["Endurance","Souffle tenace","Moteur infatigable","Ouroboros, Seigneur de l'Éternité"],
-  abdos:["Gainage du centre","Noyau d'acier","Armure abdominale","Bastion, Seigneur du Noyau"],
-  core:["Stabilité","Équilibre parfait","Immobilité absolue","Atlas, Seigneur de l'Équilibre"],
-  cardio:["Course","Accélération","Pensée accélérée","Hermès, Seigneur de la Vitesse"],
-  skills:["Agilité","Acrobatie","Maîtrise du corps","Raphaël, Seigneur de la Sagesse"],
-  pas:["Marche","Pas infatigable","Vagabond éternel","Odyssée, Seigneur des Chemins"],
-  regu:["Discipline","Volonté de fer","Résolution absolue","Chronos, Seigneur du Temps"]};
+  pecs:["Poussée","Poussée renforcée","Torse de fer","Bouclier d'acier","Rempart vivant","Forteresse d'airain","Égide absolue","Aegis, Seigneur du Rempart"],
+  epaules:["Soutien","Épaules solides","Épaules d'airain","Porteur de charges","Porteur du ciel","Pilier du monde","Voûte céleste","Uriel, Seigneur des Cieux"],
+  dos:["Tirage","Dos tendu","Ailes dorsales","Envergure","Envergure du Dragon","Ailes de tempête","Colonne du Dragon","Veldora, Seigneur de la Tempête"],
+  bras:["Bras renforcés","Bras d'acier","Membres d'acier","Bras de forge","Forge du Titan","Poings du Titan","Bras du Démon","Belzébuth, Seigneur des Bras"],
+  biceps:["Traction simple","Flexion","Flexion renforcée","Poigne solide","Poigne du Colosse","Bras du Colosse","Force herculéenne","Hercule, Seigneur de la Force"],
+  triceps:["Extension","Extension ferme","Poussée arrière","Piston","Piston d'acier","Marteau vivant","Frappe de la Forge","Héphaïstos, Seigneur du Marteau"],
+  avantbras:["Prise ferme","Prise tenace","Poigne de fer","Étau","Étau implacable","Serre du Griffon","Prise du Néant","Gungnir, Seigneur de la Prise"],
+  jambes:["Appui","Appui solide","Jambes de granit","Foulée lourde","Pas du Géant","Racines de pierre","Séisme","Gaïa, Seigneur de la Terre"],
+  force:["Soulevé","Soulevé ferme","Force brute","Charge lourde","Briseur de limites","Arrache-montagne","Puissance démesurée","Ifrit, Seigneur de la Puissance"],
+  tractions:["Ascension","Montée","Escalade éclair","Élan vertical","Envol vertical","Ailes célestes","Ascension divine","Michaël, Seigneur de l'Ascension"],
+  pompes:["Endurance","Souffle","Souffle tenace","Rythme constant","Moteur infatigable","Cœur de fer","Cycle éternel","Ouroboros, Seigneur de l'Éternité"],
+  abdos:["Gainage du centre","Centre ferme","Noyau d'acier","Plastron","Armure abdominale","Carapace","Noyau indestructible","Bastion, Seigneur du Noyau"],
+  core:["Stabilité","Équilibre","Équilibre parfait","Ancrage","Immobilité absolue","Statue vivante","Axe du monde","Atlas, Seigneur de l'Équilibre"],
+  cardio:["Course","Foulée","Accélération","Sprint","Pensée accélérée","Vent rapide","Vitesse de l'éclair","Hermès, Seigneur de la Vitesse"],
+  skills:["Agilité","Souplesse","Acrobatie","Contrôle","Maîtrise du corps","Lévitation","Corps transcendé","Sophia, Seigneur de la Sagesse"],
+  pas:["Marche","Pas réguliers","Pas infatigable","Voyageur","Vagabond éternel","Arpenteur des terres","Pèlerin du monde","Odyssée, Seigneur des Chemins"],
+  regu:["Discipline","Constance","Volonté de fer","Rituel","Résolution absolue","Serment inflexible","Volonté du Roi","Chronos, Seigneur du Temps"]};
 const skClass=t=>t>=6?3:t>=4?2:t>=2?1:0;
-const skName=(id,t)=>(SK[id]||["Compétence","Compétence avancée","Compétence unique","Compétence ultime"])[skClass(t)];
+const skName=(id,t)=>t<0?"Non acquise":(SK[id]||[])[t]||"Compétence";
+const skRank=(id,st)=>st<0?"Non acquise":skName(id,Math.floor(st/3))+" "+DIVS[st%3];
+// Sceau propre à chaque groupe : glyphe, couleur, forme du cadre ; la classe ajoute les couches
+const SG={pecs:["#ff8a5c",6,"M-7,-7 L7,-7 L7,0 C7,5 0,8 0,8 C0,8 -7,5 -7,0Z"],epaules:["#ffc35c",5,"M-8,6 C-8,-6 8,-6 8,6 M-4,6 C-4,-1 4,-1 4,6"],
+  dos:["#5ce1ff",8,"M0,-2 C-4,-8 -9,-5 -9,2 C-6,0 -3,1 0,5 C3,1 6,0 9,2 C9,-5 4,-8 0,-2Z"],bras:["#ff5c7a",4,"M-6,7 L-6,-2 L-2,-7 L2,-7 L6,-2 L6,7Z M-6,1 L6,1"],
+  biceps:["#ff6fae",5,"M-8,5 C-8,-4 -2,-8 2,-4 C5,-7 9,-4 8,0 C7,5 0,7 -8,5Z"],triceps:["#ff9f5c",4,"M-7,-7 L7,-7 L7,-1 L-7,-1Z M0,-1 L0,8"],
+  avantbras:["#d9b07a",3,"M-6,7 L-4,-6 M0,7 L0,-8 M6,7 L4,-6 M-8,3 L8,3"],jambes:["#7bd88f",3,"M-9,7 L-3,-5 L0,0 L4,-8 L9,7Z"],
+  force:["#ff4d4d",4,"M-9,0 L9,0 M-7,-6 L-7,6 M7,-6 L7,6 M-4.5,-3.5 L-4.5,3.5 M4.5,-3.5 L4.5,3.5"],tractions:["#9fd3ff",3,"M0,8 L0,-8 M-6,-2 L0,-8 L6,-2 M-6,4 L0,-2 L6,4"],
+  pompes:["#5cffc8",8,"M0,0 C-3,-5 -9,-5 -9,0 C-9,5 -3,5 0,0 C3,-5 9,-5 9,0 C9,5 3,5 0,0Z"],abdos:["#ffd75c",4,"M-5,-7 L5,-7 L5,7 L-5,7Z M-5,-2.3 L5,-2.3 M-5,2.3 L5,2.3 M0,-7 L0,7"],
+  core:["#b9a1ff",8,"M0,-9 L0,9 M-9,0 L9,0 M4.5,0 A4.5,4.5 0 1 1 -4.5,0 A4.5,4.5 0 1 1 4.5,0"],cardio:["#5cb8ff",6,"M2,-9 L-5,1 L0,1 L-2,9 L5,-1 L0,-1Z"],
+  skills:["#e08bff",6,"M-9,0 C-4,-6 4,-6 9,0 C4,6 -4,6 -9,0Z M2.5,0 A2.5,2.5 0 1 1 -2.5,0 A2.5,2.5 0 1 1 2.5,0"],pas:["#a8ec70",5,"M-4,-7 C-1,-7 -1,-1 -4,-1 C-7,-1 -7,-7 -4,-7Z M4,1 C7,1 7,7 4,7 C1,7 1,1 4,1Z"],
+  regu:["#ffe7a3",6,"M-6,-8 L6,-8 L0,0 L6,8 L-6,8 L0,0Z"]};
+const pg=(n,r,o=0)=>Array.from({length:n},(_,i)=>pol(r,i*360/n-90+o).map(v=>v.toFixed(2)).join(",")).join(" ");
+function sig(id,t,size,div){ const g=SG[id]||["#8aa6b8",6,"M-5,-5 L5,5 M5,-5 L-5,5"], c=g[0], n=g[1], on=t>=0, k=on?skClass(t):-1, kc=on?SK_CLS[k][1]:"#5a6f80", up=on&&t%2===1;
+  let h=`<circle r="21" fill="#050b14" stroke="${on?c:"#3a4a5a"}" stroke-opacity=".45" stroke-width="1"${on?"":` stroke-dasharray="2 3"`}/>`;
+  if(k>=1) h+=`<polygon points="${pg(n,18)}" fill="none" stroke="${c}" stroke-width="1.1" stroke-linejoin="round"/>`;
+  if(k>=2){ const st=Array.from({length:n*2},(_,i)=>pol(i%2?16.5:22.5,i*180/n-90).map(v=>v.toFixed(2)).join(",")).join(" "); h+=`<polygon points="${st}" fill="${c}" fill-opacity=".07" stroke="${kc}" stroke-width=".7" stroke-linejoin="round"/><circle r="13" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width=".6" stroke-dasharray="1 2"/>`; }
+  if(k>=3) h+=`<circle r="23.3" fill="none" stroke="${kc}" stroke-width="1.2"/><polygon points="${pg(n,18,180/n)}" fill="none" stroke="${kc}" stroke-opacity=".7" stroke-width=".7"/>`;
+  if(up) h+=pg(n,18).split(" ").map(p=>`<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="1.4" fill="${kc}"/>`).join("");
+  h+=`<path d="${g[2]}" transform="scale(${k>=2?1.05:.95})" fill="${k>=3?c:"none"}" fill-opacity="${k>=3?.28:0}" stroke="${on?c:"#4a5a6a"}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(on&&div!=null) h+=[0,1,2].map(d=>`<circle cx="${(d-1)*4}" cy="16" r="1.3" fill="${d<=div?c:"none"}" stroke="${c}" stroke-width=".6"/>`).join("");
+  return `<span class="sg${k>=3?" u":""}" style="--c:${c};width:${size}px;height:${size}px"><svg viewBox="-25 -25 50 50" width="${size}" height="${size}">${h}</svg></span>`; }
 window.RPSK=(id,step)=>step<0?null:{n:skName(id,Math.floor(step/3)),k:SK_CLS[skClass(Math.floor(step/3))]};
+window.RPSG=(id,t,size,div)=>sig(id,t,size,div); window.RPRK=skRank;
+// Fiche détaillée : les 8 compétences du groupe
+function skDetail(id){ const c=CATS.find(x=>x.id===id), R=allRanks(), x=R[id];
+  const head=`<div class="row" style="margin-bottom:12px">${sig(id,x.tier,76,x.step>=0?x.div:null)}<div class="grow"><div class="small mut" style="font-weight:800">${esc(c.name)}</div><div style="font-size:21px;font-weight:700;color:${x.tier>=0?SG[id][0]:"var(--mut)"}">${esc(skRank(id,x.step))}</div><div class="small" style="color:${x.tier>=0?SK_CLS[skClass(x.tier)][1]:"var(--mut)"}">${x.tier>=0?SK_CLS[skClass(x.tier)][0]:esc(c.desc||"")}</div></div></div>`;
+  let body;
+  if(c.composite) body=c.composite.map(sid=>{ const sc=CATS.find(k=>k.id===sid), sx=R[sid]; return `<button class="card row" style="width:100%;text-align:left;margin-bottom:8px" onclick="rankDetail('${sid}')">${sig(sid,sx.tier,40,sx.step>=0?sx.div:null)}<div class="grow"><b>${esc(sc.name)}</b><div class="small" style="color:${sx.tier>=0?SG[sid][0]:"var(--mut)"}">${esc(skRank(sid,sx.step))}</div></div></button>`; }).join("")+`<div class="note">La compétence ${esc(c.name)} suit la moyenne de ses trois sous-compétences.</div>`;
+  else { const st=stepThs(c); body=SK[id].map((nm,i)=>`<div class="th-row ${i===x.tier?"cur":""}">${sig(id,i<=x.tier?i:-1,30)}<div style="min-width:0;flex:1"><b style="color:${i<=x.tier?SG[id][0]:"var(--mut)"};font-size:13px">${esc(nm)}</b><div style="font-size:10px;color:${SK_CLS[skClass(i)][1]}">${SK_CLS[skClass(i)][0]}</div></div>
+      <div class="row" style="gap:4px">${[0,1,2].map(d=>{ const s2=i*3+d, ok=x.score>=st[s2]; return `<span class="small" style="text-align:center;min-width:40px;${s2===x.step?`color:${SG[id][0]};font-weight:800`:ok?"":"opacity:.45"}"><span style="font-size:9px;display:block;font-weight:800">${DIVS[d]}</span>${c.special==="steps"?fr(st[s2]):fr1(st[s2])}</span>`; }).join("")}</div></div>`).join("")+`<div class="small mut" style="text-align:right;margin-top:6px">en ${esc(c.unit)}</div>`; }
+  modal(head+body+`<button class="btn sec" style="margin-top:14px" onclick="closeModal()">Fermer</button>`); }
+if(!window._rdOrig){ window._rdOrig=window.rankDetail; window.rankDetail=function(id){ return isRaph()?skDetail(id):window._rdOrig(id); }; }
 
 /* ------------------------------ ACCUEIL : le Noyau ------------------------------ */
 function home(){
@@ -85,11 +116,11 @@ function home(){
 /* ------------------------------ RANGS : l'Arbre des compétences ------------------------------ */
 // 5 domaines reliés au noyau ; chaque domaine porte ses compétences et une compétence ultime de domaine
 const DOM=[
-  {id:"haut",n:"Haut du corps",u:"Aegis, Seigneur du Rempart",a:-90,k:["pecs","epaules","dos","bras"],ic:"M-6,4 L0,-6 L6,4Z"},
-  {id:"perf",n:"Performance",u:"Hermès, Seigneur de la Tempête",a:-18,k:["tractions","pompes","cardio","skills"],ic:"M-2,-7 L3,-1 L-1,0 L2,7 L-4,-1 L0,-2Z"},
-  {id:"bas",n:"Bas du corps",u:"Gaïa, Seigneur de la Terre",a:54,k:["jambes","force"],ic:"M-6,6 L-2,-6 L2,-6 L6,6Z"},
-  {id:"tronc",n:"Tronc",u:"Bastion, Seigneur du Noyau",a:126,k:["abdos","core"],ic:"M-5,-6 L5,-6 L5,6 L-5,6Z M-5,0 L5,0"},
-  {id:"vie",n:"Discipline",u:"Chronos, Seigneur du Temps",a:198,k:["pas","regu"],ic:"M0,-6 A6,6 0 1 1 -.1,-6 M0,-3 L0,0 L3,2"}];
+  {id:"haut",n:"Haut du corps",u:"Titan Primordial",a:-90,k:["pecs","epaules","dos","bras"],ic:"M-6,4 L0,-6 L6,4Z"},
+  {id:"perf",n:"Performance",u:"Tempête Éternelle",a:-18,k:["tractions","pompes","cardio","skills"],ic:"M-2,-7 L3,-1 L-1,0 L2,7 L-4,-1 L0,-2Z"},
+  {id:"bas",n:"Bas du corps",u:"Colosse Tellurique",a:54,k:["jambes","force"],ic:"M-6,6 L-2,-6 L2,-6 L6,6Z"},
+  {id:"tronc",n:"Tronc",u:"Cœur Inébranlable",a:126,k:["abdos","core"],ic:"M-5,-6 L5,-6 L5,6 L-5,6Z M-5,0 L5,0"},
+  {id:"vie",n:"Discipline",u:"Roi du Temps",a:198,k:["pas","regu"],ic:"M0,-6 A6,6 0 1 1 -.1,-6 M0,-3 L0,0 L3,2"}];
 let rxPos={};
 function domStat(d,r){ const xs=d.k.map(id=>r[id]).filter(Boolean), on=xs.filter(x=>x.step>=0); const avg=xs.reduce((a,x)=>a+Math.max(0,x.step+1),0)/(xs.length*24); const minT=xs.length&&on.length===xs.length?Math.min(...xs.map(x=>x.tier)):-1; return {on:on.length,n:xs.length,avg,minT,ult:minT>=6}; }
 function rangs(){
@@ -105,9 +136,9 @@ function rangs(){
     const m=d.k.length; d.k.forEach((id,j)=>{ const c=byId[id]; if(!c) return; const a=d.a+(j-(m-1)/2)*(m>2?20:24), rr=m>2?(j%2?44:35.5):41, [x,y]=P(rr,a), xr=r[id], o=xr.step>=0, k=o?SK_CLS[skClass(xr.tier)]:null; rxPos[id]={x,y,c};
       edges+=`<path class="e1${o?" lit":""}" style="${o?`stroke:${k[1]}`:""}" d="M${hx.toFixed(2)},${hy.toFixed(2)} Q${P(33,(a+d.a)/2).join(",")} ${x.toFixed(2)},${y.toFixed(2)}"/>`;
       if(j<m-1){ const [x2,y2]=P(m>2?((j+1)%2?44:35.5):41,d.a+(j+1-(m-1)/2)*(m>2?20:24)); edges+=`<path class="e2" d="M${x.toFixed(2)},${y.toFixed(2)} Q${P(42,a+(m>2?10:12)).join(",")} ${x2.toFixed(2)},${y2.toFixed(2)}"/>`; }
-      nodes+=`<button class="rx-node${o?" on":""}${o&&xr.tier>=6?" ult":""}" data-id="${id}" style="--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%;--k:${o?k[1]:"#4a5a6a"};--i:${di*4+j}" onclick="rxZoom('${id}')"><span class="rx-em">${o?emblem(xr.tier,28,false,xr.div):""}</span><b>${esc(c.name)}</b><small>${o?esc(skName(id,xr.tier)):"Non acquise"}</small></button>`; }); });
+      nodes+=`<button class="rx-node${o?" on":""}${o&&xr.tier>=6?" ult":""}" data-id="${id}" style="--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%;--k:${o?SG[id][0]:"#4a5a6a"};--i:${di*4+j}" onclick="rxZoom('${id}')"><span class="rx-em">${sig(id,o?xr.tier:-1,30)}</span><b>${esc(c.name)}</b><small>${o?esc(skName(id,xr.tier)):"Non acquise"}</small></button>`; }); });
   const book=cats.filter(c=>r[c.id].step>=0).sort((a,b)=>r[b.id].step-r[a.id].step).map(c=>{ const x=r[c.id], k=SK_CLS[skClass(x.tier)], Pr=rankProg(c,x);
-    return `<button class="rx-row" style="--k:${k[1]}" onclick="window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>rxZoom('${c.id}'),250)"><i></i><div><b>${esc(skName(c.id,x.tier))}</b><span>${k[0]} · ${esc(c.name)}</span></div><em>${esc(rankName(x.step))}</em><u><s style="width:${Pr.pct.toFixed(0)}%"></s></u></button>`; }).join("");
+    return `<button class="rx-row" style="--k:${SG[c.id][0]}" onclick="window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>rxZoom('${c.id}'),250)">${sig(c.id,x.tier,34,x.div)}<div><b>${esc(skName(c.id,x.tier))}</b><span>${k[0]} · ${esc(c.name)}</span></div><em>${DIVS[x.div]}</em><u><s style="width:${Pr.pct.toFixed(0)}%"></s></u></button>`; }).join("");
   return `<div class="rx">${header("Rangs")}${seg}
   <section class="rx-net">
     <div class="rx-label"><span>Arbre des compétences</span><span class="mut">${g.n}/${cats.length} acquises</span></div>
@@ -122,7 +153,7 @@ function rangs(){
   ${book?`<section><div class="rx-label"><span>Grimoire</span></div><div class="rx-book">${book}</div></section>`:""}
   ${typeof xpCard==="function"?xpCard(false):""}</div>`; }
 function domPanel(d){ const r=allRanks(), st=domStat(d,r);
-  const rows=d.k.map(id=>{ const c=CATS.find(k=>k.id===id), x=r[id], o=x&&x.step>=0, k=o?SK_CLS[skClass(x.tier)]:["","#5a6f80"]; return `<button class="rx-pr" style="--k:${k[1]}" onclick="rxZoom('${id}')"><b>${esc(c.name)}</b><span>${o?esc(skName(id,x.tier)):"Non acquise"}</span><em>${o?esc(rankName(x.step)):"—"}</em></button>`; }).join("");
+  const rows=d.k.map(id=>{ const c=CATS.find(k=>k.id===id), x=r[id], o=x&&x.step>=0, k=o?SK_CLS[skClass(x.tier)]:["","#5a6f80"]; return `<button class="rx-pr" style="--k:${k[1]}" onclick="rxZoom('${id}')"><b>${esc(c.name)}</b><span>${o?esc(skName(id,x.tier)):"Non acquise"}</span><em>${o?DIVS[x.div]:"—"}</em></button>`; }).join("");
   return `<div class="rx-p-k">Domaine · ${st.on}/${st.n} compétences</div><div class="rx-p-n">${esc(d.n)}</div>${rows}
    <div class="rx-ultd ${st.ult?"on":""}"><small>Compétence ultime de domaine</small><b>« ${esc(d.u)} »</b><span>${st.ult?"Éveillée":`S'éveille quand toutes ses compétences sont ultimes · maîtrise ${Math.round(st.avg*100)} %`}</span></div>`; }
 window.rxZoom=function(id){ const p=rxPos[id], z=document.getElementById("rxZoom"), pan=document.getElementById("rxPanel"), sky=document.getElementById("rxSky"); if(!p||!z) return;
@@ -131,13 +162,13 @@ window.rxZoom=function(id){ const p=rxPos[id], z=document.getElementById("rxZoom
   z.querySelectorAll(".rx-node,.rx-hub").forEach(n=>n.classList.toggle("sel",n.dataset.id===id||(hub&&p.d.k.includes(n.dataset.id))));
   if(hub){ pan.style.setProperty("--k","#ffd77a"); pan.innerHTML=`<button class="rx-x" onclick="rxUnzoom()">✕</button>${domPanel(p.d)}`; requestAnimationFrame(()=>pan.classList.add("on")); haptic(8); return; }
   const c=p.c, x=allRanks()[id], o=x.step>=0, P=o?rankProg(c,x):null, k=o?SK_CLS[skClass(x.tier)]:["Non acquise","#6f8ea4"];
-  const nxt=o&&P.nx!=null&&skClass(Math.floor(P.nx/3))>skClass(x.tier)?skName(id,Math.floor(P.nx/3)):null;
-  const subs=c.composite?c.composite.map(sid=>{ const sc2=CATS.find(k=>k.id===sid), sx=allRanks()[sid]; return `<span>${esc(sc2.name)} · ${sx&&sx.step>=0?esc(rankName(sx.step)):"—"}</span>`; }).join(""):(c.src||[]).slice(0,4).map(s=>`<span>${esc(s[0])}</span>`).join("");
-  const chain=[0,1,2,3].map(i=>`<i class="${o&&skClass(x.tier)>=i?"on":""}" style="--c:${SK_CLS[i][1]}" title="${esc(SK[id]?SK[id][i]:"")}"></i>`).join("");
-  pan.style.setProperty("--k",k[1]);
+  const nxt=o&&P.nx!=null&&Math.floor(P.nx/3)>x.tier?skName(id,Math.floor(P.nx/3)):null;
+  const subs=c.composite?c.composite.map(sid=>{ const sc2=CATS.find(k=>k.id===sid), sx=allRanks()[sid]; return `<span>${esc(sc2.name)} · ${sx?esc(skRank(sid,sx.step)):"—"}</span>`; }).join(""):(c.src||[]).slice(0,4).map(s=>`<span>${esc(s[0])}</span>`).join("");
+  const chain=SK[id].map((nm,i)=>`<i class="${o&&x.tier>=i?"on":""}" style="--c:${SK_CLS[skClass(i)][1]}"></i>`).join("");
+  pan.style.setProperty("--k",SG[id]?SG[id][0]:k[1]);
   pan.innerHTML=`<button class="rx-x" onclick="rxUnzoom()">✕</button><div class="rx-p-k">${k[0]} · ${esc(c.name)}</div>
-    <div class="rx-p-n">${o?`« ${esc(skName(id,x.tier))} »`:"Compétence non acquise"}</div><div class="rx-chain">${chain}</div>
-    ${o?`<div class="rx-p-g"><div><small>Rang</small><b>${esc(rankName(x.step))}</b></div><div><small>Record</small><b>${c.special==="steps"?fr(x.score):fr1(x.score)} <i>${esc(c.unit)}</i></b></div><div><small>Prochain</small><b>${P.nx!=null?esc(rankName(P.nx)):"Max"}</b></div></div>
+    <div class="rx-p-hd">${sig(id,o?x.tier:-1,54,o?x.div:null)}<div class="rx-p-n">${o?`« ${esc(skName(id,x.tier))} »`:"Compétence non acquise"}</div></div><div class="rx-chain">${chain}</div>
+    ${o?`<div class="rx-p-g"><div><small>Maîtrise</small><b>${DIVS[x.div]} / III</b></div><div><small>Record</small><b>${c.special==="steps"?fr(x.score):fr1(x.score)} <i>${esc(c.unit)}</i></b></div><div><small>Prochain</small><b>${P.nx!=null?(Math.floor(P.nx/3)>x.tier?"Évolution":DIVS[P.nx%3]):"Max"}</b></div></div>
       <u class="rx-p-bar"><s style="width:${P.pct.toFixed(0)}%"></s></u><div class="rx-p-t">${P.nx==null?"Maîtrise absolue":`${Math.round(P.pct)} % · ${esc(rankRem(c,x,P))}`}${nxt?`<br>Évolution : <b>« ${esc(nxt)} »</b>`:""}</div>`:`<div class="rx-p-t">${esc(c.desc||"")}</div>`}
     ${subs?`<div class="rx-p-ex">${subs}</div>`:""}<button class="rx-p-btn" onclick="rankDetail('${id}')">Tous les paliers ›</button>`;
   requestAnimationFrame(()=>pan.classList.add("on")); haptic(8); };

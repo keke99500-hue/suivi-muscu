@@ -1286,6 +1286,12 @@ body.modal-open .rx *{animation-play-state:paused!important}
 .rx-row b{display:block;font:600 14px "Outfit",sans-serif;color:#eaf6ff}.rx-row span{font:500 11px "Outfit",sans-serif;color:var(--k)}.rx-row em{font:500 12px "Outfit",sans-serif;font-style:normal;color:#9fb8cc}
 .rx-row u{grid-column:2/4;margin:6px 0 0}
 .rx-node:active,.rx-sat:active,.rx-star:active{transform:translate(-50%,-50%) scale(.95)!important}
+.sg{display:inline-grid;place-items:center;flex:none;border-radius:50%;position:relative}.sg svg{overflow:visible;display:block}
+.sg.u{filter:drop-shadow(0 0 6px var(--c))}.sg.u::after{content:"";position:absolute;inset:-4%;border-radius:50%;border:1px dashed var(--c);opacity:.6;animation:rxSpin 14s linear infinite}
+.rx-node .rx-em{border:none!important;background:none!important;overflow:visible}.rx-node.ult .rx-em{box-shadow:none}
+.rx-row{grid-template-columns:auto 1fr auto!important;gap:10px}.rx-row .sg{grid-row:1/3}
+.rx-p-hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rx-p-hd .rx-p-n{margin:0}
+@keyframes rxSpin{to{transform:rotate(360deg)}}
 /* arbre des compétences */
 .rx-web .gd{fill:none;stroke:rgba(127,212,255,.07);stroke-width:1;vector-effect:non-scaling-stroke}.rx-web .gd.d{stroke-dasharray:1 4}
 .rx-web path{fill:none;vector-effect:non-scaling-stroke}
@@ -3348,9 +3354,9 @@ function reincCircle(t,T){
 // Réincarnation : annonces originales, dans l'esprit des messages système de la série
 function annonceTxt(c,it,up,divOnly){ const n=rankName(it.to), t=Math.floor(it.to/3);
   if(isRaph()&&window.RPSK){ const k=RPSK(c.id,it.to), kf=up?RPSK(c.id,it.from):null;
-    if(!kf) return `Confirmation. ${k.k[0]} « ${k.n} » acquise. ${c.name} : ${n}.`;
+    if(!kf) return `Confirmation. ${k.k[0]} « ${k.n} » acquise. Maîtrise ${DIVS[it.to%3]}.`;
     if(kf.n!==k.n) return `Annonce. Les conditions sont remplies. « ${kf.n} » évolue en ${k.k[0].toLowerCase()} « ${k.n} » !`;
-    return `Analyse terminée. « ${k.n} » gagne en maîtrise : ${n}.`; }
+    return `Analyse terminée. « ${k.n} » gagne en maîtrise : ${DIVS[it.to%3]}.`; }
   if(isRaph()){ const f=up?Math.floor(it.from/3):-1;
     if(t===7&&f<7) return `Réponse. Toutes les conditions sont réunies. ${c.name} atteint l'apogée : ${n}. Je n'avais jamais calculé un tel potentiel.`;
     if(t===6&&f<6) return `Confirmation. Seuil légendaire franchi. ${c.name} : ${n}. Ton évolution dépasse mes prévisions.`;
@@ -3372,10 +3378,10 @@ function nextRank(){
   if(it.type==="defi") return showDefi(it);
   const c=CATS.find(x=>x.id===it.id), tTo=Math.floor(it.to/3), dTo=it.to%3, T=TIERS[tTo], up=it.from!==null;
   const tFrom=up?Math.floor(it.from/3):null, dFrom=up?it.from%3:null, divOnly=up&&tFrom===tTo;
-  S.seen[it.id]=it.to;
+  S.seen[it.id]=it.to; const RS=isRaph()&&window.RPSG, EM=(t,z,d)=>RS?RPSG(it.id,t,z,d):emblem(t,z,false,d), RN=st=>RS?RPRK(it.id,st):rankName(st);
   const pop=up?1.25:1.0;
   let parts=""; for(let i=0;i<22;i++) parts+=`<i class="rk-p" style="--a:${Math.round(i*360/22+Math.random()*10)}deg;--d:${110+Math.random()*90}px;${i%3===0?"background:#fff;":""}${i%2?"border-radius:50%;":""}"></i>`;
-  const next=it.to<(TIERS.length*3-1)?`Prochain : <b style="color:${TIERS[Math.floor((it.to+1)/3)].c}">${rankName(it.to+1)}</b> à ${fr1(stepThs(c)[it.to+1])} ${c.unit}`:"Rang maximum atteint 👑";
+  const next=it.to<(TIERS.length*3-1)?`Prochain : <b style="color:${TIERS[Math.floor((it.to+1)/3)].c}">${RN(it.to+1)}</b> à ${fr1(stepThs(c)[it.to+1])} ${c.unit}`:"Rang maximum atteint 👑";
   const RC=(S.settings.rankTheme||"classic")==="reinc";
   L.innerHTML=`<div class="rk-ov${RC?" rc-ov rc"+tTo:""}" style="--c:${T.c};--pop:${pop}s" onclick="if(this.dataset.ready)nextRank()">
     ${RC?(isRaph()?rpManifest("rk burst"):reincCircle(tTo,T)):""}<div class="rk-rays"></div><div class="rk-flash"></div>
@@ -3383,13 +3389,13 @@ function nextRank(){
     <div style="color:#fff;font-weight:800;font-size:18px;margin-top:6px;position:relative">${c.name}</div>
     ${(S.settings.rankTheme||"classic")==="reinc"?`<div class="annonce" style="--n:${annonceTxt(c,it,up,divOnly).length}">${esc(isRaph()?rpFmt(annonceTxt(c,it,up,divOnly)):annonceTxt(c,it,up,divOnly))}</div>`:({cyber:cpAnnonce,reborn:tsAnnonce}[S.settings.rankTheme]?`<div class="annonce" style="--n:${({cyber:cpAnnonce,reborn:tsAnnonce}[S.settings.rankTheme])(c,it,up,divOnly).length}">${esc(({cyber:cpAnnonce,reborn:tsAnnonce}[S.settings.rankTheme])(c,it,up,divOnly))}</div>`:"")}
     <div class="rk-stage">
-      ${up?`<div class="rk-old">${emblem(tFrom,170,false,dFrom)}</div>`:`<div class="rk-mys">${emblem(-1,150,true)}</div>`}
-      <div class="rk-new">${emblem(tTo,190,false,dTo)}</div>
+      ${up?`<div class="rk-old">${EM(tFrom,170,dFrom)}</div>`:`<div class="rk-mys">${emblem(-1,150,true)}</div>`}
+      <div class="rk-new">${EM(tTo,190,dTo)}</div>
       <div>${parts}</div>
     </div>
     <div class="rk-txt">
-      ${up?`<div class="small" style="color:#aaa;font-weight:700">${rankName(it.from)} ➜</div>`:""}
-      <div class="rk-name" style="${divOnly?"font-size:38px":""}">${rankName(it.to)}</div>
+      ${up?`<div class="small" style="color:#aaa;font-weight:700">${RN(it.from)} ➜</div>`:""}
+      <div class="rk-name" style="${divOnly?"font-size:38px":""}">${RN(it.to)}</div>
       <div class="rk-sub">${fr1(it.score)} ${c.unit}<br><span style="font-size:13px;color:#999">${next}</span></div>
     </div>
     <div class="rk-btns">${rkQueue.length?`<button class="btn sec" style="background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.15)" onclick="event.stopPropagation();skipRanks()">Tout passer</button>`:""}<button class="btn" onclick="event.stopPropagation();nextRank()">${rkQueue.length?`Suivant (${rkQueue.length})`:"Continuer"}</button></div>
