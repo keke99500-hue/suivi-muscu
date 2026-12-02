@@ -1008,20 +1008,11 @@ body.modal-open #rcWorld.cp *{animation-play-state:paused!important}
 /* =====================  THÈME D'APP REBORN · TSUNA (Flamme du Ciel)  ===================== */
 body.th-rb{--bg:#0b0610;--card:rgba(26,14,12,.86);--card2:rgba(36,20,14,.92);--line:rgba(255,138,31,.22);--txt:#fff3e6;--mut:#b9a08c;--acc:#ff8a1f;--acc-soft:rgba(255,138,31,.14);--acc-line:rgba(255,138,31,.45);--acc-ink:#ffffff;background:#0b0610;padding-bottom:calc(132px + env(safe-area-inset-bottom))}
 body.th-rb #bgLayer{display:none}
-/* décor : ciel du crépuscule, nuages, toit de l'école, braises de la Dernière Volonté */
-#rcWorld.rb{background:linear-gradient(180deg,#0e0a2a 0%,#2a1446 30%,#6a2446 52%,#d0602a 70%,#3a160e 84%,#0b0610 100%)}
-.rb-sun{position:absolute;left:50%;top:64%;width:120vmin;height:60vmin;margin-left:-60vmin;margin-top:-30vmin;background:radial-gradient(closest-side,rgba(255,190,90,.65),rgba(255,120,40,.25) 45%,transparent 72%)}
-.rb-cloud{position:absolute;height:18vmin;border-radius:50%;background:radial-gradient(closest-side,rgba(255,170,120,.28),transparent);will-change:transform;animation:rbdrift 70s linear infinite}
-.rb-cloud.a{top:18%;left:-30%;width:70vmin}.rb-cloud.b{top:34%;left:-50%;width:90vmin;animation-duration:110s;animation-delay:-40s;opacity:.7}.rb-cloud.c{top:10%;left:-40%;width:55vmin;animation-duration:90s;animation-delay:-70s;opacity:.6}
-@keyframes rbdrift{to{transform:translate3d(180vw,0,0)}}
-.rb-crest{position:absolute;left:50%;top:40%;width:86vmin;height:86vmin;margin:-43vmin 0 0 -43vmin;opacity:.12}
-.rb-crest svg{width:100%;height:100%}
-.rb-roof{position:absolute;left:0;right:0;bottom:0;height:22%}.rb-roof svg{width:100%;height:100%;display:block}
-.rb-embers i{background:radial-gradient(circle,#fff 0,#ffd27a 30%,rgba(255,120,30,.35) 55%,transparent 72%)!important}
-.rb-embers i:nth-child(3n){background:radial-gradient(circle,#fff 0,#ff9a3a 30%,rgba(255,80,20,.35) 55%,transparent 72%)!important}
-.rb-vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55))}
-body.rb-hyper #rcWorld.rb .rb-sun{background:radial-gradient(closest-side,rgba(255,200,100,.85),rgba(255,120,30,.4) 45%,transparent 74%)}
-body.rb-hyper #rcWorld.rb::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 90px rgba(255,120,20,.45)}
+/* décor sobre : nuit chaude, une seule lueur, quelques braises */
+#rcWorld.rb{background:linear-gradient(180deg,#0c0809 0%,#120a0a 60%,#1a0c08 100%)}
+.rb-glow{position:absolute;left:50%;bottom:-30vmin;width:140vmin;height:70vmin;margin-left:-70vmin;background:radial-gradient(closest-side,rgba(255,120,30,.22),transparent 75%)}
+.rb-embers i{background:radial-gradient(circle,#fff 0,#ffc070 30%,rgba(255,120,30,.3) 55%,transparent 72%)!important;opacity:.7}
+body.rb-hyper #rcWorld.rb .rb-glow{background:radial-gradient(closest-side,rgba(255,130,30,.38),transparent 75%)}
 body.modal-open #rcWorld.rb *{animation-play-state:paused!important}
 /* textes */
 .th-rb h1{font-family:"Bebas Neue",sans-serif;font-weight:400;letter-spacing:2px;color:#fff3e6;text-shadow:0 0 14px rgba(255,138,31,.6),0 2px 0 #b3400a}
@@ -1872,7 +1863,7 @@ const RANK_THEMES={
     {n:"Hilote",c:"#a89a86",c2:"#2e2a24"},{n:"Périèque",c:"#c98b4e",c2:"#4a2a10"},{n:"Éphèbe",c:"#e0a85a",c2:"#5a3a10"},{n:"Hoplite",c:"#f0b850",c2:"#5a3800"},
     {n:"Lochage",c:"#ff7a4a",c2:"#4a1000"},{n:"Polémarque",c:"#ff4040",c2:"#4a0006"},{n:"Les 300",c:"#ff2a2a",c2:"#2a0000"},{n:"Léonidas",c:"#ffc93a",c2:"#e5202e",ultime:true,fixed:true}]},
   reborn:{l:"Famiglia",d:"La mafia italienne, d'Associato à Capo dei Capi",tiers:[
-    {n:"Associato",c:"#9aa0a8",c2:"#3a3d44"},{n:"Picciotto",c:"#c8895a",c2:"#5a2e12"},{n:"Soldato",c:"#d8dee6",c2:"#5a6270"},{n:"Caporegime",c:"#6fa0d8",c2:"#163a6a"},
+    {n:"Associato",c:"#9aa0a8",c2:"#3a3d44"},{n:"Picciotto",c:"#c8895a",c2:"#5a2e12"},{n:"Soldato",c:"#d8dee6",c2:"#5a6270",fx:2},{n:"Caporegime",c:"#6fa0d8",c2:"#163a6a",fx:2},
     {n:"Consigliere",c:"#3fc07a",c2:"#0e4a2a"},{n:"Sottocapo",c:"#9a6cff",c2:"#2e0e6a"},{n:"Capo",c:"#e0313a",c2:"#5a0008"},{n:"Capo dei Capi",c:"#ffc23a",c2:"#8a5200",ultime:true,fixed:true}]},
   cyber:{l:"Cyberpunk",d:"De gonk à Silverhand",tiers:[
     {n:"Gonk",c:"#8a97a6",c2:"#252a33"},{n:"Punk",c:"#39ff88",c2:"#0a4a24"},{n:"Mercenaire",c:"#00f0ff",c2:"#04424a"},{n:"Solo",c:"#3d7bff",c2:"#0a1f66"},
@@ -1930,7 +1921,7 @@ function fxWrap(t,size,div,T,id,art,clip,pipY){
   const defs=`<defs><radialGradient id="${id}a"><stop offset="0" stop-color="${T.c}" stop-opacity=".75"/><stop offset=".55" stop-color="${T.c}" stop-opacity=".18"/><stop offset="1" stop-color="${T.c}" stop-opacity="0"/></radialGradient>
     <linearGradient id="${id}w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
     <clipPath id="${id}c"><path d="${clip}"/></clipPath><filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
-  if(t<4) return `<svg viewBox="-4 -4 108 108" width="${size}" height="${size}">${defs}${art}${pips}</svg>`;
+  if(t<(T.fx??4)) return `<svg viewBox="-4 -4 108 108" width="${size}" height="${size}">${defs}${art}${pips}</svg>`;
   // perf : tous les effets animés sont des calques HTML animés en CSS (rotation / opacité / échelle),
   // gérés par la carte graphique : plus aucun recalcul SVG à chaque image. Rendu identique à l'ancienne version SMIL.
   const vb='viewBox="-20 -20 140 140"', P=u=>((u+20)/1.4).toFixed(2)+"%";
@@ -4072,35 +4063,18 @@ function tsIgnite(ms){ window.__tsHot=Date.now()+(ms||90000); tsSync(); }
 function tsSync(){ if(!isTsuna()) return; const h=tsHyper(); document.body.classList.toggle("rb-hyper",h); const o=document.getElementById("rpOrb"); if(o&&o.dataset.h!==String(h)){ o.dataset.h=String(h); o.innerHTML=tsAvatar(); } }
 // Avatar original : moufle de laine « 27 » et petite flamme (normal) / gant noir à plaque X dans une grande flamme (hyper)
 var TS_AV={};
-// Visage original : cheveux en pics, regard ambré déterminé, flamme sur le front, col de costume (plus grande flamme en Hyper mode)
+// Silhouette noire (cheveux en pics) avec la flamme sur le front, liseré orange ; flamme plus grande en Hyper mode
 function tsAvatar(big,hyper){ const H=hyper==null?tsHyper():hyper, k=(big?"b":"s")+(H?"h":"n"); if(TS_AV[k]) return TS_AV[k];
-  const id="ts"+k, fs=H?.68:.5;
-  const spikes=(pts,fill)=>`<path d="M${pts.map(p=>p.join(",")).join(" L")}Z" fill="${fill}"/>`;
-  const hairBack=spikes([[22,58],[14,44],[22,40],[16,26],[28,28],[26,14],[38,20],[42,6],[50,16],[58,4],[62,18],[74,12],[72,26],[86,24],[80,38],[88,44],[78,58],[50,30]],`url(#${id}hb)`);
-  const bangs=spikes([[30,46],[27,56],[35,48],[38,58],[42,47],[46,55],[48,42],[52,42],[54,55],[58,47],[62,58],[65,48],[73,56],[70,46],[66,34],[50,30],[34,34]],`url(#${id}hf)`);
-  const flame=`<g transform="translate(50 51) scale(${fs*.82} ${fs}) translate(-50 -58)"><g class="ts-fl"><path d="M50,0 C61,14 74,24 70,42 C68,53 60,58 50,58 C40,58 32,53 30,42 C26,24 39,14 50,0Z" fill="url(#${id}f)"/><path d="M50,18 C57,27 63,34 60,45 C58,52 54,55 50,55 C46,55 42,52 40,45 C37,34 43,27 50,18Z" fill="url(#${id}fi)"/><path d="M50,34 C53,39 55,43 54,48 C53,52 52,53 50,53 C48,53 47,52 46,48 C45,43 47,39 50,34Z" fill="#fffbe8"/></g></g>`;
-  const eye=(x,dir)=>`<path d="M${x-8},${63+(dir>0?0:0)} Q${x},${57} ${x+8},${63} Q${x},${67} ${x-8},${63}Z" fill="#fff"/><circle cx="${x+dir*.6}" cy="63" r="3.6" fill="url(#${id}ir)"/><circle cx="${x+dir*.6}" cy="63" r="1.6" fill="#2a0e02"/><circle cx="${x+dir*.6+1.2}" cy="61.8" r=".9" fill="#fff"/><path d="M${x-8.5},${63} Q${x},${56} ${x+8.5},${62}" fill="none" stroke="#2a160c" stroke-width="1.4"/>`;
+  const id="ts"+k, fs=H?.7:.52;
+  const head="M50,96 L14,96 C16,84 28,80 38,78 L40,72 C33,67 30,59 30,52 L22,50 L28,44 L18,34 L30,34 L24,20 L36,26 L38,10 L46,22 L52,6 L56,22 L66,10 L66,26 L78,20 L72,34 L84,34 L74,44 L80,50 L70,52 C70,59 67,67 60,72 L62,78 C72,80 84,84 86,96Z";
+  const flame=`<g transform="translate(50 50) scale(${fs*.8} ${fs}) translate(-50 -58)"><g class="ts-fl"><path d="M50,0 C61,14 74,24 70,42 C68,53 60,58 50,58 C40,58 32,53 30,42 C26,24 39,14 50,0Z" fill="url(#${id}f)"/><path d="M50,18 C57,27 63,34 60,45 C58,52 54,55 50,55 C46,55 42,52 40,45 C37,34 43,27 50,18Z" fill="url(#${id}fi)"/><path d="M50,34 C53,39 55,43 54,48 C53,52 52,53 50,53 C48,53 47,52 46,48 C45,43 47,39 50,34Z" fill="#fffbe8"/></g></g>`;
   const html=`<div class="ts-av${big?" big":""}"><svg viewBox="0 0 100 100"><defs>
-      <radialGradient id="${id}bg" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#ff9a2a" stop-opacity="${H?.75:.45}"/><stop offset=".6" stop-color="#5a200a" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
-      <linearGradient id="${id}hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8763a"/><stop offset="1" stop-color="#5a2a12"/></linearGradient>
-      <linearGradient id="${id}hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8682e"/><stop offset="1" stop-color="#7a3a16"/></linearGradient>
-      <linearGradient id="${id}sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe6cc"/><stop offset="1" stop-color="#f2c49c"/></linearGradient>
-      <radialGradient id="${id}ir" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff0a8"/><stop offset=".45" stop-color="#ffa21a"/><stop offset="1" stop-color="#b3400a"/></radialGradient>
+      <radialGradient id="${id}bg" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#ff8a1f" stop-opacity="${H?.55:.3}"/><stop offset="1" stop-color="#ff8a1f" stop-opacity="0"/></radialGradient>
       <radialGradient id="${id}f" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#ff8a1f"/><stop offset="1" stop-color="#c23a0a" stop-opacity=".85"/></radialGradient>
-      <radialGradient id="${id}fi" cx=".5" cy=".75" r=".6"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#ffb347"/></radialGradient>
-      <linearGradient id="${id}su" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a32"/><stop offset="1" stop-color="#0a0a0e"/></linearGradient></defs>
-    <circle cx="50" cy="52" r="48" fill="url(#${id}bg)"/>
-    <path d="M14,100 C16,90 28,84 40,82 L50,92 L60,82 C72,84 84,90 86,100Z" fill="url(#${id}su)"/><path d="M40,82 L50,98 L60,82 L56,80 L50,88 L44,80Z" fill="#f4f6fa"/><path d="M48,88 L52,88 L53,100 L47,100Z" fill="#ff8a1f"/>
-    <path d="M44,74 L44,84 L56,84 L56,74Z" fill="#f2c49c"/>
-    ${hairBack}
-    <path d="M31,50 C31,70 40,82 50,84 C60,82 69,70 69,50 C69,42 62,36 50,36 C38,36 31,42 31,50Z" fill="url(#${id}sk)"/>
-    <path d="M31,52 C28,52 27,58 30,62 L32,62Z M69,52 C72,52 73,58 70,62 L68,62Z" fill="#f2c49c"/>
-    ${eye(41,1)}${eye(59,-1)}
-    <path d="M33,55 L47,57.5 M67,55 L53,57.5" stroke="#5a2a12" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M50,66 L48.6,71 L50.6,71.4" fill="none" stroke="#d49a74" stroke-width=".9" stroke-linecap="round"/>
-    <path d="M45.5,76 Q50,77.4 54.5,76" fill="none" stroke="#9a4a2a" stroke-width="1.3" stroke-linecap="round"/>
-    ${bangs}${flame}
-    ${H?`<path d="M14,40 L21,43 M86,40 L79,43 M10,56 L18,56 M90,56 L82,56" stroke="#ffd27a" stroke-width="1.4" stroke-linecap="round" opacity=".85"/>`:""}
+      <radialGradient id="${id}fi" cx=".5" cy=".75" r=".6"><stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#ffb347"/></radialGradient></defs>
+    <circle cx="50" cy="48" r="46" fill="url(#${id}bg)"/>
+    <path d="${head}" fill="#0a0708" stroke="#ff8a1f" stroke-width="${big?1:1.6}" stroke-linejoin="round" opacity=".98"/>
+    ${flame}
   </svg></div>`;
   return TS_AV[k]=html; }
 var tsPick=a=>a[Math.floor(Math.random()*a.length)];
@@ -4160,12 +4134,7 @@ function tsIntro(force){
   document.body.appendChild(d); haptic([60,30,30]); setTimeout(()=>{ if(d.isConnected){ d.classList.add("out"); setTimeout(()=>d.remove(),350); } },3900); }
 // Décor
 function rbWorldHtml(lite){
-  const crest=`<svg viewBox="0 0 100 100" fill="none" stroke="#ffb347" stroke-width="1.2"><path d="M50,6 L86,18 L82,58 C78,76 64,88 50,94 C36,88 22,76 18,58 L14,18Z"/><path d="M50,12 L80,22 L77,57 C74,72 62,82 50,88 C38,82 26,72 23,57 L20,22Z" stroke-width=".6"/><path d="M30,32 L70,72 M70,32 L30,72" stroke-width="3"/><path d="M50,30 C56,38 60,44 58,52 C57,57 54,60 50,60 C46,60 43,57 42,52 C40,44 44,38 50,30Z" stroke-width="1.6"/></svg>`;
-  let fence=""; for(let x=0;x<=400;x+=10) fence+=`<rect x="${x}" y="22" width="1.6" height="40" fill="#120806"/>`;
-  const roof=`<svg viewBox="0 0 400 80" preserveAspectRatio="none"><rect x="0" y="20" width="400" height="3" fill="#120806"/><rect x="0" y="40" width="400" height="2" fill="#120806"/>${fence}<rect x="0" y="60" width="400" height="20" fill="#0b0610"/><rect x="300" y="6" width="56" height="56" fill="#0b0610"/><rect x="312" y="16" width="14" height="10" fill="#ffb347" opacity=".35"/></svg>`;
-  return `<div class="rb-sun"></div><div class="rb-cloud a"></div><div class="rb-cloud b"></div>${lite?"":`<div class="rb-cloud c"></div>`}<div class="rb-crest">${crest}</div>
-   <div class="rw-mana rb-embers">${Array.from({length:lite?7:14},(_,i)=>`<i style="left:${(i*37+5)%100}%;animation-duration:${9+(i%5)*2.1}s;animation-delay:-${((i*2.7)%12).toFixed(1)}s"></i>`).join("")}</div>
-   <div class="rb-roof">${roof}</div><div class="rb-vig"></div>`; }
+  return `<div class="rb-glow"></div><div class="rw-mana rb-embers">${Array.from({length:lite?4:7},(_,i)=>`<i style="left:${(i*41+9)%100}%;animation-duration:${12+(i%4)*3}s;animation-delay:-${((i*3.7)%14).toFixed(1)}s"></i>`).join("")}</div>`; }
 // Paliers d'activité du jour
 var GAUGE_TS=[
   {min:0,n:"Dame-Tsuna",e:"😴",c:"#9aa0a8",t:["Tout le monde commence ici. L'important, c'est de se lever.","Pas encore de mouvement aujourd'hui. Un premier pas suffit.","Ta flamme attend que tu l'allumes."]},
@@ -4213,20 +4182,26 @@ function drawReborn(t,T,id){
     `<path d="M32,46 L30,30 L40,38 L50,24 L60,38 L70,30 L68,46Z" fill="url(#${id}pc)" ${ink}/><path d="M32,49 L68,49" ${ink}/><circle cx="50" cy="24" r="2.2" fill="${W}"/><circle cx="40" cy="38" r="1.6" fill="#e0313a"/><circle cx="60" cy="38" r="1.6" fill="#e0313a"/>
      <g transform="translate(50 66) scale(.5) translate(-50 -40)"><path d="M50,4 C62,20 74,30 70,48 C68,60 60,68 50,68 C40,68 32,60 30,48 C26,30 38,20 50,4Z" fill="url(#${id}fl)"/><path d="M50,30 C56,38 60,44 58,52 C57,58 54,62 50,62 C46,62 43,58 42,52 C40,44 44,38 50,30Z" fill="#fffbe8"/></g>`
   ][t];
-  const leaves=side=>Array.from({length:7},(_,i)=>{ const a=side<0?112+i*19:68-i*19, r=34.5, x=50+r*Math.cos(a*Math.PI/180), y=50+r*Math.sin(a*Math.PI/180); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.6" ry="1.9" transform="rotate(${(a+90+(side<0?25:-25)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id}lr)"/>`; }).join("");
+  const leaves=side=>Array.from({length:7},(_,i)=>{ const a=side<0?112+i*19:68-i*19, r=36, x=50+r*Math.cos(a*Math.PI/180), y=50+r*Math.sin(a*Math.PI/180); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.8" ry="2" transform="rotate(${(a+90+(side<0?25:-25)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id}lr)"/>`; }).join("");
   const laurel=t>=5?leaves(-1)+leaves(1):"";
-  const stripes=t>=2?`<g clip-path="url(#${id}in)" opacity=".16">${Array.from({length:12},(_,i)=>`<rect x="${10+i*7}" y="0" width=".9" height="100" fill="${W}"/>`).join("")}</g>`:"";
-  const art=`<defs><radialGradient id="${id}bg" cx=".5" cy=".4" r=".65"><stop offset="0" stop-color="${t>=6?"#2a1410":"#1c1618"}"/><stop offset="1" stop-color="#060405"/></radialGradient>
-      <linearGradient id="${id}rm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t>=7?"#fff3c0":"#f4f6fa"}"/><stop offset=".5" stop-color="${t>=7?"#e0a020":t>=4?"#b8c0cc":"#9a7a5a"}"/><stop offset="1" stop-color="${t>=7?"#7a4a00":"#3a3238"}"/></linearGradient>
+  const O=k=>{ const q=v=>(50+(v-50)*k).toFixed(2); return `M${q(30)},${q(4)} L${q(70)},${q(4)} L${q(96)},${q(30)} L${q(96)},${q(70)} L${q(70)},${q(96)} L${q(30)},${q(96)} L${q(4)},${q(70)} L${q(4)},${q(30)}Z`; };
+  const nR=16+t*2, rays=Array.from({length:nR},(_,i)=>{ const a1=(i/nR)*2*Math.PI, a2=a1+Math.PI/nR*.9; return `<path d="M50,50 L${(50+60*Math.cos(a1)).toFixed(1)},${(50+60*Math.sin(a1)).toFixed(1)} L${(50+60*Math.cos(a2)).toFixed(1)},${(50+60*Math.sin(a2)).toFixed(1)}Z" fill="${t>=4?"#ffc23a":c}" opacity="${i%2?.05:.12+t*.012}"/>`; }).join("");
+  const steps=[[30,4,-1,1],[70,4,1,1],[96,30,1,1],[96,70,1,-1],[70,96,1,-1],[30,96,-1,-1],[4,70,-1,-1],[4,30,-1,1]].filter((_,i)=>t>=2||i%2).map(([x,y])=>`<rect x="${x-1.8}" y="${y-1.8}" width="3.6" height="3.6" transform="rotate(45 ${x} ${y})" fill="url(#${id}rm)" stroke="#140a08" stroke-width=".5"/>`).join("");
+  const fan=t>=3?`<g transform="translate(50 9)"><path d="M-12,4 A12,12 0 0 1 12,4Z" fill="url(#${id}rm)" stroke="#140a08" stroke-width=".6"/>${[-60,-30,0,30,60].map(a=>`<line x1="0" y1="4" x2="${(11*Math.sin(a*Math.PI/180)).toFixed(1)}" y2="${(4-11*Math.cos(a*Math.PI/180)).toFixed(1)}" stroke="#140a08" stroke-width=".6"/>`).join("")}<circle cx="0" cy="4" r="1.6" fill="${c}"/></g>`:"";
+  const stripes=`<g clip-path="url(#${id}in)" opacity="${t>=2?.14:.08}">${Array.from({length:14},(_,i)=>`<rect x="${8+i*6.5}" y="0" width=".8" height="100" fill="${W}"/>`).join("")}</g>`;
+  const art=`<defs><radialGradient id="${id}bg" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="${t>=6?"#3a1a10":t>=4?"#241614":"#1a1416"}"/><stop offset="1" stop-color="#050304"/></radialGradient>
+      <linearGradient id="${id}rm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t>=6?"#fff3c0":t>=3?"#f4f6fa":"#f0d8b8"}"/><stop offset=".5" stop-color="${t>=6?"#e0a020":t>=3?"#a8b0bc":"#a8743a"}"/><stop offset="1" stop-color="${t>=6?"#6a3a00":t>=3?"#3a3f48":"#4a2a10"}"/></linearGradient>
       <linearGradient id="${id}pc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${W}"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${T.c2||c}"/></linearGradient>
       <linearGradient id="${id}lr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c0"/><stop offset="1" stop-color="#c88a10"/></linearGradient>
       <radialGradient id="${id}fl" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#ff8a1f"/><stop offset="1" stop-color="#c23a0a"/></radialGradient>
-      <radialGradient id="${id}gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${c}" stop-opacity="${.15+t*.05}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
-      <clipPath id="${id}in"><circle cx="50" cy="50" r="40"/></clipPath></defs>
-    <circle cx="50" cy="50" r="46" fill="url(#${id}bg)"/>${stripes}<circle cx="50" cy="50" r="40" fill="url(#${id}gl)"/>
-    <circle cx="50" cy="50" r="44" fill="none" stroke="url(#${id}rm)" stroke-width="4"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="${c}" stroke-width="${t>=4?1.1:.6}" opacity=".85"/>
-    ${laurel}${P}`;
-  return {art,clip:CIRC,pipY:88}; }
+      <radialGradient id="${id}gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${c}" stop-opacity="${.18+t*.06}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+      <clipPath id="${id}in"><path d="${O(.86)}"/></clipPath></defs>
+    <path d="${O(1)}" fill="url(#${id}bg)"/><g clip-path="url(#${id}in)">${rays}</g>${stripes}<path d="${O(.86)}" fill="url(#${id}gl)"/>
+    <path d="${O(1)}" fill="none" stroke="url(#${id}rm)" stroke-width="${t>=4?4.4:3.4}" stroke-linejoin="miter"/>
+    <path d="${O(.86)}" fill="none" stroke="${c}" stroke-width="${t>=4?1.2:.7}" opacity=".9"/>${t>=4?`<path d="${O(.79)}" fill="none" stroke="url(#${id}rm)" stroke-width=".6" opacity=".8"/>`:""}
+    ${steps}${fan}${laurel}<g transform="translate(50 52) scale(1.12) translate(-50 -52)">${P}</g>`;
+  return {art,clip:CYB,pipY:84}; }
+
 function packTsuna(){ return {
   id:"t", key:"tsuna", name:"TSUNA", title:"Tsuna", aria:"Parler à Tsuna", cls:"th-rb", world:"rb", worldHtml:rbWorldHtml, trans:"rb-trans", burst:"rb-burst",
   avatar:(big)=>tsAvatar(big), line:tsLine, answer:tsAnswer, Q:TS_Q, setLines:tsSetLines, rest:TS_REST, voice:TS_VOICE, lore:TS_LORE, gauge:()=>GAUGE_TS, gaugeIcon:tsGaugeIcon, annonce:tsAnnonce,
