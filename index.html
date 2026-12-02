@@ -1117,6 +1117,19 @@ body.rb-hyper #rpBubble{border-color:#ffb347;box-shadow:0 0 24px rgba(255,140,30
 body.modal-open #app .cflip{animation-play-state:paused}
 .sheet>.mx{position:sticky;top:-6px;float:right;z-index:5;width:40px;height:40px;margin:-8px -6px 0 8px;border-radius:50%;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:18px;display:grid;place-items:center}
 .dchip{padding:2px 8px;border-radius:99px;background:var(--acc-soft);border:1px solid var(--acc-line);color:var(--txt);font-size:12px;font-weight:700}
+/* refonte 2 : sobre, fenêtres du Système */
+#rcWorld.rp{background:radial-gradient(120% 80% at 50% 30%,#0b2230 0%,#05111a 50%,#02070b 100%)!important}
+.rp-glow{background:radial-gradient(closest-side at 50% 38%,rgba(255,200,110,.16),transparent 60%)!important}
+.rp-big{opacity:.09!important}
+.th-raph .card,.th-raph .rkh,.th-raph .defi-card,.th-raph .wk-card,.th-raph .coop,.th-raph .rkn,.th-raph .lb-row.me{border-radius:10px!important;border:1px solid rgba(140,220,255,.22)!important;box-shadow:0 0 0 1px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)!important;
+  background:linear-gradient(90deg,transparent,rgba(160,230,255,.55),transparent) top center/60% 1px no-repeat,linear-gradient(#ffd77a,#ffd77a) top left/10px 1.5px no-repeat,linear-gradient(#ffd77a,#ffd77a) top left/1.5px 10px no-repeat,linear-gradient(180deg,rgba(14,32,46,.88),rgba(6,14,22,.92))!important}
+.th-raph h2{color:#cfeeff!important;text-shadow:none!important;letter-spacing:.5px}
+.th-raph h2::after{background:linear-gradient(90deg,rgba(160,230,255,.6),transparent)!important}
+.th-raph .toast{border-radius:8px;background:linear-gradient(180deg,#0e2636,#071420)!important;border:1px solid rgba(140,220,255,.5)!important;box-shadow:0 0 24px rgba(80,180,255,.25)!important;color:#e8f6ff!important}
+.th-raph .toast::before{color:#ffd77a!important}
+.th-raph .annonce,.th-raph #rpBubble,.th-raph .rp-ans,.th-raph .rp-rep{background:linear-gradient(180deg,rgba(14,38,54,.96),rgba(6,16,26,.97))!important;border:1px solid rgba(140,220,255,.45)!important;border-radius:8px!important;box-shadow:0 0 22px rgba(80,180,255,.2)!important;color:#e8f6ff!important}
+.th-raph #rpBubble b,.th-raph .rp-rep-t{color:#9fdcff!important;letter-spacing:2px}
+.th-raph .rc-skill{background:linear-gradient(180deg,rgba(14,38,54,.97),rgba(6,16,26,.98))!important;border-color:rgba(140,220,255,.6)!important}
 </style>
 </head>
 <body>
@@ -4441,11 +4454,7 @@ function rpIntro(force){
   d.innerHTML=`${rpManifest("burst")}<div class="rp-intro-t"><b>RAPHAËL</b><span>Seigneur de la Sagesse</span><p>《Avis》 ${h<12?"Bonjour.":h<18?"Je suis là.":"Bonsoir."} Analyse de ton corps terminée. Je suis à ton service.</p></div>`;
   document.body.appendChild(d); haptic([20,40,60]); setTimeout(()=>{ if(d.isConnected){ d.classList.add("out"); setTimeout(()=>d.remove(),400); } },3600); }
 function rpWorldHtml(lite){
-  const G=["ANALYSE · 0,0031 s","PENSÉE ACCÉLÉRÉE ×1000","Σ ( m · Δv² )","CORPS : 87 %","λ = 0,618","∴ CONFIRMÉ","PRÉDICTION ▸ +2,5 kg","MANA ▸ STABLE","∞ → 1"];
-  const n=lite?4:8;
-  return `<div class="rp-glow"></div><div class="rp-bokeh"></div><div class="rp-beams"></div><div class="rp-cols l">◇ ANALYSE 0x00 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x01 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x02 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · </div><div class="rp-cols r">◇ ANALYSE 0x00 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x01 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · ◇ ANALYSE 0x02 · PENSÉE ACCÉLÉRÉE · RAPHAËL · CONFIRMÉ · </div><div class="rp-halo"></div>${lite?`<div class="rp-big">${rpSigil(true)}</div>`:`<div class="rp-big">${rpManifest("bg")}</div>`}
-   <div class="rp-glyphs">${Array.from({length:n},(_,i)=>`<i style="left:${(i*41+7)%88}%;animation-duration:${22+(i%4)*5}s;animation-delay:-${(i*4.3).toFixed(1)}s">${G[i%G.length]}</i>`).join("")}</div>
-   <div class="rw-mana rp-motes">${Array.from({length:lite?8:16},(_,i)=>`<i style="left:${(i*29+11)%100}%;animation-duration:${12+(i%5)*2.6}s;animation-delay:-${((i*3.1)%14).toFixed(1)}s"></i>`).join("")}</div><div class="rw-vignette"></div>`; }
+  return `<div class="rp-glow"></div><div class="rp-big">${rpSigil(true)}</div><div class="rw-mana rp-motes">${Array.from({length:lite?5:9},(_,i)=>`<i style="left:${(i*29+11)%100}%;animation-duration:${14+(i%5)*2.6}s;animation-delay:-${((i*3.1)%14).toFixed(1)}s"></i>`).join("")}</div>`; }
 // Cyberpunk : décor Night City (ville, néons, pluie). Construit une fois ; seuls la pluie et les néons s'animent (composité)
 function cpWorldHtml(lite){
   let seed=7; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
@@ -4503,6 +4512,7 @@ function rpLine(where){
   const d=rpDaysSince(), h=new Date().getHours();
   if(where==="hello"){ const hi=h<6?"Il est tard. Le repos fait aussi partie de l'entraînement.":h<12?"Bonjour. Analyse du jour prête.":h<18?"Je suis là. Analyse en cours.":"Bonsoir. Récapitulatif disponible.";
     return d==null?`${hi} Aucune donnée de combat pour l'instant : je propose une première séance.`:d===0?`${hi} Séance du jour confirmée. Pense à tes protéines.`:d>=4?`${hi} Avis : ${d} jours sans entraînement.`:`${hi} Touche-moi si tu as une question.`; }
+  if(where!=="hello"&&Math.random()<.35){ const X={home:["Avis. Le canapé a gagné hier. Aujourd'hui, je recommande une revanche.","Réponse. Probabilité que tu t'entraînes aujourd'hui : en hausse. Ne me fais pas mentir.","Confirmation. Ton corps est prêt. Ta motivation, je l'analyse encore."],seance:["Avis. Je surveille ta posture. Oui, même celle-là.","Réponse. Une série de plus ne t'a jamais tué. Je l'ai vérifié."],rangs:["Analyse terminée. Ton rang global est honnête. Améliorable, mais honnête.","Avis. Les rangs ne montent pas en les regardant. J'ai testé."],prog:["Réponse. Les courbes ne mentent pas. Toi, parfois."],nutri:["Avis. Les protéines ne se mangent pas en pensée. Malheureusement."]}[where]; if(X) return rpPick(X); }
   if(where==="home"){ if(d==null) return "Réponse. Aucune séance enregistrée. Mon analyse commence dès ta première série.";
     if(d>=4) return `Avis. ${d} jours sans entraînement. Ta progression ralentit : je recommande une séance aujourd'hui.`;
     if(d===0) return rpPick(["Confirmation. Séance du jour enregistrée. Récupération recommandée.","Analyse terminée. Tu as fait ta part aujourd'hui."]);
