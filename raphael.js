@@ -82,34 +82,49 @@ function home(){
   <section class="rx-xp" onclick="go('rangs')"><div class="rx-label"><span>Niveau ${lv.L}</span><span class="mut">${fr(lv.into)} / ${fr(lv.need)} XP</span></div><div class="rx-stream"><i style="width:${(lv.into/lv.need*100).toFixed(1)}%"></i></div></section>
   </div>`; }
 
-/* ------------------------------ RANGS : la Constellation ------------------------------ */
+/* ------------------------------ RANGS : le Réseau des compétences ------------------------------ */
+let rxPos={};
 function rangs(){
   const r=allRanks(), g=globalRank(r), cats=topCats(), n=cats.length;
   const seg=`<div class="seg" style="margin-bottom:14px"><button class="on" onclick="rangsSeg='moi';animateNext=true;render()">Mes rangs</button><button onclick="rangsSeg='defis';animateNext=true;render()">Défis</button><button onclick="rangsSeg='potes';animateNext=true;render();loadPotes(true)">Potes</button></div>`;
   const gT=g.step>=0?TIERS[g.tier]:null, frac=g.step>=0&&g.step<TIERS.length*3-1?(g.avg-g.step):1;
-  const pos=cats.map((c,i)=>{ const ring=i%2?33:44, a=-90+i*360/n+(i%2?8:0); const [x,y]=pol(ring,a); return {c,x:50+x,y:50+y*1.08}; });
-  const lines=pos.map(p=>{ const x=r[p.c.id]; return `<line class="${x.step>=0?"on":""}" x1="50%" y1="50%" x2="${p.x.toFixed(1)}%" y2="${p.y.toFixed(1)}%" style="${x.step>=0?`stroke:${TIERS[x.tier].c}`:""}"/>`; }).join("")
-    +pos.map((p,i)=>{ const q=pos[(i+2)%n]; return `<line class="w" x1="${p.x.toFixed(1)}%" y1="${p.y.toFixed(1)}%" x2="${q.x.toFixed(1)}%" y2="${q.y.toFixed(1)}%"/>`; }).join("");
-  const stars=pos.map((p,i)=>{ const x=r[p.c.id], on=x.step>=0, T=on?TIERS[x.tier]:null;
-    return `<button class="rx-star ${on?"on":""}" style="--x:${p.x.toFixed(1)}%;--y:${p.y.toFixed(1)}%;--i:${i};--c:${on?T.c:"#5a6a7a"}" onclick="rankDetail('${p.c.id}')">
-      <span class="rx-em">${on?emblem(x.tier,34,false,x.div):`<i class="rx-dot"></i>`}</span><b>${esc(p.c.name)}</b><small style="color:${on?SK_CLS[skClass(x.tier)][1]:"#5a6a7a"}">${on?esc(skName(p.c.id,x.tier)):"Non acquise"}</small></button>`; }).join("");
-  const book=cats.map((c,i)=>{ const x=r[c.id]; if(x.step<0) return ""; const k=SK_CLS[skClass(x.tier)], P=rankProg(c,x), nxt=P.nx!=null&&skClass(Math.floor(P.nx/3))>skClass(x.tier)?skName(c.id,Math.floor(P.nx/3)):null;
-    return `<button class="rx-skill k${skClass(x.tier)}" style="--k:${k[1]};--i:${i}" onclick="rankDetail('${c.id}')"><div class="rx-sk-h"><span>${k[0]}</span><em>${esc(c.name)} · ${esc(rankName(x.step))}</em></div><b>« ${esc(skName(c.id,x.tier))} »</b>
-      <div class="rx-evo-bar"><i style="width:${P.pct.toFixed(0)}%;background:var(--k)"></i></div><small>${P.nx==null?"Maîtrise absolue":nxt?`Évolution vers « ${esc(nxt)} » : ${Math.round(P.pct)} %`:`${Math.round(P.pct)} % vers ${esc(rankName(P.nx))}`}</small></button>`; }).join("");
-  const pul=pos.filter(p=>r[p.c.id].step>=0).map((p,i)=>`<i style="--x:${(p.x-50).toFixed(1)}%;--y:${(p.y-50).toFixed(1)}%;--c:${TIERS[r[p.c.id].tier].c};animation-delay:-${(i*.55).toFixed(2)}s"></i>`).join("");
-  const next=CATS.filter(c=>!c.composite&&!c.special&&r[c.id].has).map(c=>({c,x:r[c.id],P:rankProg(c,r[c.id])})).filter(o=>o.P.nx!=null).sort((a,b)=>b.P.pct-a.P.pct).slice(0,3);
-  const nx=next.map((o,i)=>`<button class="rx-evo" style="--i:${i};--c:${TIERS[Math.floor(o.P.nx/3)].c}" onclick="rankDetail('${o.c.id}')"><div><b>${esc(o.c.name)}</b><span>${esc(rankName(o.x.step))} → <em>${esc(rankName(o.P.nx))}</em></span></div><div class="rx-evo-bar"><i style="width:${o.P.pct.toFixed(0)}%"></i></div><small>${Math.round(o.P.pct)} % · ${esc(rankRem(o.c,o.x,o.P))}</small></button>`).join("");
+  rxPos={}; const pos=cats.map((c,i)=>{ const [x,y]=pol(39,-90+i*360/n); const p={c,x:50+x,y:50+y}; rxPos[c.id]=p; return p; });
+  const on=p=>r[p.c.id].step>=0;
+  const lines=pos.map((p,i)=>{ const q=pos[(i+1)%n]; return `<line class="rim${on(p)&&on(q)?" lit":""}" x1="${p.x.toFixed(2)}" y1="${p.y.toFixed(2)}" x2="${q.x.toFixed(2)}" y2="${q.y.toFixed(2)}"/>`; }).join("")
+    +pos.filter(on).map(p=>`<line class="spoke" style="stroke:${SK_CLS[skClass(r[p.c.id].tier)][1]}" x1="50" y1="50" x2="${p.x.toFixed(2)}" y2="${p.y.toFixed(2)}"/>`).join("");
+  const nodes=pos.map((p,i)=>{ const x=r[p.c.id], o=x.step>=0, k=o?SK_CLS[skClass(x.tier)]:null;
+    return `<button class="rx-node ${o?"on":""}" data-id="${p.c.id}" style="--x:${p.x.toFixed(2)}%;--y:${p.y.toFixed(2)}%;--k:${o?k[1]:"#4a5a6a"};--i:${i}" onclick="rxZoom('${p.c.id}')">
+      <span class="rx-em">${o?emblem(x.tier,30,false,x.div):""}</span><b>${esc(p.c.name)}</b><small>${o?esc(skName(p.c.id,x.tier)):"Non acquise"}</small></button>`; }).join("");
+  const book=cats.filter(c=>r[c.id].step>=0).sort((a,b)=>r[b.id].step-r[a.id].step).map(c=>{ const x=r[c.id], k=SK_CLS[skClass(x.tier)], P=rankProg(c,x);
+    return `<button class="rx-row" style="--k:${k[1]}" onclick="rxZoom('${c.id}');window.scrollTo({top:0,behavior:'smooth'})"><i></i><div><b>${esc(skName(c.id,x.tier))}</b><span>${k[0]} · ${esc(c.name)}</span></div><em>${esc(rankName(x.step))}</em><u><s style="width:${P.pct.toFixed(0)}%"></s></u></button>`; }).join("");
   return `<div class="rx">${header("Rangs")}${seg}
-  <section class="rx-const">
-    <div class="rx-label"><span>Compétences</span><span class="mut">${g.n}/${n} acquises</span></div>
-    <div class="rx-sky"><svg class="rx-links c">${lines}</svg><div class="rx-pulses c">${pul}</div>
-      <div class="rx-gcore">${core(gT?`<text y="-4" class="rx-tn" fill="${gT.c}">${esc(rankName(g.step))}</text><text y="16" class="rx-sc">${fr(g.power)} pts</text>`:`<text y="6" class="rx-tn" fill="#8aa6b8">Non classé</text>`,frac,gT?gT.c:"#8aa6b8")}</div>
-      ${stars}</div>
-    <div class="rx-next">${g.step>=0&&g.step<TIERS.length*3-1?`Maîtrise globale : <b>${Math.round(frac*100)} %</b> vers <b style="color:${TIERS[Math.floor((g.step+1)/3)].c}">${esc(rankName(g.step+1))}</b>`:"Touche une compétence pour voir ses paliers"}</div>
+  <section class="rx-net">
+    <div class="rx-label"><span>Réseau des compétences</span><span class="mut">${g.n}/${n} acquises</span></div>
+    <div class="rx-sky" id="rxSky"><div class="rx-zoom" id="rxZoom">
+      <svg class="rx-web" viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>
+      <div class="rx-gcore">${core(gT?`<text y="-2" class="rx-tn" fill="${gT.c}">${esc(rankName(g.step))}</text><text y="18" class="rx-sc">${fr(g.power)} pts</text>`:`<text y="6" class="rx-tn" fill="#8aa6b8">Non classé</text>`,frac,gT?gT.c:"#8aa6b8")}</div>
+      ${nodes}</div>
+      <div class="rx-panel" id="rxPanel"></div></div>
+    <div class="rx-next">${g.step>=0&&g.step<TIERS.length*3-1?`Maîtrise globale : <b>${Math.round(frac*100)} %</b> vers <b style="color:${TIERS[Math.floor((g.step+1)/3)].c}">${esc(rankName(g.step+1))}</b>`:""} · touche une compétence</div>
   </section>
-  ${book?`<section><div class="rx-label"><span>Grimoire des compétences</span><span class="mut">touche pour les paliers</span></div><div class="rx-book">${book}</div></section>`:""}
-  ${typeof xpCard==="function"?xpCard(false):""}
-  </div>`; }
+  ${book?`<section><div class="rx-label"><span>Grimoire</span></div><div class="rx-book">${book}</div></section>`:""}
+  ${typeof xpCard==="function"?xpCard(false):""}</div>`; }
+// zoom sur une compétence du réseau + fiche de détail
+window.rxZoom=function(id){ const p=rxPos[id], z=document.getElementById("rxZoom"), pan=document.getElementById("rxPanel"), sky=document.getElementById("rxSky"); if(!p||!z) return;
+  const c=CATS.find(k=>k.id===id), x=allRanks()[id], o=x.step>=0, P=o?rankProg(c,x):null, k=o?SK_CLS[skClass(x.tier)]:["Non acquise","#6f8ea4"];
+  const nxt=o&&P.nx!=null&&skClass(Math.floor(P.nx/3))>skClass(x.tier)?skName(id,Math.floor(P.nx/3)):null;
+  z.style.transform=`scale(2.1) translate(${(50-p.x).toFixed(2)}%,${(50-p.y-12).toFixed(2)}%)`; sky.classList.add("zoomed");
+  z.querySelectorAll(".rx-node").forEach(n=>n.classList.toggle("sel",n.dataset.id===id));
+  const ex=(c.src||[]).slice(0,4).map(s=>`<span>${esc(s[0])}</span>`).join("");
+  pan.style.setProperty("--k",k[1]);
+  pan.innerHTML=`<button class="rx-x" onclick="rxUnzoom()">✕</button><div class="rx-p-k">${k[0]} · ${esc(c.name)}</div>
+    <div class="rx-p-n">${o?`« ${esc(skName(id,x.tier))} »`:"Compétence non acquise"}</div>
+    ${o?`<div class="rx-p-g"><div><small>Rang</small><b>${esc(rankName(x.step))}</b></div><div><small>Record</small><b>${c.special==="steps"?fr(x.score):fr1(x.score)} <i>${esc(c.unit)}</i></b></div><div><small>Prochain</small><b>${P.nx!=null?esc(rankName(P.nx)):"Max"}</b></div></div>
+      <u class="rx-p-bar"><s style="width:${P.pct.toFixed(0)}%"></s></u><div class="rx-p-t">${P.nx==null?"Maîtrise absolue":`${Math.round(P.pct)} % · ${esc(rankRem(c,x,P))}`}${nxt?`<br>Prochaine évolution : <b>« ${esc(nxt)} »</b>`:""}</div>`:`<div class="rx-p-t">${esc(c.desc||"")}</div>`}
+    ${ex?`<div class="rx-p-ex">${ex}</div>`:""}<button class="rx-p-btn" onclick="rankDetail('${id}')">Tous les paliers ›</button>`;
+  requestAnimationFrame(()=>pan.classList.add("on")); haptic(8); };
+window.rxUnzoom=function(){ const z=document.getElementById("rxZoom"), pan=document.getElementById("rxPanel"), sky=document.getElementById("rxSky"); if(!z) return;
+  z.style.transform=""; sky.classList.remove("zoomed"); pan.classList.remove("on"); z.querySelectorAll(".rx-node.sel").forEach(n=>n.classList.remove("sel")); };
 
 window.RPV={home,rangs};
 if(typeof render==="function") render();
