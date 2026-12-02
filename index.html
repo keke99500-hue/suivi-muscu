@@ -1109,6 +1109,12 @@ body.rb-hyper #rpBubble{border-color:#ffb347;box-shadow:0 0 24px rgba(255,140,30
 .rc-tile.ts .ts-av{inset:auto auto auto 12px;top:50%;width:72px;height:72px;margin-top:-36px}
 .rc-tile.ts.on{box-shadow:0 0 22px rgba(255,120,30,.45)}
 .reduce .rb-cloud,.reduce .ts-fl,.reduce .rb-trans,.reduce .rb-intro{animation:none!important}.reduce .rb-intro{display:none}
+.cflip{position:relative;display:inline-block;flex:none;vertical-align:middle;transform-style:preserve-3d;will-change:transform;animation:cflip 7s cubic-bezier(.45,0,.25,1) infinite}
+.cf-f,.cf-b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.cf-b{transform:rotateY(180deg)}.cf-b svg{filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+@keyframes cflip{0%,74%{transform:perspective(700px) rotateY(0)}87%{transform:perspective(700px) rotateY(180deg)}100%{transform:perspective(700px) rotateY(360deg)}}
+.reduce .cflip,.offscreen .cflip,.cflip.offscreen{animation-play-state:paused}.reduce .cflip{animation:none}
+body.modal-open #app .cflip{animation-play-state:paused}
 </style>
 </head>
 <body>
@@ -1904,7 +1910,21 @@ function ultimeFX(id,T){
 }
 // Petits emblèmes (cartes, listes, classement) : version figée, sans animation SVG — gros gain de batterie
 const stillSVG=h=>h.replace(/<animate(Transform|Motion)?\b[^>]*\/>/g,"");
-function emblem(t,size,mys,div,shapeKey,themeKey){ const h=emblemRaw(t,size,mys,div,shapeKey,themeKey); return size<26?stillSVG(h).replace('class="emb','class="emb still'):h; }
+function emblem(t,size,mys,div,shapeKey,themeKey){ const h=emblemRaw(t,size,mys,div,shapeKey,themeKey);
+  if(size<26) return stillSVG(h).replace('class="emb','class="emb still');
+  if((themeKey||S.settings.rankTheme)==="reborn"&&t>=0&&!mys&&size>=60) return cardFlip(t,size,h);
+  return h; }
+// Thème Famiglia : la carte tourne sur elle-même de temps en temps et montre son dos
+function cardFlip(t,size,front){ const T=RANK_THEMES.reborn.tiers[t], fx=t>=(T.fx??4), sz=Math.round(size*(T.ultime?1.3:1.2));
+  const W=fx?sz*.5:size*70/108, H=fx?sz*.7:size*98/108, m=t>=6?["#fff6d0","#ffcf4a","#b87a10"]:t>=3?["#ffffff","#c8d0da","#7a828e"]:["#f6dcbc","#c8925a","#7a4a1c"], k="cb"+(++embN);
+  const back=`<svg viewBox="0 0 70 98" width="${W.toFixed(1)}" height="${H.toFixed(1)}"><defs><linearGradient id="${k}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m[0]}"/><stop offset=".5" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[2]}"/></linearGradient>
+     <pattern id="${k}p" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#5a0a12"/><path d="M3.5,.6 L6.4,3.5 L3.5,6.4 L.6,3.5Z" fill="none" stroke="${m[1]}" stroke-width=".5" opacity=".55"/></pattern></defs>
+     <rect x=".5" y=".5" width="69" height="97" rx="6" fill="url(#${k}m)"/><rect x="4" y="4" width="62" height="90" rx="3.5" fill="url(#${k}p)" stroke="url(#${k}m)" stroke-width="1"/>
+     <rect x="8" y="8" width="54" height="82" rx="2" fill="none" stroke="url(#${k}m)" stroke-width=".5" opacity=".8"/>
+     <path d="M35,30 L49,49 L35,68 L21,49Z" fill="#140a08" stroke="url(#${k}m)" stroke-width="1.2"/>
+     <path d="M35,37 C40,43 43,47 42,52 C41,56 38,58 35,58 C32,58 29,56 28,52 C27,47 30,43 35,37Z" fill="#ff8a1f"/><path d="M35,46 C37,49 38,51 37,54 C36.5,56 36,56.5 35,56.5 C34,56.5 33.5,56 33,54 C32,51 33,49 35,46Z" fill="#fff3c0"/>
+     <text x="35" y="22" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="7" fill="url(#${k}m)">Famiglia</text><text x="35" y="81" text-anchor="middle" font-family="Georgia,serif" font-size="6" fill="url(#${k}m)">✦ ✦ ✦</text></svg>`;
+  return `<span class="cflip" style="width:${size}px;height:${size}px;animation-delay:-${(t*.9).toFixed(1)}s"><span class="cf-f">${front}</span><span class="cf-b">${back}</span></span>`; }
 function emblemRaw(t,size,mys,div,shapeKey,themeKey){
   const key=themeKey||S.settings.rankTheme||"classic";
   if(key==="classic"||t<0||mys) return classicEmblem(t,size,mys,div,key==="classic"?shapeKey:"medal");
@@ -4183,13 +4203,15 @@ function drawReborn(t,T,id){
      <g transform="translate(50 66) scale(.5) translate(-50 -40)"><path d="M50,4 C62,20 74,30 70,48 C68,60 60,68 50,68 C40,68 32,60 30,48 C26,30 38,20 50,4Z" fill="url(#${id}fl)"/><path d="M50,30 C56,38 60,44 58,52 C57,58 54,62 50,62 C46,62 43,58 42,52 C40,44 44,38 50,30Z" fill="#fffbe8"/></g>`
   ][t];
   // pictos en gravure (contour métal, fond hachuré) plutôt qu'en aplats colorés
-  const PG=P.split(`stroke="${c}"`).join(`stroke="url(#${id}go)"`).split(`fill="${W}"`).join(`fill="url(#${id}go)"`).split(`stroke="${W}"`).join(`stroke="url(#${id}go)"`).replace(/fill="#2e7a40"/g,`fill="url(#${id}pc)" stroke="url(#${id}go)" stroke-width="1"`).replace(/fill="#3a2010"/g,`fill="url(#${id}pc)"`).replace(/fill="#e0313a"/g,`fill="${c}"`).replace(/stroke-width="2\.4"/g,'stroke-width="2.9"').replace(/stroke-width="\.9" fill="none" opacity="\.8"/g,'stroke-width="1.3" fill="none" opacity="1"').replace(/stroke="#140a08" stroke-width="3\.4"/g,'stroke="url(#${id}mt)" stroke-width="3"');
+  const PG=P.split(`stroke="${c}"`).join(`stroke="url(#${id}mt)"`).split(`fill="${W}"`).join(`fill="url(#${id}mt)"`).split(`stroke="${W}"`).join(`stroke="url(#${id}mt)"`).replace(/fill="#2e7a40"/g,`fill="url(#${id}pc)" stroke="url(#${id}mt)" stroke-width="1"`).replace(/fill="#3a2010"/g,`fill="url(#${id}pc)"`).replace(/fill="#e0313a"/g,`fill="${c}"`).replace(/stroke-width="2\.4"/g,'stroke-width="2.9"').replace(/stroke-width="\.9" fill="none" opacity="\.8"/g,'stroke-width="1.3" fill="none" opacity="1"').replace(/stroke="#140a08" stroke-width="3\.4"/g,'stroke="url(#${id}mt)" stroke-width="3"');
   // ---- Carte napolitaine de luxe ----
   const M=t>=6?["#fff6d0","#ffcf4a","#b87a10","#ffe08a","#5a3000"]:t>=3?["#ffffff","#c8d0da","#7a828e","#e8ecf2","#2e333a"]:["#f6dcbc","#c8925a","#7a4a1c","#e0b080","#3a1e08"];
   const CARD="M21,1 L79,1 Q85,1 85,7 L85,93 Q85,99 79,99 L21,99 Q15,99 15,93 L15,7 Q15,1 21,1Z";
   const IN="M22,6 L78,6 Q80,6 80,8 L80,92 Q80,94 78,94 L22,94 Q20,94 20,92 L20,8 Q20,6 22,6Z";
   const curl=(x,y,sx,sy)=>`<g transform="translate(${x} ${y}) scale(${sx} ${sy})"><path d="M0,0 L9,0 M0,0 L0,9 M2,2 C6,2 7,5 5,7 C3,8 2,6 3.5,5.2" fill="none" stroke="url(#${id}mt)" stroke-width="1.1" stroke-linecap="round"/><circle cx="0" cy="0" r="1.4" fill="url(#${id}mt)"/></g>`;
   const roman=["I","II","III","IV","V","VI","VII","VIII"][t];
+  const CV=["7","8","9","10","V","D","R","A"][t], CS=["♣","♦","♠","♥","♣","♦","♠","♥"][t], red=CS==="♦"||CS==="♥", sc=red?"#e8323c":`url(#${id}mt)`;
+  const idx=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><text x="0" y="0" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="${CV.length>1?7:8.6}" fill="${sc}" stroke="#140a08" stroke-width=".35">${CV}</text><text x="0" y="6.6" text-anchor="middle" font-family="Georgia,serif" font-size="6.4" fill="${sc}" stroke="#140a08" stroke-width=".3">${CS}</text></g>`;
   const nR=24, rays=Array.from({length:nR},(_,i)=>{ const a1=(i/nR)*2*Math.PI, a2=a1+Math.PI/nR*.85; return `<path d="M50,46 L${(50+70*Math.cos(a1)).toFixed(1)},${(46+70*Math.sin(a1)).toFixed(1)} L${(50+70*Math.cos(a2)).toFixed(1)},${(46+70*Math.sin(a2)).toFixed(1)}Z" fill="${t>=6?"#ffd27a":c}" opacity="${i%2?.05:.16+t*.015}"/>`; }).join("");
   const damask=`<pattern id="${id}dm" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M4,0.6 L7.4,4 L4,7.4 L0.6,4Z" fill="none" stroke="${c}" stroke-width=".45" opacity=".35"/><circle cx="4" cy="4" r=".7" fill="${c}" opacity=".35"/></pattern>`;
   const leaf=(sd)=>Array.from({length:6},(_,i)=>{ const a=sd<0?120+i*20:60-i*20, x=50+23*Math.cos(a*Math.PI/180), y=46+23*Math.sin(a*Math.PI/180); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.6" ry="1.5" transform="rotate(${(a+90+(sd<0?25:-25)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id}mt)"/>`; }).join("");
@@ -4200,7 +4222,7 @@ function drawReborn(t,T,id){
       <linearGradient id="${id}mt" x1="0" y1="0" x2="1" y2="1">${M.map((m,i)=>`<stop offset="${(i/4).toFixed(2)}" stop-color="${m}"/>`).join("")}</linearGradient>
       <linearGradient id="${id}fc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.c2||"#1a1416"}"/><stop offset=".55" stop-color="#140a0c"/><stop offset="1" stop-color="#060305"/></linearGradient>
       <radialGradient id="${id}gl" cx=".5" cy=".45" r=".42"><stop offset="0" stop-color="${c}" stop-opacity="${.35+t*.05}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
-      <pattern id="${id}pc" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="2.2" height="2.2" fill="#100a0c"/><rect width=".7" height="2.2" fill="#d8a020" opacity=".7"/></pattern><linearGradient id="${id}go" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d0"/><stop offset=".3" stop-color="#ffcf4a"/><stop offset=".55" stop-color="#b87a10"/><stop offset=".8" stop-color="#ffe08a"/><stop offset="1" stop-color="#5a3000"/></linearGradient>
+      <pattern id="${id}pc" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="2.2" height="2.2" fill="#100a0c"/><rect width=".7" height="2.2" fill="${M[1]}" opacity=".7"/></pattern>
       <linearGradient id="${id}rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t>=6?"#c8141e":c}"/><stop offset="1" stop-color="${t>=6?"#5a0008":T.c2||"#222"}"/></linearGradient>
       <linearGradient id="${id}ho" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
       <radialGradient id="${id}fl" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#ff8a1f"/><stop offset="1" stop-color="#c23a0a"/></radialGradient>
@@ -4210,8 +4232,8 @@ function drawReborn(t,T,id){
     <path d="${CARD}" fill="url(#${id}mt)"/><path d="${CARD}" fill="none" stroke="#140a08" stroke-width=".6"/>
     <path d="${IN}" fill="url(#${id}fc)"/><g clip-path="url(#${id}cc)">${rays}<rect x="0" y="0" width="100" height="100" fill="url(#${id}dm)"/><circle cx="50" cy="46" r="34" fill="url(#${id}gl)"/></g>${holo}
     <path d="${IN}" fill="none" stroke="url(#${id}mt)" stroke-width="1"/><path d="M24,10 L76,10 Q76,10 76,10 L76,90 L24,90Z" fill="none" stroke="${c}" stroke-width=".5" opacity=".7"/>
-    ${curl(24,10,1,1)}${curl(76,10,-1,1)}${curl(76,90,-1,-1)}${curl(24,90,1,-1)}
-    <g><ellipse cx="50" cy="12.5" rx="${roman.length>2?9:7.5}" ry="5.6" fill="#0e0809" stroke="url(#${id}mt)" stroke-width="1.2"/><text x="50" y="15.4" text-anchor="middle" font-family="Georgia,serif" font-size="7.4" font-weight="700" fill="url(#${id}mt)">${roman}</text></g>${crown}
+    ${idx(26,17.5,0)}${curl(76,10,-1,1)}${idx(74,82.5,180)}${curl(24,90,1,-1)}
+    <g><ellipse cx="50" cy="12.5" rx="6.4" ry="5.6" fill="#0e0809" stroke="url(#${id}mt)" stroke-width="1.2"/><text x="50" y="15.6" text-anchor="middle" font-family="Georgia,serif" font-size="8" font-weight="700" fill="${sc}">${CS}</text></g>${crown}
     ${t>=4?leaf(-1)+leaf(1):""}
     <g filter="url(#${id}ds)"><g transform="translate(50 45) scale(.76) translate(-50 -52)">${PG}</g></g>
     <path d="M17,70 L24,68 L76,68 L83,70 L79,75 L83,80 L76,78 L24,78 L17,80 L21,75Z" fill="url(#${id}rb)" stroke="url(#${id}mt)" stroke-width=".9"/>
