@@ -967,8 +967,8 @@ body.modal-open .rx *{animation-play-state:paused!important}
 </style>
 <script>/* thèmes : CSS (et vues) chargés avant le premier rendu, seulement pour le thème actif */
 (function(){ var m=null; try{ m=(localStorage.getItem("muscu")||"").match(/"special":"(\w+)"/); }catch(e){}
-  var t={raph:"raph",reinc:"raph",johnny:"cyber",tsuna:"tsuna"}[m&&m[1]]; if(!t) return;
-  document.write('<link rel="stylesheet" id="thcss-'+t+'" href="themes/'+t+'.css">'+(t==="raph"?'<script id="rpvjs" src="themes/raphael.js"><\/script>':''));
+  var t={raph:"raph",reinc:"raph",johnny:"cyber",tsuna:"tsuna"}[m&&m[1]], js={raph:"raphael",cyber:"johnny",tsuna:"tsuna"}[t]; if(!t) return;
+  document.write('<link rel="stylesheet" id="thcss-'+t+'" href="themes/'+t+'.css"><script id="thjs-'+js+'" src="themes/'+js+'.js"><\/script>');
 })();</script>
 </head>
 <body>
@@ -1478,7 +1478,8 @@ function applyTheme(){
 // fichiers propres à un thème (dossier themes/) : chargés à la demande, une seule fois
 function themeFiles(sp){ const t={raph:"raph",reinc:"raph",johnny:"cyber",tsuna:"tsuna"}[sp]; if(!t) return;
   if(!document.getElementById("thcss-"+t)){ const l=document.createElement("link"); l.rel="stylesheet"; l.id="thcss-"+t; l.href="themes/"+t+".css?v="+BUILD; document.head.appendChild(l); }
-  if(t==="raph"&&!window.RPV&&!document.getElementById("rpvjs")){ const j=document.createElement("script"); j.id="rpvjs"; j.src="themes/raphael.js?v="+BUILD; document.head.appendChild(j); } }
+  const js={raph:"raphael",cyber:"johnny",tsuna:"tsuna"}[t];
+  if(!document.getElementById("thjs-"+js)){ const j=document.createElement("script"); j.id="thjs-"+js; j.src="themes/"+js+".js?v="+BUILD; document.head.appendChild(j); } }
 const loadedFonts=new Set(["Inter"]);
 function loadFont(name){ if(loadedFonts.has(name)) return; loadedFonts.add(name); const l=document.createElement("link"); l.rel="stylesheet"; l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g,"+")}:wght@400;500;600;700;800;900&display=swap`; document.head.appendChild(l); }
 function bgImg(){ try{ return localStorage.getItem("muscu_bgimg")||""; }catch(e){ return ""; } }
@@ -3946,7 +3947,7 @@ function isAsst(){ return isRaph()||!!PK(); }   // un compagnon est actif (Rapha
 function isFX(){ return isRC()||!!PK(); }       // thème spécial avec effets
 // ---- Profils de compagnons (Johnny, Tsuna…) : tout ce qui leur est propre au même endroit ----
 var PACK_CACHE={};
-function PK(){ const k=S.settings&&S.settings.special; if(k!=="johnny"&&k!=="tsuna") return null; return PACK_CACHE[k]||(PACK_CACHE[k]=k==="johnny"?packJohnny():packTsuna()); }
+function PK(){ const k=S.settings&&S.settings.special; if(k!=="johnny"&&k!=="tsuna") return null; if(typeof window[k==="johnny"?"packJohnny":"packTsuna"]!=="function") return null; return PACK_CACHE[k]||(PACK_CACHE[k]=k==="johnny"?packJohnny():packTsuna()); }
 /* =====================  TSUNA (thème Reborn) — parodie, usage perso, visuels et répliques originaux  ===================== */
 // Hyper mode Dernière Volonté : en séance, juste après un record / un palier / un rang, ou quand la jauge du jour est haute
 function tsHyper(){ if(!isTsuna()) return false; if(S.current) return true; if((window.__tsHot||0)>Date.now()) return true; try{ return gaugeOf(todayScore().sc).t>=4; }catch(_){ return false; } }
@@ -3968,88 +3969,6 @@ function tsAvatar(big,hyper){ const H=hyper==null?tsHyper():hyper, k=(big?"b":"s
     ${flame}
   </svg></div>`;
   return TS_AV[k]=html; }
-var tsPick=a=>a[Math.floor(Math.random()*a.length)];
-// Remarques par page : coach calme et déterminé, dans l'esprit de Tsuna en Hyper mode
-function tsLine(where){
-  const d=rpDaysSince(), h=new Date().getHours();
-  if(where==="hello"){ const hi=h<6?"Il est tard. Le repos fait partie de l'entraînement, ne l'oublie pas.":h<12?"Bonjour. La flamme est allumée, on commence quand tu veux.":h<18?"Je suis là. Concentre-toi sur ton objectif.":"Bonsoir. Il reste du temps pour avancer aujourd'hui.";
-    return d==null?`${hi} Pas encore de séance : la première est la plus importante.`:d>=4?`${hi} ${d} jours sans entraînement. On reprend aujourd'hui, ensemble.`:`${hi} Touche-moi si tu as besoin d'un conseil.`; }
-  if(where==="home"){ if(d==null) return "Aucune séance pour l'instant. Chaque boss a commencé par un premier pas.";
-    if(d>=4) return `${d} jours sans t'entraîner. Ta flamme faiblit. Rallume-la aujourd'hui.`;
-    if(d===0) return tsPick(["Séance faite. Récupère bien, c'est là que tu deviens plus fort.","Bon travail aujourd'hui. Mange, dors, et on recommence."]);
-    const st=streakWeeks(); return st>1?`${st} semaines sans lâcher. C'est ça, la vraie volonté.`:"Ton corps est prêt. Il ne manque que ta décision."; }
-  if(where==="seance"){ if(S.current) return tsPick(["Pour ceux qui comptent sur toi, va jusqu'au bout.","Chaque répétition renforce ta résolution.","Concentre-toi sur la série devant toi. Rien d'autre."]);
-    const N=rpNeglected(); if(N.never.length&&S.sessions.length){ const c=tsPick(N.never).c; return `${c.name} n'a jamais été travaillé. Ajoute « ${c.src[0][0]} » : on ne laisse aucun point faible.`; }
-    if(N.old&&N.old.days>=6) return `${N.old.c.name} : ${N.old.days} jours sans travail. Intègre-le aujourd'hui.`;
-    return "Choisis ton programme. Je reste à tes côtés pendant toute la séance."; }
-  if(where==="rangs"){ const nx=rpNextRank(), wk=rpWeakest();
-    if(nx&&(!wk||Math.random()<.6)) return `${nx.c.name} : ${Math.round(nx.P.pct)} % vers ${rankName(nx.P.nx)}. ${rankRem(nx.c,nx.x,nx.P)}. Tu peux le faire.`;
-    if(wk) return `Ton point faible, c'est ${wk.c.name} (${rankName(wk.x.step)}). Une famille est aussi forte que son membre le plus faible.`;
-    return "Aucun rang pour l'instant. Fais une séance avec des exos classés et on avancera."; }
-  if(where==="prog"){ const p=rpProgress(); if(p.length) return `${p[0].n} : +${p[0].p} % en 30 jours. Ta volonté porte ses fruits.`;
-    return "Pas encore assez d'historique. Continue, les progrès viendront."; }
-  if(where==="nutri"){ const n=rpNutri(); if(!n.ok) return "Complète ton profil pour que je puisse calculer tes besoins."; if(!n.k) return "Tu n'as rien noté aujourd'hui. Sans carburant, la flamme s'éteint.";
-    if(n.p>=n.pt) return `Protéines atteintes (${n.p} g). Ton corps a ce qu'il faut pour récupérer.`;
-    return `Il te manque ${n.pt-n.p} g de protéines et ${Math.max(0,n.kt-n.k)} kcal. Mange avant ce soir.`; }
-  return null; }
-var TS_Q=[["quoi","Je travaille quoi ?"],["semaine","Bilan de ma semaine"],["faible","Mon point faible"],["rang","Mon prochain rang"],["records","Mes records"],["nutri","Ma nutrition"],["qui","Qui es-tu ?"]];
-function tsAnswer(k){
-  if(k==="qui") return "🔥 Tsuna\nJe protège ceux qui comptent sur moi. Aujourd'hui, c'est toi.\nJe suis ton coach : je surveille tes séances, tes rangs et ta récupération. Tant que tu avances, je ne te lâche pas.";
-  if(!S.sessions.length&&k!=="nutri") return "🔥 Premier pas\nAucune séance enregistrée. Fais la première, et je pourrai te guider.";
-  if(k==="quoi"){ const N=rpNeglected(), d=rpDaysSince(); let t="🔥 Plan\n";
-    if(d===0) t+="Tu t'es déjà entraîné aujourd'hui. Le repos fait partie du plan.\n";
-    if(N.old) t+=`${N.old.c.name} : rien depuis ${N.old.days} jour${N.old.days>1?"s":""}. Commence par « ${N.old.c.src[0][0]} ».`;
-    if(N.never.length) t+=`\nJamais travaillé : ${N.never.slice(0,3).map(x=>x.c.name).join(", ")}.`;
-    return t.trim()==="🔥 Plan"?"🔥 Plan\nTout est travaillé régulièrement. Choisis ta séance et donne tout.":t; }
-  if(k==="semaine"){ const w=rpWeek(); const dv=w.pv&&w.v?Math.round((w.v/w.pv-1)*100):null;
-    return `🔥 Bilan\nCette semaine : ${w.n} séance${w.n>1?"s":""}, ${fr(w.v)} kg.\nSemaine d'avant : ${w.pn} séance${w.pn>1?"s":""}, ${fr(w.pv)} kg.${dv!=null?`\nVolume : ${dv>=0?"+":""}${dv} %.`:""}\n${w.n>=w.pn&&w.n>0?"Tu progresses. Garde cette résolution.":"Tu ralentis. Relève-toi, une séance de plus suffit à repartir."}`; }
-  if(k==="faible"){ const wk=rpWeakest(); if(!wk) return "🔥 Point faible\nAucun rang pour l'instant."; const c=wk.c, Pp=rankProg(c,wk.x);
-    return `🔥 Point faible\n${c.name} (${rankName(wk.x.step)}). C'est lui qui retient ton rang global.\n${Pp.nx!=null?`Prochain : ${rankName(Pp.nx)}. ${rankRem(c,wk.x,Pp)}.`:""}${c.src?`\nExercice conseillé : « ${c.src[0][0]} ».`:""}`; }
-  if(k==="rang"){ const nx=rpNextRank(); if(!nx) return "🔥 Objectif\nAucun rang à viser pour l'instant.";
-    return `🔥 Objectif\n${nx.c.name} : ${Math.round(nx.P.pct)} % vers ${rankName(nx.P.nx)}.\n${rankRem(nx.c,nx.x,nx.P)}.\n${nx.P.pct>=80?"Tu y es presque. Va le chercher.":nx.P.pct>=50?"C'est à ta portée.":"Encore du travail. On y arrivera, pas à pas."}`; }
-  if(k==="records"){ const r=rpRecent(); return r.length?`🔥 Records (30 jours)\n${r.map(x=>"✦ "+x).join("\n")}\nJe suis fier de toi.`:"🔥 Records\nAucun record en 30 jours. Augmente légèrement la charge sur un exercice de base."; }
-  if(k==="nutri"){ const n=rpNutri(); if(!n.ok) return "🔥 Nutrition\nRenseigne poids, taille et objectif dans Nutrition, et je calculerai tes besoins.";
-    return `🔥 Nutrition\nCalories : ${fr(n.k)} / ${fr(n.kt)} kcal.\nProtéines : ${n.p} / ${n.pt} g.\n${!n.k?"Rien de noté aujourd'hui : mange avant ta prochaine séance.":n.p>=n.pt?"Protéines atteintes. Parfait.":`Encore ${n.pt-n.p} g de protéines à prendre.`}`; }
-  return ""; }
-function tsSetLines(e,kind){ return kind==="fatigue"?`Tes reps baissent sur ${e.name}. Respire, prends une pause un peu plus longue, puis repars.`:kind==="last"?tsPick([`Dernière série de ${e.name}. Avec ta dernière volonté.`,`La dernière. Ne regrette rien.`,`Une seule encore. Brûle tout ce qu'il te reste.`]):tsPick(["Bien. Ta flamme est stable.","Propre. Continue comme ça.","Je le sens. Tu es concentré."]); }
-var TS_REST=["Respire. Ta flamme se recharge.","Moitié de la pause. Rassemble ta volonté.","Bientôt. Garde ta résolution."];
-var TS_VOICE=[["Rien pour l'instant.","Rien pour l'instant. On commence quand tu veux."],["Pas encore de données sur cet exo.","Aucune donnée sur cet exo pour l'instant."],["Pas encore de données","Pas encore de données"],["Termine une séance pour voir ta progression.","Termine une séance, et je te montrerai ta progression."],["Termine une séance avec des exos classés pour obtenir tes premiers rangs.","Fais une séance avec des exos classés pour entrer dans la famille."],["Pas encore de séance enregistrée.","Aucune séance enregistrée. La première t'attend."],["Pas encore d'aliment récent.","Aucun aliment récent."],["Aucune séance pour l'instant.","Aucune séance pour l'instant."],["Aucun exercice.","Aucun exercice."]];
-var TS_LORE=["Ta flamme a dépassé ta limite.","Avec ta dernière volonté, tu l'as fait.","Je savais que tu en étais capable.","Ce record, c'est la preuve de ta résolution."];
-// Apparition : BANG ! (la balle de la Dernière Volonté), puis la flamme s'allume
-function tsIntro(force){
-  if(!rpOn()) return; const k=todayKey(); let seen=""; try{ seen=localStorage.getItem("tsIntro")||""; }catch(_){}
-  if(!force&&seen===k) return; try{ localStorage.setItem("tsIntro",k); }catch(_){}
-  document.querySelectorAll(".rb-intro").forEach(x=>x.remove());
-  const d=document.createElement("div"); d.className="rb-intro"; d.onclick=()=>{ d.classList.add("out"); setTimeout(()=>d.remove(),350); };
-  d.innerHTML=`<div class="rb-bang"><span>BANG !</span></div>${tsAvatar(true,true)}<div class="rb-intro-t"><b>TSUNA</b><span>Hyper mode · Flamme du Ciel</span><p>Je suis là. Aujourd'hui encore, on avance ensemble, jusqu'au bout.</p></div>`;
-  document.body.appendChild(d); haptic([60,30,30]); setTimeout(()=>{ if(d.isConnected){ d.classList.add("out"); setTimeout(()=>d.remove(),350); } },3900); }
-// Décor
-function rbWorldHtml(lite){
-  return `<div class="rb-glow"></div><div class="rw-mana rb-embers">${Array.from({length:lite?4:7},(_,i)=>`<i style="left:${(i*41+9)%100}%;animation-duration:${12+(i%4)*3}s;animation-delay:-${((i*3.7)%14).toFixed(1)}s"></i>`).join("")}</div>`; }
-// Paliers d'activité du jour
-var GAUGE_TS=[
-  {min:0,n:"Civile",e:"🛋️",c:"#9aa0a8",t:["Pas encore de mouvement. La famille attend que tu te lèves.","Un civil, pour l'instant. Rien d'irréversible.","Lève-toi. Personne ne devient Don assis."]},
-  {min:1,n:"Fattorino",e:"📦",c:"#c8a06a",t:["Premières courses pour la famille. C'est un début.","Tu bouges. Continue, on te remarque.","Chaque livraison compte."]},
-  {min:120,n:"Esattore",e:"💰",c:"#5fe36a",t:["Tu encaisses les séries comme un collecteur.","Le travail paie. Continue.","Ta journée commence à rapporter."]},
-  {min:260,n:"Uomo d'onore",e:"🎩",c:"#3fa9ff",t:["Homme d'honneur. Ta parole et tes séries comptent.","Fiable et solide. La famille te respecte.","Tu tiens tes engagements."]},
-  {min:420,n:"Sicario",e:"🗡️",c:"#a35cff",t:["Précis et froid. Chaque série touche sa cible.","Concentré. Rien ne t'arrête.","Travail propre, sans un mot de trop."]},
-  {min:650,n:"Braccio destro",e:"✊",c:"#ff4a3a",t:["Le bras droit du boss. On compte sur toi.","Tu portes la famille aujourd'hui.","Puissance et loyauté."]},
-  {min:950,n:"Don",e:"💍",c:"#ff8a1f",t:["On baise ta bague. Journée de Don.","Ton nom fait trembler le quartier.","Tu commandes, ton corps obéit."]},
-  {min:1300,n:"Padrino",e:"👑",c:"#ffc23a",t:["Le Parrain. Il n'y a rien au-dessus.","Une journée qui restera dans l'histoire de la famille.","Tout le monde te doit le respect."]}
-];
-function tsGaugeIcon(i,c,size){
-  const s='stroke="'+c+'" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"', f='fill="'+c+'"';
-  const I=[
-    `<path d="M8,30 L8,22 L40,22 L40,30 M6,30 L42,30 L42,36 L6,36Z M10,36 L10,40 M38,36 L38,40" ${s}/><path d="M14,22 L14,16 L34,16 L34,22" ${s}/>`,
-    `<path d="M8,18 L24,10 L40,18 L40,36 L24,44 L8,36Z M8,18 L24,26 L40,18 M24,26 L24,44" ${s}/><path d="M16,14 L32,22" ${s} opacity=".6"/>`,
-    `<path d="M18,10 L30,10 L27,16 L21,16Z" ${s}/><path d="M21,16 C10,20 8,40 24,42 C40,40 38,20 27,16" ${s}/><path d="M24,24 L24,36 M28,26 C26,24 21,24 21,27 C21,30 28,30 28,33 C28,36 22,36 20,34" ${s}/>`,
-    `<path d="M14,28 C14,16 18,10 24,10 C30,10 34,16 34,28Z" ${s}/><path d="M14,24 L34,24" ${s}/><path d="M4,30 Q24,40 44,30 Q38,36 24,37 Q10,36 4,30Z" ${s}/>`,
-    `<path d="M24,4 L28,30 L24,34 L20,30Z" ${s}/><path d="M14,30 L34,30 M24,34 L24,44 M20,44 L28,44" ${s}/>`,
-    `<path d="M14,44 L14,26 C14,20 18,18 24,18 L30,18 C36,18 38,22 38,28 L38,44Z" ${s}/><path d="M20,18 L20,28 M26,18 L26,28 M32,18 L32,28" ${s}/>`,
-    `<ellipse cx="24" cy="32" rx="12" ry="9" ${s}/><rect x="17" y="8" width="14" height="12" rx="4" ${s}/><path d="M24,10 L28,14 L24,18 L20,14Z" ${f}/>`,
-    `<path d="M8,30 L6,12 L16,20 L24,6 L32,20 L42,12 L40,30Z" ${s}/><path d="M8,36 L40,36" ${s}/><circle cx="24" cy="6" r="2" ${f}/><circle cx="16" cy="20" r="1.6" ${f}/><circle cx="32" cy="20" r="1.6" ${f}/>`
-  ];
-  return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${I[Math.max(0,Math.min(7,i))]}</svg>`; }
 function tsAnnonce(c,it,up,divOnly){ const n=rankName(it.to), t=Math.floor(it.to/3), f=up?Math.floor(it.from/3):-1;
   if(t===7&&f<7) return `${c.name} : ${n}. Tu es au sommet de la famille. Porte ce titre avec honneur.`;
   if(t===6&&f<6) return `${c.name} : ${n}. Toute la famille compte désormais sur toi.`;
@@ -4111,37 +4030,6 @@ function drawReborn(t,T,id){
     <path d="M38,84 L62,84 L64,88.5 L62,93 L38,93 L36,88.5Z" fill="#0e0809" stroke="url(#${id}mt)" stroke-width=".7"/>`;
   return {art,clip:CARD,pipY:85}; }
 
-function packTsuna(){ return {
-  id:"t", key:"tsuna", name:"TSUNA", title:"Tsuna", aria:"Parler à Tsuna", cls:"th-rb", world:"rb", worldHtml:rbWorldHtml, trans:"rb-trans", burst:"rb-burst",
-  avatar:(big)=>tsAvatar(big), line:tsLine, answer:tsAnswer, Q:TS_Q, setLines:tsSetLines, rest:TS_REST, voice:TS_VOICE, lore:TS_LORE, gauge:()=>GAUGE_TS, gaugeIcon:tsGaugeIcon, annonce:tsAnnonce,
-  intro:tsIntro, introSel:".rb-intro", introDelay:4400,
-  toastP:m=>/impossible|Indique|Ajoute|erreur|Erreur|échou|Hors ligne|Pas de|Aucun/.test(m)?"Reborn :":/record|terminé|appliqué|enregistr|ajouté|C'est parti|✅|🎯|Sauvegard|copié|Nouveau/.test(m)?"🔥":"Reborn :",
-  tierSay:n=>{ tsIgnite(); return `Nouveau palier : ${n}. Je sens ta flamme grandir.`; },
-  timerIcon:"✕", timerEnd:"BANG ! Pause finie, Reborn attend.",
-  recordSay:["Ce record, c'est ta dernière volonté qui l'a fait.","Je savais que tu en étais capable.","Nouvelle limite. Ne t'arrête pas là."], recordK:"🔥 DERNIÈRE VOLONTÉ", recordT:"Limite brûlée",
-  repK:"🔥 FIN DU COMBAT", repT:"Bilan de séance", repHead:"Les mots de Tsuna", bullet:"✦", prsTxt:"Ta flamme a dépassé ta limite.", downTxt:"Un jour difficile. Même un boss en a.",
-  repFin:(c,hit)=>c.duration>=75?"Longue séance. Mange bien, hydrate-toi et dors.":hit.length?`Laisse ${hit[0]} se reposer 48 h. Ta flamme reviendra plus forte.`:"Repose-toi bien.",
-  weekK:"🔥 BILAN DE LA SEMAINE", weekT:"La semaine dernière", weekBtn:"Compris !",
-  weekFin:(ok,n,wk)=>ok?"Tu progresses. Garde cette résolution.":`Tu ralentis. Vise ${n} séances cette semaine${wk?`, dont une pour ${wk.c.name}`:""}.`,
-  conSub:"Flamme du Ciel · Ton coach", conHello:`<span class="p">🔥 Tsuna</span> Je t'écoute. Que veux-tu savoir ?`, think:"Concentration de la flamme",
-}; }
-
-function packJohnny(){ return {
-  id:"j", key:"johnny", name:"JOHNNY", title:"Johnny", aria:"Parler à Johnny", cls:"th-cp", world:"cp", worldHtml:cpWorldHtml, trans:"cp-trans", burst:"cp-burst",
-  avatar:jAvatar, line:jLine, answer:jAnswer, Q:J_Q, setLines:jSetLines, rest:J_REST, voice:J_VOICE, lore:J_LORE, gauge:()=>GAUGE_CP, gaugeIcon:cpGaugeIcon, annonce:cpAnnonce,
-  intro:jIntro, introSel:".cp-intro", introDelay:4900,
-  toastP:m=>/impossible|Indique|Ajoute|erreur|Erreur|échou|Hors ligne|Pas de|Aucun/.test(m)?"// ERREUR":/record|terminé|appliqué|enregistr|ajouté|C'est parti|✅|🎯|Sauvegard|copié|Nouveau/.test(m)?"// OK":"// SYS",
-  tierSay:n=>`Nouveau palier : ${n}. Ça commence à ressembler à quelque chose.`,
-  timerIcon:"▣", timerEnd:"Pause finie. Retourne sous la barre.",
-  recordSay:["Record. Ouais, je l'ai vu. Pas mal.","Ça, c'est du bruit. Recommence la semaine prochaine.","T'as pulvérisé ta limite. Respect, choom."], recordK:"// NOUVEAU RECORD", recordT:"Limite brisée",
-  repK:"// DEBRIEF", repT:"Fin de contrat", repHead:"L'avis de Johnny", bullet:"▸", prsTxt:"Ça, c'est du bruit.", downTxt:"Jour sans. Ça arrive même aux légendes.",
-  repFin:(c,hit)=>c.duration>=75?"Longue séance. Bois de l'eau, mange, dors. Dans cet ordre.":hit.length?`Laisse ${hit[0]} récupérer 48 h. Après, on y retourne.`:"Va te reposer, choom.",
-  weekK:"// DEBRIEF HEBDO", weekT:"La semaine dernière", weekBtn:"Ouais, ouais",
-  weekFin:(ok,n,wk)=>ok?"Ça monte. Garde ce rythme, la ville te regarde.":`Tu ralentis. Vise ${n} séances cette semaine${wk?`, dont une pour ${wk.c.name}`:""}.`,
-  conSub:"Engramme · Squatteur de biopuce · Vas-y, demande", conHello:`<span class="p">// EN LIGNE</span> Ouais ? Qu'est-ce que tu veux, choom ?`, think:"Connexion à la biopuce",
-  tile:{cls:"cp",d:"Cyberpunk : ville néon sous la pluie, glitchs, et Johnny dans ta tête qui commente tout (sans filtre)",cap:"« Ouais, ce thème est le meilleur. Discute pas. »"}
-}; }
-
 /* =====================  JOHNNY (thème Cyberpunk) — parodie, usage perso, répliques originales  ===================== */
 // Avatar original : biopuce octogonale + lunettes d'aviateur en hologramme, décalage glitch rouge/cyan
 var J_AV={};
@@ -4158,88 +4046,6 @@ function jAvatar(big){ const k=big?"b":"s"; if(J_AV[k]) return J_AV[k];
       <rect x="18" y="66" width="64" height="${big?3:4}" fill="#ff2340" opacity=".95"/><rect x="24" y="${big?72:73}" width="${big?30:22}" height="1.6" fill="#d4dce8"/></svg><i class="j-scan"></i></div>`;
   return J_AV[k]=html; }
 var jPick=a=>a[Math.floor(Math.random()*a.length)];
-// Remarques par page
-function jLine(where){
-  const d=rpDaysSince(), h=new Date().getHours();
-  if(where==="hello"){ const hi=h<6?"T'as vu l'heure ? Même les rats de la ville dorment.":h<12?"Debout, choom. La fonte attend pas.":h<18?"Ouais, je suis encore là. Dans ta tête. Comme d'hab.":"La nuit tombe, les néons s'allument. Parfait pour soulever.";
-    return d==null?`${hi} Zéro séance au compteur. On va changer ça.`:d===0?`${hi} T'as déjà bossé aujourd'hui. Pas mal, pour un gonk.`:d>=4?`${hi} ${d} jours sans rien foutre. Je commence à m'ennuyer.`:`${hi} Tape sur mes lunettes si t'as une question.`; }
-  if(where==="home"){ if(d==null) return "Pas une seule séance. Je me suis réveillé dans le corps d'un canapé ?";
-    if(d>=4) return `${d} jours sans entraînement. Le système gagne, choom. Bouge-toi.`;
-    if(d===0) return jPick(["Séance faite. Va bouffer et dors. Même les légendes récupèrent.","Ouais, t'as fait le taf aujourd'hui. J'admets."]);
-    const st=streakWeeks(); return st>1?`${st} semaines sans lâcher. Tu commences à avoir une réputation.`:"Ton corps est prêt. C'est ta tête qui traîne. Va t'entraîner."; }
-  if(where==="seance"){ if(S.current) return jPick(["Allez, fais du bruit. Je veux entendre la barre.","On est en pleine séance. Pas de pause clope."]);
-    const N=rpNeglected(); if(N.never.length&&S.sessions.length){ const c=jPick(N.never).c; return `${c.name} : jamais travaillé. Ajoute « ${c.src[0][0]} », arrête de l'éviter.`; }
-    if(N.old&&N.old.days>=6) return `${N.old.c.name} pas touché depuis ${N.old.days} jours. Tu le caches à qui ?`;
-    return "Choisis un programme. Ou improvise. J'ai jamais suivi de plan, moi non plus."; }
-  if(where==="rangs"){ const nx=rpNextRank(), wk=rpWeakest();
-    if(nx&&(!wk||Math.random()<.6)) return `${nx.c.name} : ${Math.round(nx.P.pct)} % vers ${rankName(nx.P.nx)}. ${rankRem(nx.c,nx.x,nx.P)}. Presque une légende.`;
-    if(wk) return `Ton point faible, c'est ${wk.c.name} (${rankName(wk.x.step)}). Tout le monde le voit, choom.`;
-    return "Aucun rang. Pour l'instant, t'es personne dans cette ville."; }
-  if(where==="prog"){ const p=rpProgress(); if(p.length) return `${p[0].n} : +${p[0].p} % en 30 jours. Ça, c'est du chrome naturel.`;
-    return "Pas assez d'historique. Reviens quand t'auras saigné un peu."; }
-  if(where==="nutri"){ const n=rpNutri(); if(!n.ok) return "Remplis ton profil. Même un fixer veut des chiffres avant de bosser."; if(!n.k) return "T'as rien mangé ? Même moi je bouffais, entre deux concerts.";
-    if(n.p>=n.pt) return `Protéines au max (${n.p} g). Le corps suit. Respect.`;
-    return `Il te manque ${n.pt-n.p} g de protéines et ${Math.max(0,n.kt-n.k)} kcal. Mange, choom.`; }
-  return null; }
-// Consultation
-var J_Q=[["quoi","Je bosse quoi ?"],["semaine","Ma semaine, franchement"],["faible","Mon point faible"],["rang","Prochain rang"],["records","Mes records"],["nutri","Ma bouffe du jour"],["qui","T'es qui, toi ?"]];
-function jAnswer(k){
-  if(k==="qui") return "// ENGRAMME\nUn rockeur coincé dans ta biopuce. Le reste, ça te regarde pas.\nTu soulèves, je commente. Et si tu lâches, je te le rappelle jusqu'à ce que t'aies honte.";
-  if(!S.sessions.length&&k!=="nutri") return "// ZÉRO DONNÉE\nT'as jamais fait une séance. Reviens avec de la sueur, après on parle.";
-  if(k==="quoi"){ const N=rpNeglected(), d=rpDaysSince(); let t="// PLAN\n";
-    if(d===0) t+="T'as déjà bossé aujourd'hui. Repose-toi, même une légende a besoin de sommeil.\n";
-    if(N.old) t+=`${N.old.c.name} : rien depuis ${N.old.days} jour${N.old.days>1?"s":""}. Mets « ${N.old.c.src[0][0]} » au menu.`;
-    if(N.never.length) t+=`\nJamais touché : ${N.never.slice(0,3).map(x=>x.c.name).join(", ")}. Tu fuis quoi ?`;
-    return t.trim()==="// PLAN"?"// PLAN\nTout est travaillé. Fais ce que tu veux, mais fais-le à fond.":t; }
-  if(k==="semaine"){ const w=rpWeek(); const dv=w.pv&&w.v?Math.round((w.v/w.pv-1)*100):null;
-    return `// DEBRIEF\nCette semaine : ${w.n} séance${w.n>1?"s":""}, ${fr(w.v)} kg.\nLa semaine d'avant : ${w.pn} séance${w.pn>1?"s":""}, ${fr(w.pv)} kg.${dv!=null?`\nVolume : ${dv>=0?"+":""}${dv} %.`:""}\n${w.n>=w.pn&&w.n>0?"Ça monte. Continue de brûler.":"Ça ralentit. La ville bouffe ceux qui ralentissent."}`; }
-  if(k==="faible"){ const wk=rpWeakest(); if(!wk) return "// RIEN\nAucun rang pour l'instant."; const c=wk.c, P=rankProg(c,wk.x);
-    return `// MAILLON FAIBLE\n${c.name} (${rankName(wk.x.step)}). C'est lui qui te tire vers le bas.\n${P.nx!=null?`Prochain : ${rankName(P.nx)}. ${rankRem(c,wk.x,P)}.`:""}${c.src?`\nVa chercher « ${c.src[0][0]} ».`:""}`; }
-  if(k==="rang"){ const nx=rpNextRank(); if(!nx) return "// RIEN\nAucun rang à viser pour l'instant.";
-    return `// CIBLE\n${nx.c.name} : ${Math.round(nx.P.pct)} % vers ${rankName(nx.P.nx)}.\n${rankRem(nx.c,nx.x,nx.P)}.\n${nx.P.pct>=80?"C'est dans la poche. Va le chercher.":nx.P.pct>=50?"Faisable. Faut juste vouloir.":"Encore du boulot. Tant mieux, ça forge."}`; }
-  if(k==="records"){ const r=rpRecent(); return r.length?`// RECORDS (30 JOURS)\n${r.map(x=>"▸ "+x).join("\n")}\nPas mal. Pour un mortel.`:"// RIEN\nAucun record en 30 jours. Ajoute du poids, arrête de jouer la sécurité."; }
-  if(k==="nutri"){ const n=rpNutri(); if(!n.ok) return "// PROFIL VIDE\nMets ton poids, ta taille et ton objectif dans Nutrition. Après je t'engueule avec des vrais chiffres.";
-    return `// CARBURANT\nCalories : ${fr(n.k)} / ${fr(n.kt)} kcal.\nProtéines : ${n.p} / ${n.pt} g.\n${!n.k?"T'as rien noté. Tu vis de néons et d'amour ?":n.p>=n.pt?"Protéines OK. Le moteur tourne.":`Encore ${n.pt-n.p} g de protéines. Va manger.`}`; }
-  return ""; }
-// Commentaires pendant la séance
-function jSetLines(e,kind){ return kind==="fatigue"?`Tes reps chutent sur ${e.name}. Respire, allonge la pause, et repars.`:kind==="last"?jPick([`Dernière série de ${e.name}. Donne tout, choom.`,`Dernière. Fais-la comme si la ville regardait.`,`Une de plus et c'est fini. Lâche rien.`]):jPick(["Propre. Continue.","Ouais, ça c'est une série.","Pas mal. Recommence."]); }
-var J_REST=["Moitié de la pause. Prépare-toi.","Respire. La barre va pas se soulever toute seule.","Bientôt. Garde la rage."];
-// Messages vides
-var J_VOICE=[["Rien pour l'instant.","// Vide. Comme ton frigo."],["Pas encore de données sur cet exo.","// Aucune donnée. Va le faire."],["Pas encore de données","// Données absentes"],["Termine une séance pour voir ta progression.","// Termine une séance, après on parle progression."],["Termine une séance avec des exos classés pour obtenir tes premiers rangs.","// Fais une séance avec des exos classés. T'es personne pour l'instant."],["Pas encore de séance enregistrée.","// Zéro séance. Zéro réputation."],["Pas encore d'aliment récent.","// Aucun aliment récent."],["Aucune séance pour l'instant.","// Zéro séance."],["Aucun exercice.","// Aucun exercice."]];
-var J_LORE=["Nouveau record. La ville va entendre parler de toi.","Ça, c'est du chrome. Sauf que c'est ton vrai corps.","Record pulvérisé. Je retire ce que j'ai dit sur toi.","T'as dépassé ta limite. Fais-en une habitude."];
-// Apparition : démarrage de la biopuce
-function jIntro(force){
-  if(!rpOn()) return; const k=todayKey(); let seen=""; try{ seen=localStorage.getItem("jIntro")||""; }catch(_){}
-  if(!force&&seen===k) return; try{ localStorage.setItem("jIntro",k); }catch(_){}
-  document.querySelectorAll(".cp-intro").forEach(x=>x.remove());
-  const d=document.createElement("div"); d.className="cp-intro"; d.onclick=()=>{ d.classList.add("out"); setTimeout(()=>d.remove(),350); };
-  const h=new Date().getHours();
-  d.innerHTML=`<div class="cp-boot"><p>&gt; BIOPUCE : DÉMARRAGE</p><p>&gt; INTÉGRITÉ NEURONALE … 97 %</p><p>&gt; ENGRAMME DÉTECTÉ</p><p class="w">&gt; SYNCHRONISATION ██████████ OK</p></div>${jAvatar(true)}<div class="cp-intro-t"><b>JOHNNY</b><span>Engramme · Rockeur · Squatteur de biopuce</span><p>${h<12?"Debout, choom.":h<18?"Encore toi ?":"Belle nuit pour souffrir."} On va soulever de la fonte et faire trembler cette ville.</p></div>`;
-  document.body.appendChild(d); haptic([30,30,30,60]); setTimeout(()=>{ if(d.isConnected){ d.classList.add("out"); setTimeout(()=>d.remove(),350); } },4200); }
-// Gauge : paliers d'activité Cyberpunk
-var GAUGE_CP=[
-  {min:0,n:"Gonk",e:"🛋️",c:"#8a97a6",t:["T'as fusionné avec le canapé. Bravo.","Zéro mouvement. Même un drone de livraison bouge plus.","Le système adore les gens comme toi."]},
-  {min:1,n:"Gamin des rues",e:"🛹",c:"#39ff88",t:["Ça bouge un peu. C'est un début.","T'es sorti de ton appart. Énorme.","Premier pas dans la rue. Reste pas planté là."]},
-  {min:120,n:"Punk",e:"🎸",c:"#ff2a6d",t:["Là, ça commence à faire du bruit.","T'as transpiré. Le quartier t'a remarqué.","Un peu de rage, enfin."]},
-  {min:260,n:"Mercenaire",e:"🎯",c:"#00f0ff",t:["Contrat rempli. Prochain.","Tu bosses comme un pro. Les fixers vont appeler.","Propre, efficace. J'aime."]},
-  {min:420,n:"Solo",e:"⚔️",c:"#3d7bff",t:["T'as plus besoin de personne. Respect.","Une machine de guerre en jogging.","Les gangs changent de trottoir."]},
-  {min:650,n:"Edgerunner",e:"⚡",c:"#ff003c",t:["Tu vis sur le fil. C'est là qu'on se sent vivant.","Les néons brillent un peu plus quand tu passes.","Tu pousses plus loin que les autres. Continue."]},
-  {min:950,n:"Légende de la ville",e:"🌃",c:"#fcee0a",t:["On va écrire des chansons sur toi.","Ton nom sur tous les murs du quartier.","Même moi j'aurais pas fait mieux. Presque."]},
-  {min:1300,n:"Silverhand",e:"🤘",c:"#e8f0ff",t:["T'as brûlé la ville entière. Respect total.","Plus de limite. Juste toi, la fonte et le bruit.","Ça, choom, c'est une légende qui vit encore."]}
-];
-function cpGaugeIcon(i,c,size){
-  const s='stroke="'+c+'" stroke-width="2.6" stroke-linecap="square" stroke-linejoin="miter" fill="none"', f='fill="'+c+'"';
-  const I=[
-    `<path d="M8,30 L8,22 L40,22 L40,30 M6,30 L42,30 L42,36 L6,36Z M10,36 L10,40 M38,36 L38,40" ${s}/><path d="M14,22 L14,16 L34,16 L34,22" ${s}/>`,
-    `<path d="M6,30 L42,30" ${s}/><circle cx="13" cy="35" r="3" ${s}/><circle cx="35" cy="35" r="3" ${s}/><path d="M4,26 L10,30 M44,26 L38,30" ${s}/><path d="M16,20 L22,12 L28,18 L34,10" ${s} opacity=".7"/>`,
-    `<path d="M30,6 L36,6 L36,12 L30,12Z M33,12 L33,26" ${s}/><path d="M33,26 C33,22 22,20 16,26 C10,32 12,42 20,42 C26,42 26,36 30,34 C34,32 36,30 33,26Z" ${s}/><circle cx="22" cy="34" r="2.6" ${f}/>`,
-    `<circle cx="24" cy="24" r="14" ${s}/><circle cx="24" cy="24" r="6" ${s}/><path d="M24,4 L24,12 M24,36 L24,44 M4,24 L12,24 M36,24 L44,24" ${s}/><circle cx="24" cy="24" r="1.8" ${f}/>`,
-    `<path d="M10,40 L34,16 L40,10 L42,12 L36,18 L12,42Z" ${s}/><path d="M14,32 L20,38 M8,44 L12,40" ${s}/>`,
-    `<path d="M28,4 L14,26 L24,26 L18,44 L36,18 L26,18 L32,4Z" ${s}/>`,
-    `<path d="M4,40 L4,26 L10,26 L10,18 L18,18 L18,10 L26,10 L26,22 L32,22 L32,14 L40,14 L40,26 L44,26 L44,40Z" ${s}/><path d="M14,24 L14,26 M22,16 L22,18 M36,20 L36,22" ${s}/><path d="M4,44 L44,44" ${s}/>`,
-    `<path d="M16,44 L16,26 C16,23 20,23 20,26 L20,12 C20,9 24,9 24,12 L24,24 L24,8 C24,5 28,5 28,8 L28,24 L28,12 C28,9 32,9 32,12 L32,32 C32,40 28,44 22,44Z" ${s}/><path d="M16,30 C12,28 10,32 13,36 L16,40" ${s}/>`
-  ];
-  return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${I[Math.max(0,Math.min(7,i))]}</svg>`; }
 // Annonces de montée de rang (thème de rangs Cyberpunk)
 function cpAnnonce(c,it,up,divOnly){ const n=rankName(it.to), t=Math.floor(it.to/3), f=up?Math.floor(it.from/3):-1;
   if(t===7&&f<7) return `${c.name} : ${n}. T'as brûlé tous les plafonds. Ça, c'est ma main sur ton épaule.`;
