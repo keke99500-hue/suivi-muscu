@@ -1,8 +1,8 @@
 // Service worker : toujours la dernière version en ligne, le cache ne sert que hors ligne.
 // Les requêtes contournent le cache HTTP et le cache du CDN de GitHub Pages (≈10 min)
 // grâce à un paramètre unique, sinon les mises à jour mettraient plusieurs minutes à arriver.
-const CACHE = "suivi-muscu-v2";
-const FILES = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const CACHE = "suivi-muscu-v3";
+const FILES = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "themes/raph.css", "themes/raphael.js", "themes/cyber.css", "themes/tsuna.css"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const fresh = req => { const u = new URL(req.url); u.searchParams.set("_", Date.now()); return fetch(u.toString(), { cache: "no-store", credentials: "same-origin" }); };
@@ -14,7 +14,7 @@ self.addEventListener("fetch", e => {
   e.respondWith(
     timeout(fresh(e.request), 6000)
       .then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); } return r; })
-      .catch(() => caches.match(key).then(r => r || caches.match("index.html")))
+      .catch(() => caches.match(key, { ignoreSearch: true }).then(r => r || caches.match("index.html")))
   );
 });
 self.addEventListener("message", e => { if (e.data === "skipWaiting") self.skipWaiting(); });

@@ -1,0 +1,70 @@
+/* Thème cyber : chargé seulement quand le thème est actif */
+body.th-cp{--bg:#05060a;--card:rgba(9,12,20,.9);--card2:rgba(14,18,30,.94);--line:rgba(54,200,255,.22);--txt:#e6f6f8;--mut:#7d92a2;--acc:#36c8ff;--acc-soft:rgba(54,200,255,.13);--acc-line:rgba(54,200,255,.45);--acc-ink:#021018;--cy:#00f0ff;--rd:#d4dce8;background:#05060a;padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+body.th-cp #bgLayer{display:none}
+body.th-cp::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);opacity:.55}
+.th-cp h1{font-family:"Rajdhani",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:#36c8ff;text-shadow:-2px 0 rgba(255,35,64,.75),2px 0 rgba(212,220,232,.4),0 0 14px rgba(54,200,255,.5);will-change:transform;animation:cpglitch 7s steps(1) infinite}
+.th-cp header h1{font-size:30px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.th-cp header .grow{min-width:0}
+.th-cp h2{font-family:"Rajdhani",sans-serif;font-size:14px;font-weight:700;letter-spacing:2.5px;color:#d4dce8;text-shadow:0 0 8px rgba(212,220,232,.35);justify-content:flex-start}
+.th-cp h2::before{content:"//";margin-right:8px;color:#ff2340;text-shadow:0 0 8px rgba(255,35,64,.7)}
+.th-cp h2>a,.th-cp h2>span:last-child{margin-left:auto}
+.th-cp .big,.th-cp .stat b,.th-cp .rkh-n,.th-cp .rk-name,.th-cp .gauge .tn{font-family:"Rajdhani",sans-serif;font-weight:700;letter-spacing:.5px}
+.th-cp .stat b,.th-cp .big{color:#fff;text-shadow:0 0 10px rgba(0,240,255,.35)}
+.th-cp .card,.th-cp .rkh,.th-cp .defi-card,.th-cp .wk-card,.th-cp .coop,.th-cp .rkn,.th-cp .rc-tile,.th-cp .lb-row.me{border-radius:2px;border:1px solid rgba(54,200,255,.3);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+  background:linear-gradient(225deg,transparent 0 9px,#36c8ff 9px 11px,transparent 11px) top right/22px 22px no-repeat,linear-gradient(45deg,transparent 0 9px,#ff2340 9px 11px,transparent 11px) bottom left/22px 22px no-repeat,linear-gradient(90deg,#36c8ff,transparent 40%) top left/100% 1px no-repeat,linear-gradient(180deg,rgba(8,18,34,.94),rgba(3,6,13,.96))!important;box-shadow:none}
+.th-cp .card,.th-cp .ex,.th-cp .stat,.th-cp .rk-card,.th-cp .qa button,.th-cp nav,.th-cp .seg,.th-cp .chip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.th-cp .stat,.th-cp .macro{border-radius:2px;border-color:rgba(0,240,255,.22);background:rgba(3,8,14,.75)}
+.th-cp .btn:not(.sec):not(.danger){background:linear-gradient(180deg,#7ee0ff,#1f8cff);color:#021018;border-radius:0;font-family:"Rajdhani",sans-serif;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));box-shadow:none}
+.th-cp .btn.sec{background:rgba(4,18,36,.65);border:1px solid rgba(54,200,255,.55);color:#cdeeff;border-radius:0;font-family:"Rajdhani",sans-serif;letter-spacing:1px;text-transform:uppercase}
+.th-cp .btn.danger{background:rgba(40,0,10,.7);color:#ff4d6d;border:1px solid rgba(255,0,60,.6);border-radius:0}
+.th-cp .chip{border-radius:0;background:rgba(0,16,24,.6);border-color:rgba(0,240,255,.3);font-family:"Rajdhani",sans-serif;font-weight:600}
+.th-cp .chip.on,.th-cp .seg button.on{background:#36c8ff;color:#021018;box-shadow:0 0 12px rgba(54,200,255,.45);border-radius:0}
+.th-cp .seg{border-radius:0;background:rgba(0,10,16,.75);border-color:rgba(0,240,255,.3)}
+.th-cp input,.th-cp select,.th-cp textarea{border-radius:0!important;background:rgba(0,8,14,.8)!important;border-color:rgba(0,240,255,.35)!important;color:#e6f6f8;font-family:"Rajdhani",sans-serif}
+.th-cp input:focus,.th-cp select:focus{box-shadow:0 0 0 1px #36c8ff,0 0 14px rgba(54,200,255,.35)}
+.th-cp .bar,.th-cp .xpbar{border-radius:0!important;background:rgba(0,240,255,.1)!important}
+.th-cp .bar i,.th-cp .xpbar i{border-radius:0!important;background:repeating-linear-gradient(90deg,#36c8ff 0 6px,rgba(54,200,255,.55) 6px 8px)!important;box-shadow:0 0 10px rgba(54,200,255,.55)}
+.th-cp nav{background:rgba(3,4,8,.96);border-top:1px solid #36c8ff;box-shadow:0 -4px 18px rgba(54,200,255,.12)}
+.th-cp nav button{font-family:"Rajdhani",sans-serif;text-transform:uppercase;letter-spacing:1px}
+.th-cp nav button.on{color:#36c8ff;text-shadow:0 0 8px rgba(54,200,255,.6)}
+.th-cp nav button.on::before{content:"";position:absolute;left:22%;right:22%;top:-1px;height:3px;background:#36c8ff;box-shadow:0 0 10px #36c8ff}
+.th-cp .qa button{border-radius:0;border-color:rgba(0,240,255,.35)}
+.th-cp .qa button.main{background:linear-gradient(135deg,#1f8cff,#0a2f6a)!important;border-color:#7ee0ff;color:#fff!important;box-shadow:0 0 18px rgba(54,200,255,.35)}
+.th-cp .qa button.main *{color:#fff!important;opacity:1}
+.th-cp .qa button.main small,.th-cp .qa button.main span{color:rgba(255,255,255,.85)!important}
+.th-cp .sheet{background:linear-gradient(180deg,rgba(12,16,26,.98),rgba(4,5,9,.99))!important;border-top:2px solid #36c8ff;border-radius:0!important}
+.th-cp .toast{background:#07090f;border:1px solid rgba(0,240,255,.55);border-left:4px solid #36c8ff;border-radius:0;color:#e6f6f8;font-family:"Rajdhani",sans-serif;font-weight:600;letter-spacing:.3px;overflow:hidden}
+.th-cp .toast::before{content:attr(data-p) " ";color:#36c8ff;font-weight:700}
+.th-cp .toast .tw{position:relative;display:inline-block}
+.th-cp .toast .tw>i{position:absolute;top:-12px;bottom:-12px;left:-1px;right:-40px;background:#07090f;will-change:transform;animation:twc calc(var(--n) * 22ms) steps(var(--n)) .2s both}
+.th-cp .toast .tw>i::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:8px;background:#36c8ff}
+.th-cp .timer{background:linear-gradient(90deg,rgba(54,200,255,.35) var(--tp,100%),rgba(5,8,14,.97) var(--tp,100%))!important;color:#36c8ff;border:1px solid #36c8ff;border-radius:0;font-family:"Rajdhani",sans-serif;font-weight:700;letter-spacing:1px;box-shadow:0 0 18px rgba(54,200,255,.3)!important;white-space:nowrap}
+.th-cp .timer button{border-radius:0;background:rgba(0,20,28,.8);border:1px solid rgba(0,240,255,.45);color:#bff9ff}
+.th-cp .rc-skill{border-radius:0;border:1px solid #36c8ff;background:linear-gradient(180deg,rgba(14,18,8,.96),rgba(5,6,10,.98));box-shadow:0 0 30px rgba(54,200,255,.3);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px))}
+.th-cp .rc-skill::before,.th-cp .rc-skill::after{background:linear-gradient(90deg,transparent,#00f0ff,transparent)}
+.th-cp .rc-skill .k{font-family:"Rajdhani",sans-serif;font-weight:700;letter-spacing:3px;color:#ff2340}
+.th-cp .rc-skill .t{font-family:"Rajdhani",sans-serif;font-size:26px;text-transform:uppercase;letter-spacing:2px;background:none;-webkit-background-clip:initial;background-clip:initial;color:#36c8ff;text-shadow:-2px 0 rgba(255,0,60,.7),2px 0 rgba(0,240,255,.6)}
+.th-cp .rc-skill .v{color:#e6f6f8}
+.th-cp .rc-skill .l{color:#bff9ff}
+.th-cp #rpOrb{border-radius:0;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:#05060a;border:0;box-shadow:none;width:58px;height:58px}
+.th-cp #rpOrb .rp-sig,.th-cp #rpOrb .rp-core{display:none}
+.th-cp #rpOrb::after{display:none}
+.th-cp #rpOrb.talk .j-av svg{animation:jtalk .18s steps(2) infinite}
+.th-cp #rpBubble{border-radius:0;background:#07090f;border:1px solid rgba(255,35,64,.5);border-left:3px solid #ff2340;box-shadow:0 0 18px rgba(0,240,255,.2);color:#e6f6f8;font-family:"Rajdhani",sans-serif;font-size:14px;font-weight:500;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+.th-cp #rpBubble b{font-family:"Rajdhani",sans-serif;color:#ff2340;letter-spacing:3px;font-size:11px}
+.th-cp .rp-con h3{font-family:"Rajdhani",sans-serif;text-transform:uppercase;letter-spacing:4px;font-size:28px;background:none;-webkit-background-clip:initial;background-clip:initial;color:#ff2340;text-shadow:-2px 0 rgba(255,0,60,.7),2px 0 rgba(0,240,255,.6)}
+.th-cp .rp-con .j-av{position:relative;width:170px;height:170px;margin:-2px auto 0}
+.th-cp .rp-ans{border-radius:0;background:rgba(2,6,10,.85);border:1px solid rgba(0,240,255,.35);border-left:3px solid #36c8ff;color:#e6f6f8;font-family:"Rajdhani",sans-serif;font-size:15px;font-weight:500}
+.th-cp .rp-ans .p{color:#ff2340;letter-spacing:1px}
+.th-cp .rp-think{color:#00f0ff}
+.th-cp .rp-think i{background:#00f0ff;border-radius:0}
+.th-cp .rp-rep{border-radius:0;background:rgba(2,6,10,.8);border:1px solid rgba(0,240,255,.35);border-left:3px solid #36c8ff;box-shadow:none}
+.th-cp .rp-rep-t{font-family:"Rajdhani",sans-serif;color:#ff2340;letter-spacing:3px;text-transform:uppercase}
+.th-cp .rp-rep-l{font-family:"Rajdhani",sans-serif;font-size:14.5px;color:#e6f6f8}
+.th-cp .rp-rep-l i{color:#36c8ff}
+.th-cp .rp-rep-f{border-top-color:rgba(255,0,60,.35);color:#bff9ff;font-style:normal;font-family:"Rajdhani",sans-serif}
+.th-cp .rp-rep-h .j-av{position:relative;flex:none;width:74px;height:74px}
+.th-cp .rp-rep-h .k{font-family:"Rajdhani",sans-serif;color:#00f0ff;letter-spacing:3px}
+.th-cp .rp-rep-h h3{font-family:"Rajdhani",sans-serif;text-transform:uppercase;letter-spacing:2px;background:none;-webkit-background-clip:initial;background-clip:initial;color:#36c8ff;text-shadow:-2px 0 rgba(255,0,60,.6),2px 0 rgba(0,240,255,.5)}
+.th-cp .annonce{border-radius:0;border-color:rgba(0,240,255,.6);background:#07090fe6;color:#e6f6f8;font-family:"Rajdhani",sans-serif;font-size:15px;box-shadow:0 0 18px rgba(0,240,255,.25)}
+.th-cp .annonce::before{background:#36c8ff;box-shadow:0 0 8px #36c8ff}

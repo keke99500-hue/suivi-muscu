@@ -97,7 +97,7 @@ function skDetail(id){ const c=CATS.find(x=>x.id===id), R=allRanks(), x=R[id];
   else { const st=stepThs(c); body=SK[id].map((nm,i)=>`<div class="th-row ${i===x.tier?"cur":""}">${sig(id,i<=x.tier?i:-1,30)}<div style="min-width:0;flex:1"><b style="color:${i<=x.tier?SG[id][0]:"var(--mut)"};font-size:13px">${esc(nm)}</b><div style="font-size:10px;color:${SK_CLS[skClass(i)][1]}">${SK_CLS[skClass(i)][0]}</div></div>
       <div class="row" style="gap:4px">${[0,1,2].map(d=>{ const s2=i*3+d, ok=x.score>=st[s2]; return `<span class="small" style="text-align:center;min-width:40px;${s2===x.step?`color:${SG[id][0]};font-weight:800`:ok?"":"opacity:.45"}"><span style="font-size:9px;display:block;font-weight:800">${DIVS[d]}</span>${c.special==="steps"?fr(st[s2]):fr1(st[s2])}</span>`; }).join("")}</div></div>`).join("")+`<div class="small mut" style="text-align:right;margin-top:6px">en ${esc(c.unit)}</div>`; }
   modal(head+body+`<button class="btn sec" style="margin-top:14px" onclick="closeModal()">Fermer</button>`); }
-if(!window._rdOrig){ window._rdOrig=window.rankDetail; window.rankDetail=function(id){ return isRaph()?skDetail(id):window._rdOrig(id); }; }
+function install(){ if(window._rdOrig) return; window._rdOrig=window.rankDetail; window.rankDetail=function(id){ return isRaph()?skDetail(id):window._rdOrig(id); }; }
 
 /* ------------------------------ ACCUEIL : le Noyau ------------------------------ */
 function home(){
@@ -201,6 +201,6 @@ window.rxZoom=function(id){ const p=rxPos[id], z=document.getElementById("rxZoom
 window.rxUnzoom=function(){ const z=document.getElementById("rxZoom"), pan=document.getElementById("rxPanel"), sky=document.getElementById("rxSky"); if(!z) return;
   z.style.transform=""; sky.classList.remove("zoomed"); pan.classList.remove("on"); z.querySelectorAll(".sel").forEach(n=>n.classList.remove("sel")); };
 
-window.RPV={home,rangs};
-if(typeof render==="function") render();
+window.RPV={home,rangs,install};
+if(typeof render==="function"){ install(); render(); }
 })();
