@@ -1170,6 +1170,18 @@ body.th-raph{--font:"Outfit";--hfont:"Outfit"}.th-raph #app *:not(svg):not(svg *
 .th-raph .card,.th-raph .rkh,.th-raph .defi-card,.th-raph .wk-card,.th-raph .coop,.th-raph .rkn,.th-raph .lb-row.me{background:linear-gradient(180deg,rgba(14,26,52,.55),rgba(6,10,24,.66))!important;border-color:rgba(150,200,255,.2)!important;box-shadow:0 0 30px rgba(60,120,255,.08),inset 0 1px 0 rgba(255,255,255,.08)!important}
 body.modal-open #rcWorld.rp *{animation-play-state:paused!important}
 .reduce .sp-rot,.reduce .sp-core{animation:none!important}
+/* refonte 5 : réseau de pensée */
+.sp-orb{display:none!important}
+.sp-stars b{width:1px;height:1px}
+.sp-net{position:absolute;left:50%;top:36%;width:0;height:0}
+.sp-net svg{position:absolute;left:-100vmin;top:-100vmin;width:200vmin;height:200vmin;overflow:visible}
+.sp-net line{stroke:rgba(140,200,255,.22);stroke-width:.25}.sp-net line.g{stroke:rgba(255,210,120,.3);stroke-width:.3}
+.sp-net .n circle{fill:#cfeaff;filter:drop-shadow(0 0 1.5px #7fd4ff)}
+.sp-pul i{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(150,215,255,.9);opacity:0;will-change:transform,opacity;animation:sppulse 6s ease-in infinite}
+.sp-pul i:nth-child(3n){box-shadow:0 0 8px 2px rgba(255,205,110,.9)}
+@keyframes sppulse{0%{transform:translate(var(--x),var(--y));opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translate(0,0);opacity:0}}
+.sp-core{top:36%!important}
+.reduce .sp-pul{display:none}
 </style>
 </head>
 <body>
@@ -4493,12 +4505,17 @@ function rpIntro(force){
   const h=new Date().getHours();
   d.innerHTML=`${rpManifest("burst")}<div class="rp-intro-t"><b>RAPHAËL</b><span>Seigneur de la Sagesse</span><p>《Avis》 ${h<12?"Bonjour.":h<18?"Je suis là.":"Bonsoir."} Analyse de ton corps terminée. Je suis à ton service.</p></div>`;
   document.body.appendChild(d); haptic([20,40,60]); setTimeout(()=>{ if(d.isConnected){ d.classList.add("out"); setTimeout(()=>d.remove(),400); } },3600); }
-// Espace de pensée : nébuleuse bleu et or, cœur de lumière, anneaux de données en orbite (rotations composées uniquement)
+// Espace de pensée : réseau de synapses relié au cœur de lumière, impulsions qui convergent vers lui (translations composées)
 function rpWorldHtml(lite){
-  const G=["ANALYSE","Σ m·Δv²","PRÉVISION","0x1F3A","CONFIRMÉ","λ 0,618","PENSÉE ×1000","∴","CORPS 87 %","MANA STABLE","◇","RÉPONSE"];
-  const ring=(n,r,cls,seed)=>`<div class="sp-orb ${cls}"><div class="sp-rot">${Array.from({length:n},(_,i)=>{ const a=i*360/n; return `<i style="transform:rotate(${a}deg) translateY(-${r}vmin)">${i%3?"·":G[(i+seed)%G.length]}</i>`; }).join("")}</div></div>`;
-  const stars=Array.from({length:lite?24:48},(_,i)=>`<b style="left:${(i*37.7)%100}%;top:${(i*53.3)%100}%;opacity:${(.25+((i*7)%10)/14).toFixed(2)};width:${i%7?1:2}px;height:${i%7?1:2}px"></b>`).join("");
-  return `<div class="sp-neb"></div><div class="sp-stars">${stars}</div>${ring(lite?18:28,46,"a",0)}${lite?"":ring(22,34,"b",4)}${ring(lite?12:16,24,"c",8)}<div class="sp-core"></div><div class="rw-mana rp-motes">${Array.from({length:lite?5:9},(_,i)=>`<i style="left:${(i*29+11)%100}%;animation-duration:${14+(i%5)*2.6}s;animation-delay:-${((i*3.1)%14).toFixed(1)}s"></i>`).join("")}</div>`; }
+  let sd=11; const rnd=()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };
+  const N=lite?18:30, P=[]; for(let i=0;i<N;i++){ const a=rnd()*Math.PI*2, r=16+Math.pow(rnd(),.7)*84; P.push([+(Math.cos(a)*r*1.05).toFixed(1),+(Math.sin(a)*r*1.25).toFixed(1)]); }
+  const E=new Set(); P.forEach((p,i)=>{ const d=P.map((q,j)=>[j,(p[0]-q[0])**2+(p[1]-q[1])**2]).filter(x=>x[0]!==i).sort((x,y)=>x[1]-y[1]).slice(0,2); d.forEach(([j])=>E.add(i<j?i+"-"+j:j+"-"+i)); });
+  const inner=P.map((p,i)=>[i,p[0]**2+p[1]**2]).sort((x,y)=>x[1]-y[1]).slice(0,6).map(x=>x[0]);
+  const lines=[...E].map(k=>{ const [i,j]=k.split("-").map(Number); return `<line x1="${P[i][0]}" y1="${P[i][1]}" x2="${P[j][0]}" y2="${P[j][1]}"/>`; }).join("")+inner.map(i=>`<line class="g" x1="0" y1="0" x2="${P[i][0]}" y2="${P[i][1]}"/>`).join("");
+  const nodes=P.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i%5?.7:1.2}"/>`).join("");
+  const pulses=P.filter((_,i)=>i%(lite?3:2)===0).map((p,i)=>`<i style="--x:${p[0]}vmin;--y:${p[1]}vmin;animation-duration:${(5+(i%4)*1.7).toFixed(1)}s;animation-delay:-${((i*1.3)%7).toFixed(1)}s"></i>`).join("");
+  const stars=Array.from({length:lite?20:40},(_,i)=>`<b style="left:${(i*37.7)%100}%;top:${(i*53.3)%100}%;opacity:${(.2+((i*7)%10)/16).toFixed(2)}"></b>`).join("");
+  return `<div class="sp-neb"></div><div class="sp-stars">${stars}</div><div class="sp-net"><svg viewBox="-100 -100 200 200">${lines}<g class="n">${nodes}</g></svg><div class="sp-pul">${pulses}</div></div><div class="sp-core"></div>`; }
 // Cyberpunk : décor Night City (ville, néons, pluie). Construit une fois ; seuls la pluie et les néons s'animent (composité)
 function cpWorldHtml(lite){
   let seed=7; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
