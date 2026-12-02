@@ -100,23 +100,44 @@ function skDetail(id){ const c=CATS.find(x=>x.id===id), R=allRanks(), x=R[id];
 function install(){ if(window._rdOrig) return; window._rdOrig=window.rankDetail; window.rankDetail=function(id){ return isRaph()?skDetail(id):window._rdOrig(id); }; }
 
 /* ------------------------------ ACCUEIL : le Noyau ------------------------------ */
+const ago=t=>{ const d=Math.floor((Date.now()-t)/864e5); return d<=0?"aujourd'hui":d===1?"hier":`il y a ${d} j`; };
+// prochaine évolution la plus proche, parmi les compétences acquises
+function nearest(){ const r=allRanks(); let best=null; topCats().forEach(c=>{ const x=r[c.id]; if(!x||x.step<0) return; const P=rankProg(c,x); if(P.nx==null) return; if(!best||P.pct>best.P.pct) best={c,x,P}; }); return best; }
+function arc(r,f,c,w){ const L=2*Math.PI*r; return `<circle r="${r}" fill="none" stroke="${c}" stroke-opacity=".12" stroke-width="${w}"/><circle r="${r}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${(Math.min(1,f)*L).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90)" class="rx-arc"/>`; }
 function home(){
-  const T=todayScore(), G=gaugeOf(T.sc), g=globalRank(allRanks()), lv=levelOf(computeXP().total), d=dayTotals(todayKey());
-  const steps=num((S.steps||{})[todayKey()]), h=new Date().getHours();
+  const T=todayScore(), G=gaugeOf(T.sc), g=globalRank(allRanks()), lv=levelOf(computeXP().total), k=todayKey(), d=dayTotals(k), c=calc();
+  // palier franchi : mêmes effets que l'accueil classique
+  const seenT=(S.gauge&&S.gauge.d===k)?S.gauge.t:0, tierUp=G.t>seenT;
+  if(G.t!==seenT||!S.gauge||S.gauge.d!==k){ S.gauge={d:k,t:G.t}; afterRender.push(()=>saveMeta()); }
+  if(tierUp) afterRender.push(()=>setTimeout(()=>{ if(S.settings.anim!=="reduced") rcBurst(innerWidth/2,innerHeight*.3,true); setTimeout(()=>rpSay(`Confirmation. Évolution détectée : tu es maintenant ${G.g.n}.`),900); },500));
+  const L=homeLayout(), on=x=>!L.hidden.includes(x);
+  const steps=num((S.steps||{})[k]), goal=num(S.settings.stepGoal)||10000, h=new Date().getHours();
   const hello=(S.settings.greet||"").trim()||(h<6?"Encore debout":h<12?"Bonjour":h<18?"Salut":"Bonsoir")+(S.settings.name?" "+S.settings.name:"");
   const sats=[
-    ["Séances",T.nS,"go('seance')"],["Séries",T.sets,"go('seance')"],["kcal",fr(Math.round(d.kcal)),"go('nutri')"],
-    ["Pas",fr(steps),"stepsBox()"],["Niveau",lv.L,"go('rangs')"],["Rang",g.step>=0?rankName(g.step):"—","go('rangs')"]];
-  const satHtml=sats.map(([k,v,on],i)=>{ const a=-90+i*60+30, [x,y]=pol(41,a); return `<button class="rx-sat" style="--x:${x}%;--y:${(y*1.02).toFixed(1)}%;--i:${i}" onclick="${on}"><b>${esc(String(v))}</b><span>${k}</span></button>`; }).join("");
+    ["Séances",T.nS+(S.current?1:0),"go('seance')"],["Séries",T.sets,"go('seance')"],["kcal",fr(Math.round(d.kcal)),"go('nutri')"],
+    ["Pas",fr(steps),"stepsBox()"],["Niveau",lv.L,"go('rangs')"],["Série",streakWeeks()+" sem","go('prog')"]];
+  const satHtml=sats.map(([kk,v,o],i)=>{ const a=-90+i*60+30, [x,y]=pol(41,a); return `<button class="rx-sat" style="--x:${x}%;--y:${(y*1.02).toFixed(1)}%;--i:${i}" onclick="${o}"><b>${esc(String(v))}</b><span>${kk}</span></button>`; }).join("");
   const links=sats.map((_,i)=>{ const [x,y]=pol(41,-90+i*60+30); return `<line x1="50%" y1="50%" x2="${50+x}%" y2="${50+y*1.02}%"/>`; }).join("");
   const pulses=sats.map((_,i)=>{ const [x,y]=pol(41,-90+i*60+30); return `<i style="--x:${x}%;--y:${(y*1.02).toFixed(1)}%;animation-delay:-${(i*.7).toFixed(1)}s"></i>`; }).join("");
-  // semaine : 7 losanges
-  const wb=weekBounds(), days=Array.from({length:7},(_,i)=>{ const t=wb.start+i*864e5, k=todayKey(new Date(t)), on=S.sessions.some(s=>todayKey(new Date(s.date))===k), now=k===todayKey(); return `<div class="rx-day ${on?"on":""} ${now?"now":""}" style="--i:${i}"><i></i><span>${"LMMJVSD"[i]}</span></div>`; }).join("");
-  const line=rpLine("home")||"Je suis à ton écoute.";
-  const last=S.sessions[0];
+  const wb=weekBounds(), dow=(new Date().getDay()+6)%7, days=Array.from({length:7},(_,i)=>{ const t=wb.start+i*864e5, kk=todayKey(new Date(t)), o=S.sessions.some(s=>todayKey(new Date(s.date))===kk); return `<div class="rx-day ${o?"on":""} ${kk===k?"now":""} ${i>dow?"fut":""}" style="--i:${i}"><i></i><span>${"LMMJVSD"[i]}</span></div>`; }).join("");
+  const line=rpLine("home")||"Je suis à ton écoute.", last=S.sessions[0], n7=S.sessions.filter(s=>s.date>Date.now()-7*864e5).length, w=curWeight();
+  // flux vital : calories, protéines, pas
+  const fl=[["Énergie",c?d.kcal/c.target:0,"#ffb15c",c?`${fr(d.kcal)} / ${fr(c.target)} kcal`:"Calcule tes besoins","go('nutri')"],["Protéines",c?d.p/c.prot:0,"#6fd3ff",c?`${fr(Math.round(d.p))} / ${fr(c.prot)} g`:"—","go('nutri')"],["Pas",steps/goal,"#9fe870",`${fr(steps)} / ${fr(goal)}`,"stepsBox()"]];
+  const flux=(on("nutrition")||on("steps"))?`<section class="rx-card rx-flux"><div class="rx-label"><span>Flux vital</span><span class="mut">${fl.filter(f=>f[1]>=1).length}/3 saturés</span></div>
+    <div class="rx-flux-b"><svg viewBox="-50 -50 100 100" class="rx-rings">${arc(42,fl[0][1],fl[0][2],7)}${arc(32,fl[1][1],fl[1][2],7)}${arc(22,fl[2][1],fl[2][2],7)}<circle r="3" fill="#eaf6ff" opacity=".7"/></svg>
+    <div class="rx-flux-l">${fl.map(f=>`<button onclick="${f[4]}" style="--k:${f[2]}"><i></i><span>${f[0]}</span><b>${f[3]}</b><em>${Math.round(Math.min(f[1],9.99)*100)} %</em></button>`).join("")}</div></div></section>`:"";
+  // projection de Raphaël : évolution la plus proche
+  const nb=nearest(), proj=nb?(()=>{ const {c:cc,x,P}=nb, ev=Math.floor(P.nx/3)>x.tier; return `<section class="rx-card rx-proj" onclick="go('rangs');setTimeout(()=>window.rxZoom&&rxZoom('${cc.id}'),350)" style="--k:${SG[cc.id]?SG[cc.id][0]:"#6fd3ff"}">
+    <div class="rx-label"><span>Projection</span><span class="mut">${ev?"évolution imminente":"maîtrise proche"}</span></div>
+    <div class="rx-proj-b">${sig(cc.id,x.tier,58,x.div)}<div><b>« ${esc(skName(cc.id,x.tier))} »</b><span>${ev?`→ « ${esc(skName(cc.id,Math.floor(P.nx/3)))} »`:`→ maîtrise ${DIVS[P.nx%3]}`}</span><u><s style="width:${P.pct.toFixed(0)}%"></s></u><small>${Math.round(P.pct)} % · ${esc(rankRem(cc,x,P))}</small></div></div></section>`; })():"";
+  const progs=on("programs")?`<section><div class="rx-label"><span>Programmes</span><button class="rx-more" onclick="go('seance')">Tout voir ›</button></div><div class="rx-progs">${[...S.templates.map(t=>({...t,mine:true})),...BUILTIN].slice(0,8).map(t=>`<button class="rx-pg" onclick="startFrom('${t.id}')" style="${t.d?`--k:${DIFF[t.d].c}`:""}"><small>${t.mine?"Perso":esc(t.tag||"")}</small><b>${esc(t.name)}</b><span>${t.ex.length} exercices</span><i></i></button>`).join("")}</div></section>`:"";
+  const mem=on("history")&&S.sessions.length?`<section><div class="rx-label"><span>Mémoire</span>${S.sessions.length>2?`<button class="rx-more" onclick="go('hist')">Tout voir ›</button>`:""}</div>${S.sessions.slice(0,3).map(se=>{ const v=vol(se); return `<button class="rx-mem" onclick="go('hist')"><i></i><div><b>${esc(se.name)}</b><span>${ago(se.date)} · ${se.exercises.length} exos${v?` · ${fr(v)} kg`:""}${se.duration?` · ${se.duration} min`:""}</span></div>${se.prs?`<em>${se.prs} record${se.prs>1?"s":""}</em>`:""}</button>`; }).join("")}</section>`:"";
+  const wt=on("weight")&&w!=null?(()=>{ const ws=S.weights.slice(-12), mn=Math.min(...ws.map(x=>x.kg)), mx=Math.max(...ws.map(x=>x.kg)), sp=mx-mn||1, pts=ws.map((x,i)=>`${(ws.length>1?i/(ws.length-1)*100:50).toFixed(1)},${(26-(x.kg-mn)/sp*22).toFixed(1)}`).join(" "), dl=ws.length>1?w-ws[0].kg:0;
+    return `<section class="rx-card rx-wt" onclick="progSeg='poids';go('prog')"><div class="rx-label"><span>Masse</span><span class="mut">${ws.length>1?(dl>0?"+":"")+fr1(dl)+" kg":""}</span></div><div class="rx-wt-b"><b>${fr1(w)}<small> kg</small></b><svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${pts}"/></svg></div></section>`; })():"";
   return `<div class="rx">
-  ${header(esc(hello))}
-  <section class="rx-nucleus" style="--gc:${G.g.c}">
+  ${header(esc(hello),new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}
+  ${S.current?`<button class="rx-live" onclick="go('seance')"><i></i><div><b>Séance en cours</b><span>${esc(S.current.name)} · ${elapsed()} · +${fr(curXP())} XP</span></div><em>Reprendre ›</em></button>`:""}
+  <section class="rx-nucleus${tierUp?" up":""}" style="--gc:${G.g.c}">
     <div class="rx-label"><span>Activité du jour</span><button onclick="gaugeInfo()">?</button></div>
     <div class="rx-stage">
       <svg class="rx-links">${links}</svg><div class="rx-pulses">${pulses}</div>
@@ -131,12 +152,15 @@ function home(){
     <p class="rx-type" style="--n:${Math.min(160,line.length)}">${esc(rpFmt(line))}</p>
     <em>Toucher pour le consulter ›</em>
   </section>
-  <section class="rx-acts">
-    <button class="rx-main" onclick="${S.current?"go('seance')":"startWorkout()"}"><span class="rx-shine"></span><b>${S.current?"Reprendre la séance":"Lancer une séance"}</b><small>${S.current?esc(S.current.name):"L'analyse commence dès la première série"}</small></button>
-    ${last&&!S.current?`<button class="rx-sec" onclick="cloneFrom(S.sessions[0]);go('seance')"><b>Refaire</b><small>${esc(last.name)}</small></button>`:""}
-  </section>
-  <section class="rx-week"><div class="rx-label"><span>Cette semaine</span><span class="mut">${S.sessions.filter(s=>s.date>=wb.start).length} séance(s)</span></div><div class="rx-days">${days}</div></section>
+  ${S.current?"":`<section class="rx-acts">
+    <button class="rx-main" onclick="go('seance')"><span class="rx-shine"></span><b>S'entraîner</b><small>Programmes et séance libre</small></button>
+    ${last?`<button class="rx-sec" onclick="repeatLast()"><b>Refaire</b><small>${esc(last.name)}</small></button>`:`<button class="rx-sec" onclick="startWorkout()"><b>Séance libre</b><small>Exos au choix</small></button>`}
+  </section>`}
+  ${proj}${flux}
+  ${on("week")?`<section class="rx-card rx-week"><div class="rx-label"><span>Semaine</span><span class="mut">${n7} séance${n7>1?"s":""} · ${streakWeeks()} sem. d'affilée</span></div><div class="rx-days">${days}</div></section>`:""}
+  ${wt}${progs}${mem}
   <section class="rx-xp" onclick="go('rangs')"><div class="rx-label"><span>Niveau ${lv.L}</span><span class="mut">${fr(lv.into)} / ${fr(lv.need)} XP</span></div><div class="rx-stream"><i style="width:${(lv.into/lv.need*100).toFixed(1)}%"></i></div></section>
+  <button class="rx-custom" onclick="setTab='home';go('reglages')">Personnaliser l'accueil</button>
   </div>`; }
 
 /* ------------------------------ RANGS : l'Arbre des compétences ------------------------------ */
