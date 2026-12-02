@@ -1189,7 +1189,7 @@ body.modal-open #rcWorld.rp *{animation-play-state:paused!important}
 .rx-label{display:flex;justify-content:space-between;align-items:center;margin:0 4px 8px;font:600 12px "Outfit",sans-serif;letter-spacing:2px;text-transform:uppercase;color:#7fd4ff}
 .rx-label button{width:22px;height:22px;border-radius:50%;border:1px solid rgba(127,212,255,.4);color:#bfe6ff;font-size:12px}
 .rx-stage,.rx-sky{position:relative;width:100%;aspect-ratio:1/1.02;max-width:420px;margin:0 auto}
-.rx-core{position:absolute;left:50%;top:50%;width:58%;height:58%;transform:translate(-50%,-50%);overflow:visible;filter:drop-shadow(0 0 18px rgba(255,190,90,.25))}
+.rx-core{position:absolute;left:50%;top:50%;width:58%;height:58%;transform:translate(-50%,-50%)}.rx-l{position:absolute;inset:0}.rx-l svg{width:100%;height:100%;overflow:visible;display:block}
 .rx-gcore .rx-core{width:46%;height:46%}
 .rx-hair{fill:none;stroke:rgba(140,210,255,.35);stroke-width:.8}.rx-tick line{stroke:rgba(140,210,255,.5);stroke-width:.6}
 .rx-gl path{fill:none;stroke:#ffcf6a;stroke-width:1.6;stroke-linecap:round;opacity:.8}
@@ -1198,8 +1198,8 @@ body.modal-open #rcWorld.rp *{animation-play-state:paused!important}
 .rx-gcore .rx-prog{stroke:#ffd77a}
 @keyframes rxDraw{from{stroke-dashoffset:var(--c)}}
 .rx-dia{fill:none;stroke:#ffd77a;stroke-width:1.2;opacity:.55}.rx-dia.t{stroke-width:.5;opacity:.4}
-.rx-spin{transform-box:view-box;transform-origin:center;will-change:transform;animation:rwspin 40s linear infinite}.rx-spin.s2{animation-duration:60s;animation-direction:reverse}.rx-spin.s3{animation-duration:24s}
-.rx-breath{animation:rpbreath 3s ease-in-out infinite}
+.rx-spin{will-change:transform;animation:rwspin 40s linear infinite}.rx-spin.s2{animation-duration:60s;animation-direction:reverse}.rx-spin.s3{animation-duration:24s}
+.rx-breath{will-change:opacity;animation:rpbreath 3s ease-in-out infinite}
 .rx-tn{font:700 19px "Outfit",sans-serif;text-anchor:middle;filter:drop-shadow(0 0 6px currentColor)}.rx-sc{font:500 12px "Outfit",sans-serif;text-anchor:middle;fill:#9fc4dc}
 .rx-links{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.rx-links line{stroke:rgba(127,212,255,.25);stroke-width:1;stroke-dasharray:3 4}
 .rx-links.c line.on{stroke-opacity:.6;stroke-dasharray:none}.rx-links.c line.w{stroke:rgba(127,212,255,.1)}
@@ -1231,7 +1231,7 @@ body.modal-open #rcWorld.rp *{animation-play-state:paused!important}
 .rx-day.on i{background:linear-gradient(135deg,#fff3c0,#ffb347);border-color:#ffd77a;box-shadow:0 0 12px rgba(255,190,80,.7)}.rx-day.on{color:#ffd77a}
 .rx-day.now i{outline:1px solid #7fd4ff;outline-offset:3px}
 .rx-xp{cursor:pointer}.rx-stream{height:10px;border-radius:10px;background:rgba(127,212,255,.1);overflow:hidden}
-.rx-stream i{display:block;height:100%;border-radius:10px;background:repeating-linear-gradient(90deg,#7fd4ff 0 8px,#bfe8ff 8px 12px);box-shadow:0 0 12px rgba(127,212,255,.7);animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both .4s,rxStream 1s linear infinite}
+.rx-stream i{display:block;position:relative;overflow:hidden;height:100%;border-radius:10px;background:linear-gradient(90deg,#3a9cff,#7fd4ff);box-shadow:0 0 12px rgba(127,212,255,.7);animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both .4s}.rx-stream i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);will-change:transform;animation:rcflow 1.6s linear infinite}
 @keyframes rxStream{to{background-position:24px 0}}
 .rx-star{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:74px;animation:rxSat .6s cubic-bezier(.2,1.4,.4,1) both,rxFloat 6s ease-in-out infinite;animation-delay:calc(var(--i)*.06s + .3s),calc(var(--i)*-.6s)}
 .rx-em{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle,rgba(0,0,0,.5),transparent 70%);filter:drop-shadow(0 0 8px var(--c))}
