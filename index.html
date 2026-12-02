@@ -1841,6 +1841,46 @@ function drawSage(id){
     <circle cx="50" cy="50" r="4.5" fill="#fff"/>`;
 }
 // Thème Raphaël : emblèmes en sceau doré, la pierre centrale garde la couleur du rang
+// Thème Raphaël : prestance des 4 rangs d'élite (or ciselé, pierre à la couleur du rang). Dessin fixe : coût nul en continu.
+function rpRankPrestige(t,c,id){
+  const G="#ffd77a", GL="#fff1c8";
+  const P=(n,r1,r2,rot)=>{ let d=""; for(let i=0;i<n*2;i++){ const r=i%2?r2:r1, a=(rot+i*180/n)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(2)+","+(50+r*Math.sin(a)).toFixed(2); } return d+"Z"; };
+  const blade=(L,w)=>`M0,0 Q${(L*.45).toFixed(1)},${-w} ${L},0 Q${(L*.45).toFixed(1)},${w*.55} 0,0Z`;
+  const wing=(x,y,a0,step,lens,w,fill,stroke)=>lens.map((L,i)=>`<path d="${blade(L,w)}" transform="translate(${x} ${y}) rotate(${a0+i*step})" fill="${fill}" stroke="${stroke}" stroke-width=".5"/>`).join("");
+  const mirror=g=>`<g>${g}</g><g transform="translate(100 0) scale(-1 1)">${g}</g>`;
+  const gem=(x,y,r,rot=0)=>`<path d="M0,-${r} L${r*.62},0 L0,${r} L-${r*.62},0Z" transform="translate(${x} ${y}) rotate(${rot})" fill="url(#${id}pg)" stroke="${GL}" stroke-width=".45"/>`;
+  const defs=`<linearGradient id="${id}po" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset=".45" stop-color="#e0a83a"/><stop offset="1" stop-color="#5a3608"/></linearGradient>
+    <radialGradient id="${id}pg" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${c}"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></radialGradient>`;
+  const crown=(gemc)=>`<path d="M36,7 L35,-3 L41,1 L44,-8 L50,-1 L50,-16 L50,-1 L56,-8 L59,1 L65,-3 L64,7 Z" fill="url(#${id}po)" stroke="${GL}" stroke-width=".6"/><path d="M50,-16 L51.8,-6 L50,0 L48.2,-6Z" fill="#fff"/>${gem(50,3,3.4)}`;
+  if(t===4){ // Spécial A : écusson étoilé d'or, pointes de cristal, couronne
+    const tips=Array.from({length:8},(_,i)=>{ const a=-90+i*45, r=a*Math.PI/180; return gem((50+58*Math.cos(r)).toFixed(1),(50+58*Math.sin(r)).toFixed(1),i%2?4.4:3.2,a+90); }).join("");
+    return {back:`<defs>${defs}<radialGradient id="${id}ps" cx=".5" cy=".45" r=".6"><stop offset=".7" stop-color="#3a2606"/><stop offset="1" stop-color="#120a02"/></radialGradient></defs>
+      <path d="${P(8,59,47,-90)}" fill="url(#${id}ps)" stroke="${G}" stroke-width="1.2"/><path d="${P(8,54,47,-90)}" fill="none" stroke="${GL}" stroke-width=".45" opacity=".8"/>${tips}`,front:crown()}; }
+  if(t===5){ // Désastre : couronne de pics d'or et de braise, cornes dorées
+    let d=""; for(let i=0;i<36;i++){ const r=i%2?47:(i>>1)%2?55:((i>>1)%4?60:64), a=(-90+i*10)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(2)+","+(50+r*Math.sin(a)).toFixed(2); } d+="Z";
+    const horn=`<path d="M33,9 C21,0 18,-12 26,-20 C25,-9 31,-3 41,3 Z" fill="url(#${id}po)" stroke="${GL}" stroke-width=".6"/><path d="M27,-13 C28,-6 32,-2 37,1" stroke="#fff" stroke-width=".45" fill="none" opacity=".6"/><circle cx="26" cy="-20" r="1.4" fill="${c}"/>`;
+    const embers=Array.from({length:9},(_,i)=>{ const a=(-90+i*40)*Math.PI/180; return `<circle cx="${(50+62*Math.cos(a)).toFixed(1)}" cy="${(50+62*Math.sin(a)).toFixed(1)}" r="1.3" fill="${c}"/>`; }).join("");
+    return {back:`<defs>${defs}<radialGradient id="${id}pf" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="#ffe7a0"/><stop offset=".82" stop-color="#e0901a"/><stop offset=".92" stop-color="${c}"/><stop offset="1" stop-color="#2a0a00"/></radialGradient></defs>
+      ${mirror(horn)}<path d="${d}" fill="url(#${id}pf)" stroke="${G}" stroke-width=".8"/><path d="${P(18,52,47,-90)}" fill="none" stroke="${GL}" stroke-width=".45" opacity=".7"/>${embers}`,front:""}; }
+  if(t===6){ // Grand Sage : ailes de cristal bordées d'or, halo d'or gradué, pendentif
+    const w=wing(9,48,-200,16,[28,38,46,50,47,40,30],7,`url(#${id}pw)`,G);
+    const hticks=Array.from({length:15},(_,i)=>{ const x=50+20*Math.cos(Math.PI+i*Math.PI/14), y=-5+4.4*Math.sin(Math.PI+i*Math.PI/14); return `<line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x.toFixed(1)}" y2="${(y-1.6).toFixed(1)}" stroke="${GL}" stroke-width=".4"/>`; }).join("");
+    return {back:`<defs>${defs}<linearGradient id="${id}pw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffbe8"/><stop offset=".45" stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="#0a3a44" stop-opacity=".5"/></linearGradient></defs>
+      ${mirror(w)}<path d="M50,96 L50,103" stroke="${G}" stroke-width=".9"/>`,
+      front:`<ellipse cx="50" cy="-5" rx="21" ry="4.6" fill="none" stroke="${c}" stroke-width="2.6" opacity=".35"/><ellipse cx="50" cy="-5" rx="21" ry="4.6" fill="none" stroke="${G}" stroke-width="1.1"/>${hticks}
+        <path d="M50,100 L56,106 L50,115 L44,106Z" fill="url(#${id}po)" stroke="${GL}" stroke-width=".5"/>${gem(50,106.5,4.6)}`}; }
+  if(t===7){ // Raphaël : grand losange d'or orné de cartouches d'écriture, double paire d'ailes, couronne de lumière
+    const up=wing(10,40,-198,14,[28,37,44,47,45,39,30],6.8,`url(#${id}pw)`,GL), lo=wing(12,64,158,14,[24,31,30,22],5,`url(#${id}pw2)`,"#ffe7a8");
+    const cart=(x,y,rot)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-7" y="-2.4" width="14" height="4.8" rx=".7" fill="#120800" stroke="${G}" stroke-width=".5"/>${[0,1,2].map(i=>`<path d="${rpGlyph(i,7+x)}" transform="translate(${-4.2+i*4.2} 0) scale(.3)" stroke="${GL}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`).join("")}</g>`;
+    const rays=Array.from({length:24},(_,i)=>{ const a=(i*15+7.5)*Math.PI/180, L=i%2?66:74; return `<line x1="${(50+48*Math.cos(a)).toFixed(1)}" y1="${(50+48*Math.sin(a)).toFixed(1)}" x2="${(50+L*Math.cos(a)).toFixed(1)}" y2="${(50+L*Math.sin(a)).toFixed(1)}" stroke="${GL}" stroke-width="${i%2?.3:.5}" opacity=".7"/>`; }).join("");
+    return {back:`<defs>${defs}<linearGradient id="${id}pw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffbe8"/><stop offset=".5" stop-color="#ffcf5a"/><stop offset="1" stop-color="#b8740a" stop-opacity=".45"/></linearGradient>
+        <linearGradient id="${id}pw2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3d0"/><stop offset=".6" stop-color="#e0a030" stop-opacity=".8"/><stop offset="1" stop-color="#7a4a08" stop-opacity=".3"/></linearGradient>
+        <radialGradient id="${id}pd" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#062a32" stop-opacity=".9"/><stop offset=".9" stop-color="#3a2406" stop-opacity=".9"/><stop offset="1" stop-color="#ffcf5a" stop-opacity=".5"/></radialGradient></defs>
+      ${rays}${mirror(lo)}${mirror(up)}<path d="M50,-15 L115,50 L50,115 L-15,50Z" fill="url(#${id}pd)" stroke="${G}" stroke-width="1.6"/><path d="M50,-9 L109,50 L50,109 L-9,50Z" fill="none" stroke="${GL}" stroke-width=".5" opacity=".85"/>
+      ${cart(82.5,17.5,45)}${cart(82.5,82.5,-45)}${cart(17.5,82.5,45)}${cart(17.5,17.5,-45)}
+      ${[[50,115],[115,50],[-15,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.3" fill="#fff"/><circle cx="${x}" cy="${y}" r="4.2" fill="none" stroke="${G}" stroke-width=".6"/>`).join("")}`,
+      front:crown()}; }
+  return {back:"",front:""}; }
 var RP_EMB_SZ=100;
 function drawRaphRank(t,T,id){ const small=RP_EMB_SZ<44; // petits emblèmes : texture équivalente, 5× moins d'éléments
   const G="#ffcf6a", GL="#fff1c8", D=(r)=>`M50,${50-r} L${50+r},50 L50,${50+r} L${50-r},50Z`;
@@ -1862,7 +1902,8 @@ function drawRaphRank(t,T,id){ const small=RP_EMB_SZ<44; // petits emblèmes : t
     <path d="${D(t>=7?10:8.5)}" fill="url(#${id}gem)" stroke="#fff" stroke-width=".8"/>
     <path d="M50,${50-(t>=7?10:8.5)} L${50+(t>=7?3:2.5)},50 L50,50Z" fill="#fff" opacity=".45"/>
     ${[[50,14],[86,50],[50,86],[14,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${t>=4?1.6:1.1}" fill="${GL}"/>`).join("")}`;
-  return {art,clip:CIRC,pipY:88}; }
+  const PR=rpRankPrestige(t,T.c,id);
+  return {art:PR.back+art+PR.front,clip:CIRC,pipY:88}; }
 // Prestance des 4 rangs d'élite (Spécial A, Désastre, Grand Sage, Raphaël) : silhouette propre qui déborde du médaillon.
 // Dessin fixe (aucune animation ajoutée) : coût nul en continu.
 function reincPrestige(t,id){
