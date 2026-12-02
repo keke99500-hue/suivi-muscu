@@ -163,6 +163,68 @@ function home(){
   <button class="rx-custom" onclick="setTab='home';go('reglages')">Personnaliser l'accueil</button>
   </div>`; }
 
+/* ------------------------------ SÉANCE ------------------------------ */
+const estMin=t=>Math.round(t.ex.reduce((a,e)=>a+(isCardio(e[0])?e[1]*25:isMinEx(e[0])?e[1]*6:e[1]*2.6),0)+5);
+function progRow(t,mine){ const A=analyzeProgram(t.ex,t.ty||"fullbody"), G=gradeOf(A.total), dc=t.d?DIFF[t.d].c:"#7fd4ff";
+  return `<div class="rx-pc" style="--k:${dc}"><div class="rx-pc-h"><div class="rx-gr" style="--g:${G[1]}"><b>${G[0]}</b><small>${A.total}</small></div>
+    <div class="rx-pc-t"><b>${esc(t.name)}</b><span>${t.d?`<i style="color:${dc}">${DIFF[t.d].n}</i> · `:""}${t.ex.length} exos · ${t.ex.reduce((a,e)=>a+e[1],0)} séries · ≈ ${estMin(t)} min</span></div>
+    <button class="rx-go" onclick="startFrom('${t.id}')">Lancer</button></div>
+    <div class="rx-pc-ex">${t.ex.map(e=>`<span>${esc(e[0])}<em>×${e[1]}</em></span>`).join("")}</div>
+    <div class="rx-pc-f">${mine?`<button onclick="editTpl('${t.id}')">Modifier</button><button class="bad" onclick="confirmBox('Supprimer ce programme ?','delTpl(\\'${t.id}\\')')">Supprimer</button>`:`<button onclick="dupTpl('${t.id}')">Copier et modifier</button>`}<button onclick="progAnalysisModal('${t.id}')">Analyse ›</button></div></div>`; }
+function seance(){
+  if(S.current) return workout();
+  const tags=["Tous","Street","Défis","PPL","Full body","Upper / Lower","Cardio","Perso"], last=S.sessions[0];
+  const list=progFilter==="Perso"?[]:BUILTIN.filter(b=>progFilter==="Tous"||b.tag===progFilter).slice().sort((a,b)=>progFilter==="Tous"?0:a.d-b.d);
+  const groups={}; list.forEach(t=>(groups[t.tag]=groups[t.tag]||[]).push(t));
+  // recommandation : le meilleur programme pas fait récemment
+  const recent=new Set(S.sessions.slice(0,3).map(x=>x.name)), pool=[...S.templates,...BUILTIN].filter(t=>!recent.has(t.name));
+  const rec=pool.map(t=>({t,sc:analyzeProgram(t.ex,t.ty||"fullbody").total+(S.templates.includes(t)?15:0)})).sort((a,b)=>b.sc-a.sc)[0];
+  const rest=last?Math.floor((Date.now()-last.date)/864e5):null;
+  return `<div class="rx">${header("Séance","Choisis ton programme ou improvise")}
+  <section class="rx-voice rx-adv"><div class="rx-voice-h"><i></i><b>RAPHAËL</b><span>· analyse</span></div>
+    <p>${last?`Dernière séance ${rest<=0?"aujourd'hui":rest===1?"hier":`il y a ${rest} jours`} : « ${esc(last.name)} ». `:"Aucune donnée d'entraînement. "}${rec?`Je propose « <b>${esc(rec.t.name)}</b> ».`:""}</p>
+    ${rec?`<button class="rx-adv-b" onclick="startFrom('${rec.t.id}')">Lancer la proposition ›</button>`:""}</section>
+  <section class="rx-acts">
+    <button class="rx-main" onclick="startWorkout()"><span class="rx-shine"></span><b>Séance libre</b><small>Tu choisis tes exos</small></button>
+    ${last?`<button class="rx-sec" onclick="repeatLast()"><b>Refaire</b><small>${esc(last.name)}</small></button>`:`<button class="rx-sec" onclick="newTpl()"><b>Créer</b><small>Ton programme</small></button>`}
+  </section>
+  <div class="rx-chips">${tags.map(g=>`<button class="${progFilter===g?"on":""}" onclick="progFilter='${g}';animateNext=true;render()">${g}</button>`).join("")}</div>
+  ${(progFilter==="Tous"||progFilter==="Perso")?`<section><div class="rx-label"><span>Mes programmes</span><button class="rx-more" onclick="newTpl()">＋ Créer</button></div>${S.templates.map(t=>progRow(t,true)).join("")||`<p class="rx-empty">Crée le tien, copie un programme type, ou enregistre une séance depuis l'historique.</p>`}</section>`:""}
+  ${Object.entries(groups).map(([g,l])=>`<section><div class="rx-label"><span>${g==="Street"?"Street workout":esc(g)}</span><span class="mut">${l.length}</span></div>${l.map(t=>progRow(t,false)).join("")}</section>`).join("")}</div>`; }
+function workout(){
+  const c=S.current, done=c.exercises.reduce((a,e)=>a+e.sets.filter(x=>x.done).length,0), total=c.exercises.reduce((a,e)=>a+e.sets.length,0), rest=S.profile.rest||90, f=total?done/total:0, C=2*Math.PI*44;
+  const fi=c.exercises.findIndex(e=>e.sets.some(x=>!x.done));
+  const ex=c.exercises.map((e,i)=>exBlock(e,i).replace('<div class="ex">',`<div class="ex rx-ex${i===fi?" focus":""}${e.sets.length&&e.sets.every(x=>x.done)?" fin":""}" style="--i:${i}"><span class="rx-ex-n">${String(i+1).padStart(2,"0")}</span>`)).join("");
+  return `<div class="rx rx-wo">
+  <div class="rx-hud">
+    <div class="rx-hud-r"><svg viewBox="-50 -50 100 100"><circle r="44" class="bg"/><circle r="44" class="fg" stroke-dasharray="${(f*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90)"/><circle r="48" class="tk"/></svg><div><b>${done}</b><small>/ ${total}</small></div></div>
+    <div class="rx-hud-i"><h1 contenteditable="true" spellcheck="false" onblur="renameCur(this.innerText)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}">${esc(c.name)}</h1>
+      <button class="rx-date" onclick="pickWkDate()">${wkDateLbl()}</button>
+      <div class="rx-hud-s"><div><b id="elapsed">${elapsed()}</b><span>durée</span></div><div><b>${vol(c)?fr(vol(c)):sessKm(c)?fr1(sessKm(c)):"—"}</b><span>${sessKm(c)&&!vol(c)?"km":"kg"}</span></div><div><b class="xp">+${fr(curXP())}</b><span>XP</span></div></div></div>
+  </div>
+  <button class="rx-end" onclick="finishWorkout()">Terminer la séance</button>
+  <div class="rx-chips rx-rest"><span>Repos</span>${[30,45,60,90,120,180].map(x=>`<button class="${rest===x?"on":""}" onclick="setRest(${x})">${x<60?x+"s":x%60?Math.floor(x/60)+"m"+(x%60):(x/60)+"min"}</button>`).join("")}</div>
+  ${ex||`<p class="rx-empty" style="text-align:center;padding:20px 0">Ajoute ton premier exercice.</p>`}
+  <button class="rx-add" onclick="pickerTarget='workout';openPicker()">＋ Ajouter un exercice</button>
+  <button class="rx-abort" onclick="confirmBox('Abandonner la séance ? Rien ne sera enregistré.','cancelWorkout()')">Abandonner</button></div>`; }
+/* ------------------------------ PROGRÈS / NUTRITION / RÉGLAGES ------------------------------ */
+function prog(){ const now=Date.now(), wk=weekBounds(), inW=(a,b)=>S.sessions.filter(x=>x.date>=a&&x.date<b);
+  const cur=inW(wk.start,now+1), prev=inW(wk.start-7*864e5,wk.start), vC=cur.reduce((a,x)=>a+vol(x),0), vP=prev.reduce((a,x)=>a+vol(x),0), d=vP?Math.round((vC-vP)/vP*100):null;
+  const pr30=S.sessions.filter(x=>x.date>now-30*864e5).reduce((a,x)=>a+(x.prs||0),0), n30=S.sessions.filter(x=>x.date>now-30*864e5).length;
+  const ana=`<section class="rx-card rx-ana"><div class="rx-label"><span>Analyse</span><span class="mut">semaine en cours</span></div>
+    <div class="rx-ana-g"><div><b>${fr(vC)}<small> kg</small></b><span>volume${d!=null?` <i class="${d>=0?"up":"dn"}">${d>=0?"+":""}${d} %</i>`:""}</span></div><div><b>${n30}</b><span>séances / 30 j</span></div><div><b>${pr30}</b><span>records / 30 j</span></div></div></section>`;
+  return `<div class="rx rx-page">${viewProg().replace(/(<\/header>)/,"$1"+ana)}</div>`; }
+function nutri(){ const c=calc();
+  // analyse sur 7 jours : énergie par jour face à l'objectif, adhérence protéines
+  const ds=Array.from({length:7},(_,i)=>{ const d=new Date(); d.setDate(d.getDate()-6+i); const k=todayKey(d), t=dayTotals(k); return {k,t,l:"LMMJVSD"[(d.getDay()+6)%7],now:k===nutDay}; });
+  const logged=ds.filter(x=>x.t.kcal>0), avg=logged.length?logged.reduce((a,x)=>a+x.t.kcal,0)/logged.length:0, pAvg=logged.length?logged.reduce((a,x)=>a+x.t.p,0)/logged.length:0;
+  const mx=Math.max(c?c.target*1.25:1,...ds.map(x=>x.t.kcal));
+  const top=c?`<section class="rx-card rx-nw"><div class="rx-label"><span>Analyse · 7 jours</span><span class="mut">${logged.length}/7 jours notés</span></div>
+    <div class="rx-nw-g"><div class="rx-nw-b"><i class="tg" style="bottom:${(c.target/mx*100).toFixed(1)}%"></i>${ds.map(x=>`<div class="${x.now?"now":""}${c&&x.t.kcal>c.target*1.08?" over":""}"><s style="height:${(x.t.kcal/mx*100).toFixed(1)}%"></s><span>${x.l}</span></div>`).join("")}</div>
+    <div class="rx-nw-s"><div><b>${fr(Math.round(avg))}</b><span>kcal / jour</span></div><div><b>${c.prot?Math.round(pAvg/c.prot*100):0} %</b><span>protéines</span></div></div></div></section>`:"";
+  return `<div class="rx rx-page">${viewNutri().replace(/(<\/header>)/,"$1"+top)}</div>`; }
+function reglages(){ return `<div class="rx rx-page rx-set">${viewSettings()}</div>`; }
+
 /* ------------------------------ RANGS : l'Arbre des compétences ------------------------------ */
 // 5 domaines reliés au noyau ; chaque domaine porte ses compétences et une compétence ultime de domaine
 const DOM=[
@@ -264,6 +326,6 @@ window.rxZoom=function(id){ const p=rxPos[id], z=document.getElementById("rxZoom
 window.rxUnzoom=function(){ const z=document.getElementById("rxZoom"), pan=document.getElementById("rxPanel"), sky=document.getElementById("rxSky"); if(!z) return;
   z.style.transform=""; sky.classList.remove("zoomed"); pan.classList.remove("on"); z.querySelectorAll(".sel").forEach(n=>n.classList.remove("sel")); };
 
-window.RPV={home,rangs,install};
+window.RPV={home,rangs,install,seance,prog,nutri,reglages};
 if(typeof render==="function"){ install(); render(); }
 })();

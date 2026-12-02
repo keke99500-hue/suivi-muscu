@@ -2419,7 +2419,7 @@ function render(){
   renderNav();
   const views={auth:viewAuth,home:viewHome,seance:()=>S.current?viewWorkout():viewPrograms(),rangs:viewRangs,prog:viewProg,nutri:viewNutri,reglages:viewSettings,tpl:viewTplEdit};
   const app=$("#app");
-  const RV=isRaph()&&window.RPV?(tab==="home"&&RPV.home)||(tab==="rangs"&&RPV.rangs):null;
+  const RV=isRaph()&&window.RPV&&tab!=="install"&&typeof RPV[tab]==="function"?RPV[tab]:null;
   app.innerHTML=RV?RV():(views[tab]||viewHome)(); if(isAsst()) rpVoice(app);
   if(animateNext){
     app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter");
