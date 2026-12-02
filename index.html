@@ -1130,6 +1130,29 @@ body.modal-open #app .cflip{animation-play-state:paused}
 .th-raph .annonce,.th-raph #rpBubble,.th-raph .rp-ans,.th-raph .rp-rep{background:linear-gradient(180deg,rgba(14,38,54,.96),rgba(6,16,26,.97))!important;border:1px solid rgba(140,220,255,.45)!important;border-radius:8px!important;box-shadow:0 0 22px rgba(80,180,255,.2)!important;color:#e8f6ff!important}
 .th-raph #rpBubble b,.th-raph .rp-rep-t{color:#9fdcff!important;letter-spacing:2px}
 .th-raph .rc-skill{background:linear-gradient(180deg,rgba(14,38,54,.97),rgba(6,16,26,.98))!important;border-color:rgba(140,220,255,.6)!important}
+/* refonte 3 : interface de pensée — moderne, bleu nuit et lumière froide, l'or réservé à Raphaël */
+body.th-raph{--bg:#030a10;--txt:#eaf6ff;--mut:#8aa6b8;--acc:#7fd4ff;--acc-ink:#03121c;--line:rgba(127,212,255,.18);font-family:"Outfit",var(--font),sans-serif}
+.th-raph h1,.th-raph h2,.th-raph .big,.th-raph .stat b,.th-raph .rkh-n,.th-raph .rk-name,.th-raph .gauge .tn,.th-raph nav button,.th-raph .btn,.th-raph .chip,.th-raph .rp-con h3,.th-raph .rp-rep-h h3{font-family:"Outfit",sans-serif!important;text-transform:none!important;letter-spacing:.2px!important}
+.th-raph h1{font-weight:700;background:linear-gradient(180deg,#ffffff,#bfe8ff)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important}
+.th-raph h2{font-size:13px!important;font-weight:600;color:#7fd4ff!important;text-transform:uppercase!important;letter-spacing:2px!important}
+.th-raph h2::before{width:6px!important;height:6px!important;border:0!important;background:#ffd77a!important;box-shadow:0 0 8px #ffd77a!important}
+.th-raph .card,.th-raph .rkh,.th-raph .defi-card,.th-raph .wk-card,.th-raph .coop,.th-raph .rkn,.th-raph .lb-row.me{border-radius:16px!important;border:1px solid rgba(127,212,255,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px rgba(0,0,0,.35)!important;background:linear-gradient(180deg,rgba(16,34,48,.72),rgba(6,14,22,.82))!important;backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+.th-raph .stat,.th-raph .macro{border-radius:12px;background:rgba(127,212,255,.05);border-color:rgba(127,212,255,.12)}
+.th-raph .btn:not(.sec):not(.danger){background:linear-gradient(180deg,#f2fbff,#9fdcff)!important;color:#03121c!important;border-radius:14px!important;box-shadow:0 6px 20px rgba(127,212,255,.3)!important;font-weight:700}
+.th-raph .btn.sec{border-radius:14px!important;background:rgba(127,212,255,.06)!important;border:1px solid rgba(127,212,255,.3)!important;color:#d6f0ff!important}
+.th-raph .chip{border-radius:99px!important;background:rgba(127,212,255,.06)!important;border-color:rgba(127,212,255,.22)!important}
+.th-raph .chip.on,.th-raph .seg button.on{background:#e8f7ff!important;color:#03121c!important;box-shadow:0 0 14px rgba(127,212,255,.35)!important}
+.th-raph .seg{border-radius:14px!important;background:rgba(127,212,255,.05)!important;border-color:rgba(127,212,255,.18)!important}
+.th-raph .bar i,.th-raph .xpbar i{background:linear-gradient(90deg,#3a9cff,#7fd4ff 70%,#ffffff)!important;box-shadow:0 0 10px rgba(127,212,255,.6)!important}
+.th-raph nav{background:rgba(3,10,16,.82)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;border-image:none!important;border-top:1px solid rgba(127,212,255,.14)!important}
+.th-raph nav button.on{color:#ffffff!important;text-shadow:0 0 10px rgba(127,212,255,.8)!important}
+.th-raph nav button.on::before{width:22px!important;height:3px!important;top:0!important;margin-left:-11px!important;border:0!important;border-radius:3px!important;transform:none!important;background:#ffd77a!important;box-shadow:0 0 10px #ffd77a!important;animation:none!important}
+.th-raph .timer{background:linear-gradient(90deg,rgba(127,212,255,.3) var(--tp,100%),rgba(6,16,26,.96) var(--tp,100%))!important;border-color:rgba(127,212,255,.6)!important;color:#eaf6ff!important;font-family:"Outfit",sans-serif!important;border-radius:99px!important}
+.th-raph .qa button.main{background:linear-gradient(135deg,#1a4a6a,#0a1e30)!important;border:1px solid rgba(127,212,255,.4)!important}
+#rcWorld.rp{background:radial-gradient(90% 60% at 50% 0%,#0d2a3c 0%,#05121c 55%,#02070b 100%)!important}
+.rp-big{opacity:.06!important;filter:grayscale(.6)}
+.rp-motes i{opacity:.5}
+body.th-raph{--font:"Outfit";--hfont:"Outfit"}.th-raph #app *:not(svg):not(svg *),.th-raph #overlay *:not(svg):not(svg *),.th-raph nav *{font-family:"Outfit",sans-serif!important;font-variant:normal!important}
 </style>
 </head>
 <body>
@@ -1632,7 +1655,7 @@ function applyTheme(){
   r.setProperty("--font",`"${F[0]}"`); r.setProperty("--hfont",`"${HF[0]}"`); loadFont(F[0]); loadFont(HF[0]);
   const bc=document.body.classList;
   bc.toggle("light",!!b.light); bc.toggle("cs-glass",st.cardStyle==="glass"); bc.toggle("cs-outline",st.cardStyle==="outline");
-  bc.toggle("compact",st.density==="compact"); bc.toggle("bg-moving",(st.bgType||"solid")==="anim"); bc.toggle("nolabels",st.navLabels===false); bc.toggle("reduce",st.anim==="reduced"); const rcOn=st.special==="reinc"||st.special==="raph"; bc.toggle("th-reinc",rcOn); bc.toggle("th-raph",st.special==="raph"); bc.toggle("th-cp",st.special==="johnny"); bc.toggle("th-rb",st.special==="tsuna"); if(st.special!=="tsuna") bc.remove("rb-hyper"); const pkOn=st.special==="johnny"||st.special==="tsuna"; rcWorld(rcOn||pkOn); rpUI(st.special==="raph"||pkOn); tsSync();
+  bc.toggle("compact",st.density==="compact"); bc.toggle("bg-moving",(st.bgType||"solid")==="anim"); bc.toggle("nolabels",st.navLabels===false); bc.toggle("reduce",st.anim==="reduced"); const rcOn=st.special==="reinc"||st.special==="raph"; bc.toggle("th-reinc",rcOn); bc.toggle("th-raph",st.special==="raph"); if(st.special==="raph") loadFont("Outfit"); bc.toggle("th-cp",st.special==="johnny"); bc.toggle("th-rb",st.special==="tsuna"); if(st.special!=="tsuna") bc.remove("rb-hyper"); const pkOn=st.special==="johnny"||st.special==="tsuna"; rcWorld(rcOn||pkOn); rpUI(st.special==="raph"||pkOn); tsSync();
   const tc=$("#themeColor"); if(tc) tc.content=b.bg;
   renderBg();
 }
