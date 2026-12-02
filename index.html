@@ -4182,33 +4182,40 @@ function drawReborn(t,T,id){
     `<path d="M32,46 L30,30 L40,38 L50,24 L60,38 L70,30 L68,46Z" fill="url(#${id}pc)" ${ink}/><path d="M32,49 L68,49" ${ink}/><circle cx="50" cy="24" r="2.2" fill="${W}"/><circle cx="40" cy="38" r="1.6" fill="#e0313a"/><circle cx="60" cy="38" r="1.6" fill="#e0313a"/>
      <g transform="translate(50 66) scale(.5) translate(-50 -40)"><path d="M50,4 C62,20 74,30 70,48 C68,60 60,68 50,68 C40,68 32,60 30,48 C26,30 38,20 50,4Z" fill="url(#${id}fl)"/><path d="M50,30 C56,38 60,44 58,52 C57,58 54,62 50,62 C46,62 43,58 42,52 C40,44 44,38 50,30Z" fill="#fffbe8"/></g>`
   ][t];
-  const leaves=side=>Array.from({length:7},(_,i)=>{ const a=side<0?112+i*19:68-i*19, r=36, x=50+r*Math.cos(a*Math.PI/180), y=50+r*Math.sin(a*Math.PI/180); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="4.8" ry="2" transform="rotate(${(a+90+(side<0?25:-25)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id}lr)"/>`; }).join("");
-  const laurel=t>=5?leaves(-1)+leaves(1):"";
-  const O=k=>{ const q=v=>(50+(v-50)*k).toFixed(2); return `M${q(30)},${q(4)} L${q(70)},${q(4)} L${q(96)},${q(30)} L${q(96)},${q(70)} L${q(70)},${q(96)} L${q(30)},${q(96)} L${q(4)},${q(70)} L${q(4)},${q(30)}Z`; };
-  const nR=16+t*2, rays=Array.from({length:nR},(_,i)=>{ const a1=(i/nR)*2*Math.PI, a2=a1+Math.PI/nR*.9; return `<path d="M50,50 L${(50+60*Math.cos(a1)).toFixed(1)},${(50+60*Math.sin(a1)).toFixed(1)} L${(50+60*Math.cos(a2)).toFixed(1)},${(50+60*Math.sin(a2)).toFixed(1)}Z" fill="${t>=4?"#ffc23a":c}" opacity="${i%2?.04:.1+t*.012}"/>`; }).join("");
-  const corners=[[30,4],[70,4],[96,30],[96,70],[70,96],[30,96],[4,70],[4,30]];
-  const gems=corners.map(([x,y],i)=>{ const isGem=t>=3&&i%2===0; return isGem?`<g transform="translate(${x} ${y}) rotate(45)"><rect x="-2.8" y="-2.8" width="5.6" height="5.6" fill="url(#${id}rm)"/><rect x="-1.7" y="-1.7" width="3.4" height="3.4" fill="url(#${id}gm)"/><rect x="-1.7" y="-1.7" width="1.5" height="1.5" fill="#fff" opacity=".8"/></g>`:`<rect x="${x-1.8}" y="${y-1.8}" width="3.6" height="3.6" transform="rotate(45 ${x} ${y})" fill="url(#${id}rm)" stroke="#140a08" stroke-width=".5"/>`; }).join("");
-  const fan=t>=3?`<g transform="translate(50 ${t>=6?8:9}) scale(${t>=6?1.25:1})"><path d="M-12,4 A12,12 0 0 1 12,4Z" fill="url(#${id}rm)" stroke="#140a08" stroke-width=".6"/>${[-60,-30,0,30,60].map(a=>`<line x1="0" y1="4" x2="${(11*Math.sin(a*Math.PI/180)).toFixed(1)}" y2="${(4-11*Math.cos(a*Math.PI/180)).toFixed(1)}" stroke="#140a08" stroke-width=".6"/>`).join("")}<path d="M-12,4 A12,12 0 0 1 12,4" fill="none" stroke="#fff" stroke-width=".5" opacity=".6"/><circle cx="0" cy="4" r="1.8" fill="url(#${id}gm)" stroke="#fff" stroke-width=".4"/></g>`:"";
-  const fins=t>=4?[-1,1].map(sd=>`<g transform="translate(${sd<0?4:96} 50) scale(${sd} 1)">${[[0,-9,6],[0,-3,10],[0,3,10],[0,9,6]].map(([x,y,w],i)=>`<rect x="-2" y="${y-1.6}" width="${w+(t>=6?4:2)}" height="3.2" rx=".6" fill="url(#${id}rm)" stroke="#140a08" stroke-width=".4"/>`).join("")}</g>`).join(""):"";
-  const stripes=`<g clip-path="url(#${id}in)" opacity="${t>=2?.12:.07}">${Array.from({length:14},(_,i)=>`<rect x="${8+i*6.5}" y="0" width=".8" height="100" fill="${W}"/>`).join("")}</g>`;
-  const frieze=t>=1?`<path d="${O(.92)}" fill="none" stroke="url(#${id}rm)" stroke-width="1.6" stroke-dasharray="1.2 1.8" opacity=".75"/>`:"";
-  const plaque=`<g><path d="M36,79 L64,79 L67,84 L64,89 L36,89 L33,84Z" fill="#0e0809" stroke="url(#${id}rm)" stroke-width="1"/><path d="M37,80.2 L63,80.2" stroke="#fff" stroke-width=".4" opacity=".4"/></g>`;
-  const art=`<defs><radialGradient id="${id}bg" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="${T.c2||"#1a1416"}" stop-opacity=".95"/><stop offset=".55" stop-color="#140c0e"/><stop offset="1" stop-color="#050304"/></radialGradient>
-      <linearGradient id="${id}rm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t>=6?"#fff6d0":t>=3?"#ffffff":"#f6dcbc"}"/><stop offset=".3" stop-color="${t>=6?"#ffcf4a":t>=3?"#c8d0da":"#c8925a"}"/><stop offset=".55" stop-color="${t>=6?"#b87a10":t>=3?"#7a828e":"#7a4a1c"}"/><stop offset=".8" stop-color="${t>=6?"#ffe08a":t>=3?"#e8ecf2":"#e0b080"}"/><stop offset="1" stop-color="${t>=6?"#5a3000":t>=3?"#2e333a":"#3a1e08"}"/></linearGradient>
+  // ---- Carte napolitaine de luxe ----
+  const M=t>=6?["#fff6d0","#ffcf4a","#b87a10","#ffe08a","#5a3000"]:t>=3?["#ffffff","#c8d0da","#7a828e","#e8ecf2","#2e333a"]:["#f6dcbc","#c8925a","#7a4a1c","#e0b080","#3a1e08"];
+  const CARD="M21,1 L79,1 Q85,1 85,7 L85,93 Q85,99 79,99 L21,99 Q15,99 15,93 L15,7 Q15,1 21,1Z";
+  const IN="M22,6 L78,6 Q80,6 80,8 L80,92 Q80,94 78,94 L22,94 Q20,94 20,92 L20,8 Q20,6 22,6Z";
+  const curl=(x,y,sx,sy)=>`<g transform="translate(${x} ${y}) scale(${sx} ${sy})"><path d="M0,0 L9,0 M0,0 L0,9 M2,2 C6,2 7,5 5,7 C3,8 2,6 3.5,5.2" fill="none" stroke="url(#${id}mt)" stroke-width="1.1" stroke-linecap="round"/><circle cx="0" cy="0" r="1.4" fill="url(#${id}mt)"/></g>`;
+  const roman=["I","II","III","IV","V","VI","VII","VIII"][t];
+  const nR=24, rays=Array.from({length:nR},(_,i)=>{ const a1=(i/nR)*2*Math.PI, a2=a1+Math.PI/nR*.85; return `<path d="M50,46 L${(50+70*Math.cos(a1)).toFixed(1)},${(46+70*Math.sin(a1)).toFixed(1)} L${(50+70*Math.cos(a2)).toFixed(1)},${(46+70*Math.sin(a2)).toFixed(1)}Z" fill="${t>=6?"#ffd27a":c}" opacity="${i%2?.05:.16+t*.015}"/>`; }).join("");
+  const damask=`<pattern id="${id}dm" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M4,0.6 L7.4,4 L4,7.4 L0.6,4Z" fill="none" stroke="${c}" stroke-width=".45" opacity=".35"/><circle cx="4" cy="4" r=".7" fill="${c}" opacity=".35"/></pattern>`;
+  const leaf=(sd)=>Array.from({length:6},(_,i)=>{ const a=sd<0?120+i*20:60-i*20, x=50+23*Math.cos(a*Math.PI/180), y=46+23*Math.sin(a*Math.PI/180); return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.6" ry="1.5" transform="rotate(${(a+90+(sd<0?25:-25)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="url(#${id}mt)"/>`; }).join("");
+  const nm=T.n, fsz=nm.length>11?5.2:nm.length>9?6:6.8;
+  const holo=t>=6?`<g clip-path="url(#${id}cc)" opacity=".22">${[0,1,2].map(i=>`<rect x="${-10+i*34}" y="-20" width="9" height="150" fill="url(#${id}ho)" transform="rotate(28 50 50)"/>`).join("")}</g>`:"";
+  const crown=t>=6?`<path d="M42,8 L41,2 L45.5,4.6 L50,-1 L54.5,4.6 L59,2 L58,8Z" fill="url(#${id}mt)" stroke="#140a08" stroke-width=".4"/><circle cx="50" cy="-1" r="1.1" fill="#e0313a"/>`:"";
+  const art=`<defs>${damask}
+      <linearGradient id="${id}mt" x1="0" y1="0" x2="1" y2="1">${M.map((m,i)=>`<stop offset="${(i/4).toFixed(2)}" stop-color="${m}"/>`).join("")}</linearGradient>
+      <linearGradient id="${id}fc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${T.c2||"#1a1416"}"/><stop offset=".55" stop-color="#140a0c"/><stop offset="1" stop-color="#060305"/></linearGradient>
+      <radialGradient id="${id}gl" cx=".5" cy=".45" r=".42"><stop offset="0" stop-color="${c}" stop-opacity="${.35+t*.05}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
       <linearGradient id="${id}pc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${W}"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="${T.c2||c}"/></linearGradient>
-      <radialGradient id="${id}gm" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="${c}"/><stop offset="1" stop-color="${T.c2||c}"/></radialGradient>
-      <linearGradient id="${id}lr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c0"/><stop offset="1" stop-color="#c88a10"/></linearGradient>
+      <linearGradient id="${id}rb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t>=6?"#c8141e":c}"/><stop offset="1" stop-color="${t>=6?"#5a0008":T.c2||"#222"}"/></linearGradient>
+      <linearGradient id="${id}ho" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
       <radialGradient id="${id}fl" cx=".5" cy=".75" r=".75"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#ff8a1f"/><stop offset="1" stop-color="#c23a0a"/></radialGradient>
-      <radialGradient id="${id}gl" cx=".5" cy=".48" r=".5"><stop offset="0" stop-color="${c}" stop-opacity="${.2+t*.06}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
-      <filter id="${id}ds" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.3"/><feOffset dx=".8" dy="1.6"/><feComponentTransfer><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      <clipPath id="${id}in"><path d="${O(.86)}"/></clipPath></defs>
-    ${fins}<path d="${O(1)}" fill="url(#${id}bg)"/><g clip-path="url(#${id}in)">${rays}</g>${stripes}<path d="${O(.86)}" fill="url(#${id}gl)"/>
-    <path d="${O(1)}" fill="none" stroke="#050304" stroke-width="${t>=4?6:5}" stroke-linejoin="miter"/>
-    <path d="${O(1)}" fill="none" stroke="url(#${id}rm)" stroke-width="${t>=4?4.4:3.4}" stroke-linejoin="miter"/>
-    <path d="${O(1.012)}" fill="none" stroke="#fff" stroke-width=".5" opacity=".35" stroke-dasharray="40 200"/>${frieze}
-    <path d="${O(.86)}" fill="none" stroke="${c}" stroke-width="${t>=4?1.2:.7}" opacity=".9"/>${t>=4?`<path d="${O(.8)}" fill="none" stroke="url(#${id}rm)" stroke-width=".6" opacity=".8"/>`:""}
-    ${gems}${fan}${laurel}${plaque}<g filter="url(#${id}ds)"><g transform="translate(50 50) scale(1.14) translate(-50 -52)">${P}</g></g>`;
-  return {art,clip:CYB,pipY:84}; }
+      <filter id="${id}ds" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4"/><feOffset dx=".6" dy="1.6"/><feComponentTransfer><feFuncA type="linear" slope=".75"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <clipPath id="${id}cc"><path d="${IN}"/></clipPath></defs>
+    <path d="${CARD}" fill="#050304" transform="translate(1 1.6)" opacity=".6"/>
+    <path d="${CARD}" fill="url(#${id}mt)"/><path d="${CARD}" fill="none" stroke="#140a08" stroke-width=".6"/>
+    <path d="${IN}" fill="url(#${id}fc)"/><g clip-path="url(#${id}cc)">${rays}<rect x="0" y="0" width="100" height="100" fill="url(#${id}dm)"/><circle cx="50" cy="46" r="34" fill="url(#${id}gl)"/></g>${holo}
+    <path d="${IN}" fill="none" stroke="url(#${id}mt)" stroke-width="1"/><path d="M24,10 L76,10 Q76,10 76,10 L76,90 L24,90Z" fill="none" stroke="${c}" stroke-width=".5" opacity=".7"/>
+    ${curl(24,10,1,1)}${curl(76,10,-1,1)}${curl(76,90,-1,-1)}${curl(24,90,1,-1)}
+    <g><ellipse cx="50" cy="12.5" rx="${roman.length>2?9:7.5}" ry="5.6" fill="#0e0809" stroke="url(#${id}mt)" stroke-width="1.2"/><text x="50" y="15.4" text-anchor="middle" font-family="Georgia,serif" font-size="7.4" font-weight="700" fill="url(#${id}mt)">${roman}</text></g>${crown}
+    ${t>=4?leaf(-1)+leaf(1):""}
+    <g filter="url(#${id}ds)"><g transform="translate(50 45) scale(.76) translate(-50 -52)">${P}</g></g>
+    <path d="M17,70 L24,68 L76,68 L83,70 L79,75 L83,80 L76,78 L24,78 L17,80 L21,75Z" fill="url(#${id}rb)" stroke="url(#${id}mt)" stroke-width=".9"/>
+    <text x="50" y="${74+fsz*.36}" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="${fsz}" fill="#fff8ec" stroke="#140a08" stroke-width=".25">${nm}</text>
+    <path d="M38,84 L62,84 L64,88.5 L62,93 L38,93 L36,88.5Z" fill="#0e0809" stroke="url(#${id}mt)" stroke-width=".7"/>`;
+  return {art,clip:CARD,pipY:85}; }
 
 function packTsuna(){ return {
   id:"t", key:"tsuna", name:"TSUNA", title:"Tsuna", aria:"Parler à Tsuna", cls:"th-rb", world:"rb", worldHtml:rbWorldHtml, trans:"rb-trans", burst:"rb-burst",
