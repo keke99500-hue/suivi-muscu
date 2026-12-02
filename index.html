@@ -1244,6 +1244,16 @@ body.modal-open #rcWorld.rp *{animation-play-state:paused!important}
 .rx-evo small{font-size:11px;color:#8aa6b8}
 body.modal-open .rx *{animation-play-state:paused!important}
 .reduce .rx *{animation:none!important}.reduce .rx-type{clip-path:none}
+.rx-book{display:grid;gap:10px}
+.rx-skill{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--k) 14%,rgba(8,20,36,.8)),rgba(6,12,24,.85));border:1px solid color-mix(in srgb,var(--k) 45%,transparent);box-shadow:0 0 20px color-mix(in srgb,var(--k) 15%,transparent);animation:rxIn .6s both;animation-delay:calc(var(--i)*.05s + .2s)}
+.rx-skill.k3{box-shadow:0 0 30px color-mix(in srgb,var(--k) 35%,transparent),inset 0 0 20px color-mix(in srgb,var(--k) 15%,transparent)}
+.rx-skill.k3::after,.rx-skill.k2::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,color-mix(in srgb,var(--k) 30%,transparent) 50%,transparent 60%);transform:translateX(-100%);will-change:transform;animation:rxSweep 4s ease-in-out infinite}
+.rx-sk-h{display:flex;justify-content:space-between;align-items:center;gap:8px}.rx-sk-h span{font:700 10px "Outfit",sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--k)}.rx-sk-h em{font:500 11px "Outfit",sans-serif;color:#8aa6b8;font-style:normal}
+.rx-skill b{display:block;margin:6px 0 2px;font:700 17px "Outfit",sans-serif;color:#fff;text-shadow:0 0 12px color-mix(in srgb,var(--k) 50%,transparent)}
+.rx-skill small{font-size:11px;color:#9fc4dc}
+.rx-star small{max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.rx-links line{animation:rxLine 1.2s ease-out both}.rx-links line:nth-child(odd){animation-delay:.2s}
+@keyframes rxLine{from{opacity:0}}
 </style>
 </head>
 <body>
@@ -3279,6 +3289,10 @@ function reincCircle(t,T){
 }
 // Réincarnation : annonces originales, dans l'esprit des messages système de la série
 function annonceTxt(c,it,up,divOnly){ const n=rankName(it.to), t=Math.floor(it.to/3);
+  if(isRaph()&&window.RPSK){ const k=RPSK(c.id,it.to), kf=up?RPSK(c.id,it.from):null;
+    if(!kf) return `Confirmation. ${k.k[0]} « ${k.n} » acquise. ${c.name} : ${n}.`;
+    if(kf.n!==k.n) return `Annonce. Les conditions sont remplies. « ${kf.n} » évolue en ${k.k[0].toLowerCase()} « ${k.n} » !`;
+    return `Analyse terminée. « ${k.n} » gagne en maîtrise : ${n}.`; }
   if(isRaph()){ const f=up?Math.floor(it.from/3):-1;
     if(t===7&&f<7) return `Réponse. Toutes les conditions sont réunies. ${c.name} atteint l'apogée : ${n}. Je n'avais jamais calculé un tel potentiel.`;
     if(t===6&&f<6) return `Confirmation. Seuil légendaire franchi. ${c.name} : ${n}. Ton évolution dépasse mes prévisions.`;

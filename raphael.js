@@ -17,6 +17,31 @@ const core=(inner,frac,col)=>`<div class="rx-core">
   ${L("rx-spin s3",`<path class="rx-dia" d="M0,-74 L74,0 L0,74 L-74,0Z"/><path class="rx-dia t" d="M0,-66 L66,0 L0,66 L-66,0Z"/>`)}
   ${L("",`<circle r="58" fill="rgba(4,10,20,.78)" stroke="${col}" stroke-opacity=".5"/>${inner}`)}</div>`;
 
+
+/* ---------- Compétences : chaque catégorie possède sa compétence, qui évolue avec le rang ---------- */
+const SK_CLS=[["Compétence commune","#9fb3c8"],["Compétence extra","#6fd3ff"],["Compétence unique","#c99bff"],["Compétence ultime","#ffd77a"]];
+const SK={
+  bras:["Bras renforcés","Membres d'acier","Forge du Titan","Belzébuth, Seigneur des Bras"],
+  biceps:["Traction simple","Flexion renforcée","Poigne du Colosse","Atlas, Seigneur de la Force"],
+  triceps:["Extension","Poussée renforcée","Piston d'acier","Héphaïstos, Seigneur du Marteau"],
+  avantbras:["Prise ferme","Poigne de fer","Étau implacable","Gungnir, Seigneur de la Prise"],
+  pecs:["Poussée","Poussée renforcée","Bouclier d'acier","Aegis, Seigneur du Rempart"],
+  epaules:["Soutien","Épaules d'airain","Porteur du ciel","Uriel, Seigneur des Cieux"],
+  dos:["Tirage","Ailes dorsales","Envergure du Dragon","Veldora, Seigneur de la Tempête"],
+  jambes:["Appui","Jambes de granit","Pas du Géant","Gaïa, Seigneur de la Terre"],
+  force:["Soulevé","Force brute","Briseur de limites","Raphaël, Seigneur de la Puissance"],
+  tractions:["Ascension","Escalade éclair","Envol vertical","Michaël, Seigneur de l'Ascension"],
+  pompes:["Endurance","Souffle tenace","Moteur infatigable","Ouroboros, Seigneur de l'Éternité"],
+  abdos:["Gainage du centre","Noyau d'acier","Armure abdominale","Bastion, Seigneur du Noyau"],
+  core:["Stabilité","Équilibre parfait","Immobilité absolue","Atlas, Seigneur de l'Équilibre"],
+  cardio:["Course","Accélération","Pensée accélérée","Hermès, Seigneur de la Vitesse"],
+  skills:["Agilité","Acrobatie","Maîtrise du corps","Raphaël, Seigneur de la Sagesse"],
+  pas:["Marche","Pas infatigable","Vagabond éternel","Odyssée, Seigneur des Chemins"],
+  regu:["Discipline","Volonté de fer","Résolution absolue","Chronos, Seigneur du Temps"]};
+const skClass=t=>t>=6?3:t>=4?2:t>=2?1:0;
+const skName=(id,t)=>(SK[id]||["Compétence","Compétence avancée","Compétence unique","Compétence ultime"])[skClass(t)];
+window.RPSK=(id,step)=>step<0?null:{n:skName(id,Math.floor(step/3)),k:SK_CLS[skClass(Math.floor(step/3))]};
+
 /* ------------------------------ ACCUEIL : le Noyau ------------------------------ */
 function home(){
   const T=todayScore(), G=gaugeOf(T.sc), g=globalRank(allRanks()), lv=levelOf(computeXP().total), d=dayTotals(todayKey());
@@ -67,19 +92,22 @@ function rangs(){
     +pos.map((p,i)=>{ const q=pos[(i+2)%n]; return `<line class="w" x1="${p.x.toFixed(1)}%" y1="${p.y.toFixed(1)}%" x2="${q.x.toFixed(1)}%" y2="${q.y.toFixed(1)}%"/>`; }).join("");
   const stars=pos.map((p,i)=>{ const x=r[p.c.id], on=x.step>=0, T=on?TIERS[x.tier]:null;
     return `<button class="rx-star ${on?"on":""}" style="--x:${p.x.toFixed(1)}%;--y:${p.y.toFixed(1)}%;--i:${i};--c:${on?T.c:"#5a6a7a"}" onclick="rankDetail('${p.c.id}')">
-      <span class="rx-em">${on?emblem(x.tier,34,false,x.div):`<i class="rx-dot"></i>`}</span><b>${esc(p.c.name)}</b><small>${on?esc(rankName(x.step)):"—"}</small></button>`; }).join("");
+      <span class="rx-em">${on?emblem(x.tier,34,false,x.div):`<i class="rx-dot"></i>`}</span><b>${esc(p.c.name)}</b><small style="color:${on?SK_CLS[skClass(x.tier)][1]:"#5a6a7a"}">${on?esc(skName(p.c.id,x.tier)):"Non acquise"}</small></button>`; }).join("");
+  const book=cats.map((c,i)=>{ const x=r[c.id]; if(x.step<0) return ""; const k=SK_CLS[skClass(x.tier)], P=rankProg(c,x), nxt=P.nx!=null&&skClass(Math.floor(P.nx/3))>skClass(x.tier)?skName(c.id,Math.floor(P.nx/3)):null;
+    return `<button class="rx-skill k${skClass(x.tier)}" style="--k:${k[1]};--i:${i}" onclick="rankDetail('${c.id}')"><div class="rx-sk-h"><span>${k[0]}</span><em>${esc(c.name)} · ${esc(rankName(x.step))}</em></div><b>« ${esc(skName(c.id,x.tier))} »</b>
+      <div class="rx-evo-bar"><i style="width:${P.pct.toFixed(0)}%;background:var(--k)"></i></div><small>${P.nx==null?"Maîtrise absolue":nxt?`Évolution vers « ${esc(nxt)} » : ${Math.round(P.pct)} %`:`${Math.round(P.pct)} % vers ${esc(rankName(P.nx))}`}</small></button>`; }).join("");
   const pul=pos.filter(p=>r[p.c.id].step>=0).map((p,i)=>`<i style="--x:${(p.x-50).toFixed(1)}%;--y:${(p.y-50).toFixed(1)}%;--c:${TIERS[r[p.c.id].tier].c};animation-delay:-${(i*.55).toFixed(2)}s"></i>`).join("");
   const next=CATS.filter(c=>!c.composite&&!c.special&&r[c.id].has).map(c=>({c,x:r[c.id],P:rankProg(c,r[c.id])})).filter(o=>o.P.nx!=null).sort((a,b)=>b.P.pct-a.P.pct).slice(0,3);
   const nx=next.map((o,i)=>`<button class="rx-evo" style="--i:${i};--c:${TIERS[Math.floor(o.P.nx/3)].c}" onclick="rankDetail('${o.c.id}')"><div><b>${esc(o.c.name)}</b><span>${esc(rankName(o.x.step))} → <em>${esc(rankName(o.P.nx))}</em></span></div><div class="rx-evo-bar"><i style="width:${o.P.pct.toFixed(0)}%"></i></div><small>${Math.round(o.P.pct)} % · ${esc(rankRem(o.c,o.x,o.P))}</small></button>`).join("");
   return `<div class="rx">${header("Rangs")}${seg}
   <section class="rx-const">
-    <div class="rx-label"><span>Constellation</span><span class="mut">${g.n}/${n} étoiles allumées</span></div>
+    <div class="rx-label"><span>Compétences</span><span class="mut">${g.n}/${n} acquises</span></div>
     <div class="rx-sky"><svg class="rx-links c">${lines}</svg><div class="rx-pulses c">${pul}</div>
       <div class="rx-gcore">${core(gT?`<text y="-4" class="rx-tn" fill="${gT.c}">${esc(rankName(g.step))}</text><text y="16" class="rx-sc">${fr(g.power)} pts</text>`:`<text y="6" class="rx-tn" fill="#8aa6b8">Non classé</text>`,frac,gT?gT.c:"#8aa6b8")}</div>
       ${stars}</div>
-    <div class="rx-next">${g.step>=0&&g.step<TIERS.length*3-1?`Moyenne de tes étoiles : <b>${Math.round(frac*100)} %</b> vers <b style="color:${TIERS[Math.floor((g.step+1)/3)].c}">${esc(rankName(g.step+1))}</b>`:"Touche une étoile pour voir ses paliers"}</div>
+    <div class="rx-next">${g.step>=0&&g.step<TIERS.length*3-1?`Maîtrise globale : <b>${Math.round(frac*100)} %</b> vers <b style="color:${TIERS[Math.floor((g.step+1)/3)].c}">${esc(rankName(g.step+1))}</b>`:"Touche une compétence pour voir ses paliers"}</div>
   </section>
-  ${nx?`<section><div class="rx-label"><span>Évolutions imminentes</span><span class="mut">prévision de Raphaël</span></div>${nx}</section>`:""}
+  ${book?`<section><div class="rx-label"><span>Grimoire des compétences</span><span class="mut">touche pour les paliers</span></div><div class="rx-book">${book}</div></section>`:""}
   ${typeof xpCard==="function"?xpCard(false):""}
   </div>`; }
 
