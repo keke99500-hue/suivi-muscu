@@ -52,15 +52,41 @@ const SG={pecs:["#ff8a5c",6,"M-7,-7 L7,-7 L7,0 C7,5 0,8 0,8 C0,8 -7,5 -7,0Z"],ep
   skills:["#e08bff",6,"M-9,0 C-4,-6 4,-6 9,0 C4,6 -4,6 -9,0Z M2.5,0 A2.5,2.5 0 1 1 -2.5,0 A2.5,2.5 0 1 1 2.5,0"],pas:["#a8ec70",5,"M-4,-7 C-1,-7 -1,-1 -4,-1 C-7,-1 -7,-7 -4,-7Z M4,1 C7,1 7,7 4,7 C1,7 1,1 4,1Z"],
   regu:["#ffe7a3",6,"M-6,-8 L6,-8 L0,0 L6,8 L-6,8 L0,0Z"]};
 const pg=(n,r,o=0)=>Array.from({length:n},(_,i)=>pol(r,i*360/n-90+o).map(v=>v.toFixed(2)).join(",")).join(" ");
-function sig(id,t,size,div){ const g=SG[id]||["#8aa6b8",6,"M-5,-5 L5,5 M5,-5 L-5,5"], c=g[0], n=g[1], on=t>=0, k=on?skClass(t):-1, kc=on?SK_CLS[k][1]:"#5a6f80", up=on&&t%2===1;
-  let h=`<circle r="21" fill="#050b14" stroke="${on?c:"#3a4a5a"}" stroke-opacity=".45" stroke-width="1"${on?"":` stroke-dasharray="2 3"`}/>`;
-  if(k>=1) h+=`<polygon points="${pg(n,18)}" fill="none" stroke="${c}" stroke-width="1.1" stroke-linejoin="round"/>`;
-  if(k>=2){ const st=Array.from({length:n*2},(_,i)=>pol(i%2?16.5:22.5,i*180/n-90).map(v=>v.toFixed(2)).join(",")).join(" "); h+=`<polygon points="${st}" fill="${c}" fill-opacity=".07" stroke="${kc}" stroke-width=".7" stroke-linejoin="round"/><circle r="13" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width=".6" stroke-dasharray="1 2"/>`; }
-  if(k>=3) h+=`<circle r="23.3" fill="none" stroke="${kc}" stroke-width="1.2"/><polygon points="${pg(n,18,180/n)}" fill="none" stroke="${kc}" stroke-opacity=".7" stroke-width=".7"/>`;
-  if(up) h+=pg(n,18).split(" ").map(p=>`<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="1.4" fill="${kc}"/>`).join("");
-  h+=`<path d="${g[2]}" transform="scale(${k>=2?1.05:.95})" fill="${k>=3?c:"none"}" fill-opacity="${k>=3?.28:0}" stroke="${on?c:"#4a5a6a"}" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`;
-  if(on&&div!=null) h+=[0,1,2].map(d=>`<circle cx="${(d-1)*4}" cy="16" r="1.3" fill="${d<=div?c:"none"}" stroke="${c}" stroke-width=".6"/>`).join("");
-  return `<span class="sg${k>=3?" u":""}" style="--c:${c};width:${size}px;height:${size}px"><svg viewBox="-25 -25 50 50" width="${size}" height="${size}">${h}</svg></span>`; }
+const mixc=(h,m,f)=>{ const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)), A=p(h), B=p(m); return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*f).toString(16).padStart(2,"0")).join(""); };
+let sgN=0;
+const tickRing=(r,n,l1,l2,every)=>{ let d=""; for(let i=0;i<n;i++){ const L=i%every?l1:l2, [x1,y1]=pol(r,i*360/n), [x2,y2]=pol(r-L,i*360/n); d+=`M${x1.toFixed(2)},${y1.toFixed(2)}L${x2.toFixed(2)},${y2.toFixed(2)}`; } return d; };
+function sig(id,t,size,div){ const g=SG[id]||["#8aa6b8",6,"M-5,-5 L5,5 M5,-5 L-5,5"], on=t>=0, k=on?skClass(t):-1, n=g[1], small=size<40, u="sg"+(++sgN);
+  const c=on?g[0]:"#4a5a6a", hi=mixc(c,"#ffffff",.55), lo=mixc(c,"#000000",.45), gold=k>=3?"#ffd77a":c, up=on&&t%2===1;
+  const M=`url(#${u}m)`, ofs=n%2?0:180/n;
+  let h=`<defs><radialGradient id="${u}b" cx=".5" cy=".38" r=".65"><stop offset="0" stop-color="${mixc(c,"#0a1420",.82)}"/><stop offset="1" stop-color="#03070d"/></radialGradient>
+    <linearGradient id="${u}m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${lo}"/></linearGradient><linearGradient id="${u}gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset=".5" stop-color="#ffd77a"/><stop offset="1" stop-color="#a8741c"/></linearGradient></defs>`;
+  if(k>=2){ const sn=n<5?n*2:n, st=Array.from({length:sn*2},(_,i)=>pol(i%2?42:(k>=3?53:50),i*180/sn+ofs-90).map(v=>v.toFixed(2)).join(",")).join(" "); h+=`<polygon points="${st}" fill="${mixc(c,"#03070d",.72)}" stroke="${M}" stroke-width="${small?2.2:1.2}" stroke-linejoin="round"/>`; }
+  if(k>=3) h+=`<g fill="url(#${u}gd)">${Array.from({length:n},(_,i)=>{ const a=i*360/n+ofs+180/n-90, [x1,y1]=pol(41,a-7), [x2,y2]=pol(41,a+7), [x3,y3]=pol(49,a); return `<path d="M${x1.toFixed(1)},${y1.toFixed(1)}L${x3.toFixed(1)},${y3.toFixed(1)}L${x2.toFixed(1)},${y2.toFixed(1)}Z"/>`; }).join("")}</g>`;
+  h+=`<circle r="40" fill="url(#${u}b)"/>`;
+  if(!on) h+=`<circle r="39" fill="none" stroke="${c}" stroke-width="1" stroke-dasharray="3 4"/>`;
+  else { h+=`<circle r="40" fill="none" stroke="${M}" stroke-width="${small?2.4:1.6}"/>`;
+    if(!small) h+=`<circle r="35.5" fill="none" stroke="${c}" stroke-opacity=".35" stroke-width=".6"/>`;
+    if(k===0&&!small) h+=`<path d="${tickRing(40,4,0,5,1)}" stroke="${M}" stroke-width="2" transform="rotate(45)"/>`;
+    if(k>=1){ const P=pg(n,44,ofs); h+=`<polygon points="${P}" fill="none" stroke="${M}" stroke-width="${small?2.6:1.8}" stroke-linejoin="round"/>`;
+      if(!small) h+=P.split(" ").map(q=>`<circle cx="${q.split(",")[0]}" cy="${q.split(",")[1]}" r="2.2" fill="${M}" stroke="#03070d" stroke-width=".8"/>`).join(""); }
+    if(up&&!small) h+=pg(n,29,ofs).split(" ").map(q=>{ const [x,y]=q.split(",").map(Number); return `<path d="M${x},${y-2.6} L${x+1.8},${y} L${x},${y+2.6} L${x-1.8},${y}Z" fill="${c}" opacity=".85"/>`; }).join(""); }
+  if(k>=1&&!small) h+=`<circle r="25" fill="${c}" fill-opacity=".06" stroke="${c}" stroke-opacity=".3" stroke-width=".7"/>`;
+  if(k>=3&&!small) h+=`<circle r="40" fill="none" stroke="url(#${u}gd)" stroke-width="1"/><circle r="37.5" fill="none" stroke="url(#${u}gd)" stroke-width=".5" stroke-opacity=".8"/>`;
+  if(on&&t===7) h+=`<path d="M-11,-44 L-11,-52 L-5.5,-47 L0,-55 L5.5,-47 L11,-52 L11,-44 Z" fill="url(#${u}gd)" stroke="#03070d" stroke-width="1" stroke-linejoin="round"/>`;
+  // glyphe gravé : ombre, métal, reflet
+  const gs=`transform="scale(2.05)"`, GP=g[2];
+  h+=`<g ${gs} fill="none" stroke-linejoin="round" stroke-linecap="round">
+    ${on?`<path d="${GP}" stroke="#000" stroke-opacity=".55" stroke-width="2.6" transform="translate(0,.7)"/>`:""}
+    <path d="${GP}" fill="${k>=2?c:"none"}" fill-opacity="${k>=3?.3:.16}" stroke="${on?M:c}" stroke-width="${small?2:1.5}" opacity="${on?1:.45}"/>
+    ${on&&!small?`<path d="${GP}" stroke="#fff" stroke-opacity=".35" stroke-width=".35" transform="translate(-.25,-.35)"/>`:""}</g>`;
+  if(on&&div!=null&&!small) h+=[0,1,2].map(d=>{ const x=(d-1)*7; return `<path d="M${x},33.5 L${x+2.6},36.5 L${x},39.5 L${x-2.6},36.5Z" fill="${d<=div?hi:"#03070d"}" stroke="${M}" stroke-width=".8"/>`; }).join("");
+  // couches animées (HTML : seules transform/opacity bougent)
+  let lay="";
+  if(k>=1) lay+=`<span class="sg-g"></span>`;
+  if(k>=2&&!small) lay+=`<svg class="sg-r" viewBox="-50 -50 100 100"><path d="${tickRing(38.5,60,1.6,3.6,5)}" stroke="${c}" stroke-opacity=".7" stroke-width=".7"/></svg>`;
+  if(k>=3) lay+=`<svg class="sg-r2" viewBox="-50 -50 100 100"><circle r="48.5" fill="none" stroke="${gold}" stroke-width="${small?1.8:.9}" stroke-dasharray="${small?"6 10":"1.5 4 10 4"}" stroke-opacity=".8"/></svg>`;
+  if(k>=1&&!small) lay+=`<span class="sg-sh"></span>`;
+  return `<span class="sg k${k}" style="--c:${c};--g:${gold};width:${size}px;height:${size}px">${lay}<svg class="sg-m" viewBox="-50 -50 100 100" width="${size}" height="${size}">${h}</svg></span>`; }
 window.RPSK=(id,step)=>step<0?null:{n:skName(id,Math.floor(step/3)),k:SK_CLS[skClass(Math.floor(step/3))]};
 window.RPSG=(id,t,size,div)=>sig(id,t,size,div); window.RPRK=skRank;
 // Fiche détaillée : les 8 compétences du groupe

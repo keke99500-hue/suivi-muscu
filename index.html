@@ -1286,8 +1286,15 @@ body.modal-open .rx *{animation-play-state:paused!important}
 .rx-row b{display:block;font:600 14px "Outfit",sans-serif;color:#eaf6ff}.rx-row span{font:500 11px "Outfit",sans-serif;color:var(--k)}.rx-row em{font:500 12px "Outfit",sans-serif;font-style:normal;color:#9fb8cc}
 .rx-row u{grid-column:2/4;margin:6px 0 0}
 .rx-node:active,.rx-sat:active,.rx-star:active{transform:translate(-50%,-50%) scale(.95)!important}
-.sg{display:inline-grid;place-items:center;flex:none;border-radius:50%;position:relative}.sg svg{overflow:visible;display:block}
-.sg.u{filter:drop-shadow(0 0 6px var(--c))}.sg.u::after{content:"";position:absolute;inset:-4%;border-radius:50%;border:1px dashed var(--c);opacity:.6;animation:rxSpin 14s linear infinite}
+.sg{display:inline-grid;place-items:center;flex:none;position:relative;isolation:isolate}.sg>*{grid-area:1/1}.sg svg{overflow:visible;display:block;width:100%;height:100%}
+.sg-g{position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(circle,var(--c) 0,transparent 62%);opacity:.18;z-index:-1;animation:sgBr 4.5s ease-in-out infinite}
+.sg.k3 .sg-g{background:radial-gradient(circle,var(--g) 0,var(--c) 30%,transparent 66%);opacity:.3}
+.sg-r{animation:rxSpin 48s linear infinite}.sg-r2{animation:rxSpin 30s linear infinite reverse}
+.sg-sh{position:absolute;inset:8%;border-radius:50%;overflow:hidden;pointer-events:none}
+.sg-sh::after{content:"";position:absolute;inset:-20% auto -20% -60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(0) skewX(-12deg);animation:sgSh 7s ease-in-out infinite}
+.sg.k3 .sg-sh::after{animation-duration:4.5s}
+@keyframes sgBr{50%{opacity:.34}}@keyframes sgSh{0%,70%{transform:translateX(0) skewX(-12deg)}100%{transform:translateX(420%) skewX(-12deg)}}
+@keyframes rxSpin{to{transform:rotate(360deg)}}
 .rx-node .rx-em{border:none!important;background:none!important;overflow:visible}.rx-node.ult .rx-em{box-shadow:none}
 .rx-row{grid-template-columns:auto 1fr auto!important;gap:10px}.rx-row .sg{grid-row:1/3}
 .rx-p-hd{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rx-p-hd .rx-p-n{margin:0}
