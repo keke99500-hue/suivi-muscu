@@ -244,6 +244,7 @@ nav button.on.bump svg{animation:bump .45s cubic-bezier(.2,1.6,.4,1)}
 @keyframes shakeT{20%,60%{transform:translateX(-54%)}40%,80%{transform:translateX(-46%)}}
 @property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
 .rk-card.hi{border-color:transparent;box-shadow:0 0 22px -6px var(--tc)}
+.rkn>.emb{margin-right:4px!important}
 .rk-ring{position:absolute;inset:0;border-radius:16px;padding:1.6px;overflow:hidden;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .rk-ring>i{position:absolute;left:50%;top:50%;width:240%;aspect-ratio:1;margin:-120% 0 0 -120%;background:conic-gradient(transparent 0 55%,var(--tc) 75%,#fff 80%,var(--tc) 85%,transparent 100%);will-change:transform;animation:rkspin 3.2s linear infinite}
 @keyframes rkspin{to{transform:rotate(360deg)}}
@@ -1862,9 +1863,48 @@ function drawRaphRank(t,T,id){ const small=RP_EMB_SZ<44; // petits emblèmes : t
     <path d="M50,${50-(t>=7?10:8.5)} L${50+(t>=7?3:2.5)},50 L50,50Z" fill="#fff" opacity=".45"/>
     ${[[50,14],[86,50],[50,86],[14,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${t>=4?1.6:1.1}" fill="${GL}"/>`).join("")}`;
   return {art,clip:CIRC,pipY:88}; }
+// Prestance des 4 rangs d'élite (Spécial A, Désastre, Grand Sage, Raphaël) : silhouette propre qui déborde du médaillon.
+// Dessin fixe (aucune animation ajoutée) : coût nul en continu.
+function reincPrestige(t,id){
+  const P=(n,r1,r2,rot,cx=50,cy=50)=>{ let d=""; for(let i=0;i<n*2;i++){ const r=i%2?r2:r1, a=(rot+i*180/n)*Math.PI/180; d+=(i?"L":"M")+(cx+r*Math.cos(a)).toFixed(2)+","+(cy+r*Math.sin(a)).toFixed(2); } return d+"Z"; };
+  const blade=(L,w)=>`M0,0 Q${(L*.45).toFixed(1)},${-w} ${L},0 Q${(L*.45).toFixed(1)},${w*.55} 0,0Z`;
+  // aile : éventail de plumes depuis l'épaule (x,y), angle de départ, pas, longueurs
+  const wing=(x,y,a0,step,lens,w,fill,stroke)=>lens.map((L,i)=>`<path d="${blade(L,w)}" transform="translate(${x} ${y}) rotate(${a0+i*step})" fill="${fill}" stroke="${stroke}" stroke-width=".45"/>`).join("");
+  const mirror=g=>`<g>${g}</g><g transform="translate(100 0) scale(-1 1)">${g}</g>`;
+  if(t===4){ // Spécial A : écusson étoilé, cristaux, couronne de cristal
+    const crys=[45,135,225,315].map(a=>{ const r=a*Math.PI/180, x=50+57*Math.cos(r), y=50+57*Math.sin(r); return `<path d="M0,-7 L2.6,0 L0,7 L-2.6,0Z" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a+90})" fill="url(#${id}pk)" stroke="#fff" stroke-width=".5"/>`; }).join("");
+    return {back:`<defs><linearGradient id="${id}ps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9d2ff"/><stop offset=".45" stop-color="#8a3ae0"/><stop offset="1" stop-color="#1e0640"/></linearGradient>
+        <linearGradient id="${id}pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffb8f0"/><stop offset="1" stop-color="#b06bff"/></linearGradient></defs>
+      <path d="${P(8,59,47.5,-90)}" fill="url(#${id}ps)" stroke="#f0dcff" stroke-width=".9"/><path d="${P(8,54,47.5,-90)}" fill="none" stroke="#ffb8f0" stroke-width=".5" opacity=".7"/>${crys}`,
+      front:`<path d="M38,6 L41,-3 L45,2 L50,-12 L55,2 L59,-3 L62,6 Z" fill="url(#${id}pk)" stroke="#fff" stroke-width=".6"/><path d="M50,-12 L50,4 M41,-3 L44,5 M59,-3 L56,5" stroke="#fff" stroke-width=".4" opacity=".7"/><circle cx="50" cy="0" r="1.6" fill="#fff"/>`}; }
+  if(t===5){ // Désastre : couronne de pics de feu + cornes démoniaques
+    const sp=Array.from({length:18},(_,i)=>{ const L=i%2?54:i%4?60:64; return L; });
+    let d=""; for(let i=0;i<36;i++){ const r=i%2?47:sp[i>>1], a=(-90+i*10)*Math.PI/180; d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(2)+","+(50+r*Math.sin(a)).toFixed(2); } d+="Z";
+    const horn=`<path d="M33,9 C21,0 18,-11 25,-19 C25,-9 31,-3 40,3 Z" fill="url(#${id}ph)" stroke="#ffcf8a" stroke-width=".6"/><path d="M27,-12 C28,-6 32,-2 37,1" stroke="#fff" stroke-width=".4" fill="none" opacity=".5"/>`;
+    return {back:`<defs><radialGradient id="${id}pf" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="#ffd04a"/><stop offset=".82" stop-color="#ff5a12"/><stop offset="1" stop-color="#4a0a00"/></radialGradient>
+        <linearGradient id="${id}ph" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3a0a00"/><stop offset=".6" stop-color="#9a2a08"/><stop offset="1" stop-color="#ffe0b0"/></linearGradient></defs>
+      ${mirror(horn)}<path d="${d}" fill="url(#${id}pf)" stroke="#ffb02e" stroke-width=".7"/><path d="${P(18,52,47,-90)}" fill="none" stroke="#ffe07a" stroke-width=".4" opacity=".6"/>`,front:""}; }
+  if(t===6){ // Grand Sage : ailes de lumière, halo, gemme en pendentif
+    const w=wing(9,48,-200,16,[28,38,46,50,47,40,30],7,`url(#${id}pw)`,"#e6fbff");
+    return {back:`<defs><linearGradient id="${id}pw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4ffff"/><stop offset=".5" stop-color="#7fefff"/><stop offset="1" stop-color="#1a8ab0" stop-opacity=".6"/></linearGradient>
+        <radialGradient id="${id}pg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#d9ff7a"/><stop offset="1" stop-color="#1a8a6a"/></radialGradient></defs>
+      ${mirror(w)}<path d="M50,96 L50,104" stroke="#bff6ff" stroke-width=".8"/>`,
+      front:`<ellipse cx="50" cy="-5" rx="21" ry="4.6" fill="none" stroke="#d9ff7a" stroke-width="2.6" opacity=".35"/><ellipse cx="50" cy="-5" rx="21" ry="4.6" fill="none" stroke="#f4ffd0" stroke-width="1"/>
+        <path d="M50,100 L55,105 L50,113 L45,105Z" fill="url(#${id}pg)" stroke="#fff" stroke-width=".6"/>`}; }
+  if(t===7){ // Raphaël : grand losange d'or, double paire d'ailes dorées, couronne de lumière
+    const up=wing(10,40,-198,14,[28,37,44,47,45,39,30],6.8,`url(#${id}pw)`,"#fff1c8"), lo=wing(12,64,158,14,[24,31,30,22],5,`url(#${id}pw2)`,"#ffe7a8");
+    return {back:`<defs><linearGradient id="${id}pw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffbe8"/><stop offset=".5" stop-color="#ffcf5a"/><stop offset="1" stop-color="#b8740a" stop-opacity=".45"/></linearGradient>
+        <linearGradient id="${id}pw2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff3d0"/><stop offset=".6" stop-color="#e0a030" stop-opacity=".8"/><stop offset="1" stop-color="#7a4a08" stop-opacity=".3"/></linearGradient>
+        <radialGradient id="${id}pd" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#3a2400" stop-opacity=".85"/><stop offset="1" stop-color="#ffcf5a" stop-opacity=".35"/></radialGradient>
+        <linearGradient id="${id}pc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffd77a"/><stop offset="1" stop-color="#a8640a"/></linearGradient></defs>
+      <path d="M50,-14 L114,50 L50,114 L-14,50Z" fill="url(#${id}pd)" stroke="#ffd77a" stroke-width="1.4"/><path d="M50,-8 L108,50 L50,108 L-8,50Z" fill="none" stroke="#fff1c8" stroke-width=".5" opacity=".8"/>
+      ${[[50,114],[114,50],[-14,50]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="#fff"/><circle cx="${x}" cy="${y}" r="4" fill="none" stroke="#ffd77a" stroke-width=".6"/>`).join("")}${mirror(lo)}${mirror(up)}`,
+      front:`<path d="M34,7 L33,-4 L40,1 L44,-10 L50,-2 L50,-20 L50,-2 L56,-10 L60,1 L67,-4 L66,7 Z" fill="url(#${id}pc)" stroke="#fff" stroke-width=".6"/><path d="M50,-20 L52,-6 L50,2 L48,-6Z" fill="#fff"/><circle cx="50" cy="3" r="2.2" fill="#fff" stroke="#ffcf5a" stroke-width=".6"/>`}; }
+  return {back:"",front:""}; }
 function drawReinc(t,T,id){
-  if(t===7) return {art:drawRaphael(id),clip:CIRC,pipY:88};
-  if(t===6) return {art:drawSage(id),clip:CIRC,pipY:88};
+  const PR=reincPrestige(t,id);
+  if(t===7) return {art:PR.back+drawRaphael(id)+PR.front,clip:CIRC,pipY:88};
+  if(t===6) return {art:PR.back+drawSage(id)+PR.front,clip:CIRC,pipY:88};
   const c=T.c, P=[ // palette par rang : fond intérieur, fond extérieur, lueur, accent 2
     ["#2a3a32","#05070a","#9fb3a8","#cfe0d6"],["#0d4a2a","#020a06","#5fd88a","#c8ffb0"],["#065a5a","#01090b","#3fd4d4","#b8fff6"],
     ["#14307a","#02040f","#5b9dff","#c9e2ff"],["#3a0f7a","#05020c","#b06bff","#ffb8f0"],["#7a1c00","#0a0200","#ff7a2e","#ffd04a"]][t];
@@ -1922,7 +1962,7 @@ function drawReinc(t,T,id){
     ${geo}${rays}
     ${t===0?"":`<g>${Array.from({length:t>=4?6:3},(_,i)=>{ const a=(-90+i*360/(t>=4?6:3))*Math.PI/180; return `<circle cx="${(50+38.5*Math.cos(a)).toFixed(1)}" cy="${(50+38.5*Math.sin(a)).toFixed(1)}" r="${t>=4?1.8:1.4}" fill="#fff" stroke="${c}" stroke-width="1"/>`; }).join("")}${R(t>=4?40:70,0,0,360)}</g>`}
     ${core}`;
-  return {art,clip:CIRC,pipY:86};
+  return {art:PR.back+art+PR.front,clip:CIRC,pipY:86};
 }
 function drawSparta(t,T,id){
   const B1="#f3c46a", B2="#8a5a14", RED="#c8141e", D="rgba(0,0,0,.5)";
