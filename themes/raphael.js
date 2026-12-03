@@ -115,7 +115,7 @@ function home(){
   const hello=(S.settings.greet||"").trim()||(h<6?"Encore debout":h<12?"Bonjour":h<18?"Salut":"Bonsoir")+(S.settings.name?" "+S.settings.name:"");
   const sats=[
     ["Séances",T.nS+(S.current?1:0),"go('seance')"],["Séries",T.sets,"go('seance')"],["kcal",fr(Math.round(d.kcal)),"go('nutri')"],
-    ["Pas",fr(steps),"stepsBox()"],["Niveau",lv.L,"go('rangs')"],["Série",streakWeeks()+" sem","go('prog')"]];
+    ["Pas",fr(steps),"stepsBox()"],["Niveau",lv.L,"xpInfo()"],["Série",streakWeeks()+" sem","go('prog')"]];
   const satHtml=sats.map(([kk,v,o],i)=>{ const a=-90+i*60+30, [x,y]=pol(41,a); return `<button class="rx-sat" style="--x:${x}%;--y:${(y*1.02).toFixed(1)}%;--i:${i}" onclick="${o}"><b>${esc(String(v))}</b><span>${kk}</span></button>`; }).join("");
   const links=sats.map((_,i)=>{ const [x,y]=pol(41,-90+i*60+30); return `<line x1="50%" y1="50%" x2="${50+x}%" y2="${50+y*1.02}%"/>`; }).join("");
   const pulses=sats.map((_,i)=>{ const [x,y]=pol(41,-90+i*60+30); return `<i style="--x:${x}%;--y:${(y*1.02).toFixed(1)}%;animation-delay:-${(i*.7).toFixed(1)}s"></i>`; }).join("");
@@ -159,7 +159,7 @@ function home(){
   ${proj}${flux}
   ${on("week")?`<section class="rx-card rx-week"><div class="rx-label"><span>Semaine</span><span class="mut">${n7} séance${n7>1?"s":""} · ${streakWeeks()} sem. d'affilée</span></div><div class="rx-days">${days}</div></section>`:""}
   ${wt}${progs}${mem}
-  <section class="rx-xp" onclick="go('rangs')"><div class="rx-label"><span>Niveau ${lv.L}</span><span class="mut">${fr(lv.into)} / ${fr(lv.need)} XP</span></div><div class="rx-stream"><i style="width:${(lv.into/lv.need*100).toFixed(1)}%"></i></div></section>
+  <section class="rx-xp" onclick="xpInfo()"><div class="rx-label"><span>Niveau ${lv.L}</span><span class="mut">${fr(lv.into)} / ${fr(lv.need)} XP</span></div><div class="rx-stream"><i style="width:${(lv.into/lv.need*100).toFixed(1)}%"></i></div></section>
   <button class="rx-custom" onclick="setTab='home';go('reglages')">Personnaliser l'accueil</button>
   </div>`; }
 
