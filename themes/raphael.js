@@ -261,11 +261,11 @@ function rangs(){
     <div class="rx-label"><span>Arbre des compétences</span><span class="mut">${g.n}/${cats.length} acquises</span></div>
     <div class="rx-sky" id="rxSky"><div class="rx-zoom" id="rxZoom">
       <svg class="rx-web" viewBox="0 0 100 100" preserveAspectRatio="none">${guide}${edges}</svg>
-      <div class="rx-gcore">${core(gT?`<text y="-2" class="rx-tn" fill="${gT.c}">${esc(rankName(g.step))}</text><text y="18" class="rx-sc">${fr(g.power)} pts</text>`:`<text y="6" class="rx-tn" fill="#8aa6b8">Non classé</text>`,frac,gT?gT.c:"#8aa6b8")}</div>
+      <div class="rx-gcore">${core(gT?`<text y="47" class="rx-sc">${fr(g.power)} pts</text>`:"",frac,gT?gT.c:"#8aa6b8")}<span class="rx-gemb" title="${esc(rankName(g.step))}">${emblem(g.tier,50,!gT,gT?g.div:null)}</span></div>
       ${hubs}${nodes}</div>
       <div class="rx-legend">${SK_CLS.map(k=>`<span style="--k:${k[1]}">${k[0].replace("Compétence ","")}</span>`).join("")}</div>
       <div class="rx-panel" id="rxPanel"></div></div>
-    <div class="rx-next">${g.step>=0&&g.step<TIERS.length*3-1?`Maîtrise globale <b>${Math.round(frac*100)} %</b> vers <b style="color:${TIERS[Math.floor((g.step+1)/3)].c}">${esc(rankName(g.step+1))}</b>`:""}</div>
+    <div class="rx-next">${g.step>=0&&g.step<TIERS.length*3-1?`Maîtrise globale <b>${Math.round(frac*100)} %</b> vers <span class="rx-nemb">${emblem(Math.floor((g.step+1)/3),22,false,(g.step+1)%3)}</span>`:""}</div>
   </section>
   ${synth(r,cats)}
   ${book?`<section><div class="rx-label"><span>Grimoire</span></div><div class="rx-book">${book}</div></section>`:""}

@@ -420,3 +420,7 @@ body.th-raph{--font:"Outfit";--hfont:"Outfit"}
 .rx-nw-b .over s{background:linear-gradient(180deg,#ff7a8a,rgba(255,122,138,.25))}.rx-nw-b .now s{box-shadow:0 0 10px #ffb15c}
 .rx-nw-b span{position:absolute;bottom:-16px;font:500 10px "Outfit",sans-serif;color:#6f8ea4}.rx-nw-b .now span{color:#eaf6ff}
 .rx-nw-s{display:grid;gap:8px;width:96px}.rx-nw-s div{padding:7px 8px;border-radius:12px;background:rgba(4,10,18,.5)}.rx-nw-s b{display:block;font:700 16px "Outfit",sans-serif;color:#fff}.rx-nw-s span{font:500 10px "Outfit",sans-serif;color:#9fb8cc}
+
+.rx-gemb{position:absolute;left:50%;top:50%;transform:translate(-50%,-58%);display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 0 8px rgba(255,215,122,.35))}
+.rx-net .rx-gcore{transition:opacity .4s}.zoomed .rx-gemb{opacity:.35}
+.rx-nemb{display:inline-grid;vertical-align:middle;margin-left:2px}
