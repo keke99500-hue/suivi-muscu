@@ -631,6 +631,7 @@ body.modal-open .rw-mana{display:none}
 .rc-burst{will-change:transform,opacity;position:fixed;width:70px;height:70px;margin:-35px 0 0 -35px;z-index:70;pointer-events:none;animation:rcb .65s ease-out forwards}
 .rc-burst.big{width:300px;height:300px;margin:-150px 0 0 -150px;animation-duration:1.3s}
 .rc-burst svg{width:100%;height:100%}
+body.modal-open [data-m="0"]{display:none}
 .rc-burst svg *{fill:none;stroke:#7af0ff;stroke-width:1.6}
 .rc-burst svg path{stroke:#ffcf5a}
 @keyframes rcb{0%{transform:scale(.3) rotate(0);opacity:1}100%{transform:scale(1.4) rotate(120deg);opacity:0}}
@@ -3931,7 +3932,7 @@ function rcSkill(name,val){
 }
 function rcBurst(x,y,big){
   if(!isFX()||S.settings.anim==="reduced") return;
-  const d=document.createElement("div"); d.style.left=x+"px"; d.style.top=y+"px";
+  const d=document.createElement("div"); d.style.left=x+"px"; d.style.top=y+"px"; d.dataset.m=document.body.classList.contains("modal-open")?1:0; // effet de toucher : caché si le toucher ouvre une fenêtre
   if(PK()){ d.className=PK().burst+(big?" big":""); document.body.appendChild(d); setTimeout(()=>d.remove(),big?850:500); return; }
   d.className="rc-burst"+(big?" big":"");
   d.innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="34" stroke-dasharray="3 4"/><path d="M50,12 L83,69 L17,69Z M50,88 L17,31 L83,31Z"/></svg>`;
