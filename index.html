@@ -1203,7 +1203,8 @@ function sessionRawXP(s,durMin){
   const d=durMin??s.duration??0;
   return Math.round(xp + Math.min(d,150)*.4 + 20);
 }
-function xpNeed(L){ return Math.round(50*L + 4*Math.pow(L,1.5)); }
+// courbe : niveau 100 en ≈ 1 an et demi à 3-4 séances de ~450 XP par semaine (niv 1 → 2 : 62 XP, niv 99 → 100 : 2 614 XP)
+function xpNeed(L){ return Math.round(45 + 16*L + Math.pow(L,1.5)); }
 const LVL_TITLES=["Débutant","Novice","Apprenti","Initié","Confirmé","Athlète","Guerrier","Gladiateur","Titan","Spartiate","Légende vivante","Roi déchu"];
 function computeXP(){
   const per={}, dayUsed={}; let total=0;
