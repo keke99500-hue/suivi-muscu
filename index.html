@@ -981,7 +981,7 @@ body.modal-open .rx *{animation-play-state:paused!important}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261130224629"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261207140254"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -4303,15 +4303,20 @@ function watchAnims(){ if(!animIO) return; animIO.disconnect(); smilVis.clear();
   smilKick(); }
 document.addEventListener("visibilitychange",()=>{ document.querySelectorAll("svg").forEach(s=>{ if(smilOwn.has(s)) return; try{ document.hidden?s.pauseAnimations():s.unpauseAnimations(); }catch(_){} }); smilKick(); });
 /* ---------- Mises à jour rapides ---------- */
-var swReg=null, updShown=false;
+var swReg=null, updShown=false, pageHash=null;
+// Empreinte du contenu : détecte une nouvelle version même si le numéro BUILD n'a pas changé
+function txtHash(t){ let h=0; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))|0; return String(h>>>0); }
 async function checkUpdate(atStart){
   if(!CFG||updShown||!navigator.onLine) return;
   try{
     if(swReg) swReg.update().catch(()=>{});
     const r=await fetch("index.html?v="+Date.now(),{cache:"no-store"}); if(!r.ok) return;
-    const m=(await r.text()).match(/const BUILD="([^"]+)"/); if(!m||m[1]===BUILD) return;
-    // au lancement, hors séance en cours : on recharge tout de suite (une seule fois)
-    if(atStart&&!S.current&&!sessionStorage.getItem("upd-"+m[1])){ sessionStorage.setItem("upd-"+m[1],"1"); await flushWrites(); location.reload(); return; }
+    const txt=await r.text(), m=txt.match(/const BUILD="([^"]+)"/), h=txtHash(txt);
+    if(pageHash==null&&(!m||m[1]===BUILD)){ pageHash=h; return; } // 1re vérif : la page chargée est la version en ligne
+    if((!m||m[1]===BUILD)&&h===pageHash) return;
+    const key="upd-"+(m?m[1]:"")+"-"+h;
+    // au lancement ou au retour dans l'app, hors séance en cours : on recharge tout de suite (une seule fois)
+    if(!S.current&&!sessionStorage.getItem(key)){ sessionStorage.setItem(key,"1"); await flushWrites(); location.reload(); return; }
     updShown=true; showUpdateBar();
   }catch(e){}
 }

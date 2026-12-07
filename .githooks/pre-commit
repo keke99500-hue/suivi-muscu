@@ -1,0 +1,4 @@
+#!/bin/sh
+# Met à jour le numéro de version de l'app (détection des mises à jour sur les téléphones)
+ts=$(date -u +%Y%m%d%H%M%S)
+sed -i "s/const BUILD=\"[0-9]*\"/const BUILD=\"$ts\"/" index.html && git add index.html

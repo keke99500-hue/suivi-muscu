@@ -1,7 +1,7 @@
 // Service worker : toujours la dernière version en ligne, le cache ne sert que hors ligne.
 // Les requêtes contournent le cache HTTP et le cache du CDN de GitHub Pages (≈10 min)
 // grâce à un paramètre unique, sinon les mises à jour mettraient plusieurs minutes à arriver.
-const CACHE = "suivi-muscu-v4";
+const CACHE = "suivi-muscu-v5";
 const FILES = ["./", "index.html", "config.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "themes/raph.css", "themes/raphael.js", "themes/cyber.css", "themes/tsuna.css", "themes/johnny.js", "themes/tsuna.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
