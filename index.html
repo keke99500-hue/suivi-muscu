@@ -981,7 +981,7 @@ body.modal-open .rx *{animation-play-state:paused!important}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261207140254"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261207140624"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -2887,7 +2887,9 @@ function coopMine(){ const {b}=coopNow(null), w=S.sessions.filter(s=>s.date>=b.s
   return o; }
 function coopGroup(g){
   const {C,b}=coopNow(g), ids=(potes.members[g.id]||[]), n=Math.max(1,ids.length), target=C.per*n, cap=Math.ceil(target*Math.max(COOP_CAP_MIN,COOP_CAP_K/n));
-  const rows=ids.map(id=>{ const x=potes.stats[id]; if(!x) return null; const raw=(x.coop&&x.coop.wk===b.key)?num(x.coop[C.k]):0; return {x,raw,got:Math.min(raw,cap)}; }).filter(Boolean).sort((a,b)=>b.got-a.got||b.raw-a.raw);
+  // ma part : calculée en direct depuis mes séances, pas la valeur publiée (parfois en retard)
+  const me=sbUser&&sbUser.id, mine=coopMine();
+  const rows=ids.map(id=>{ const x=potes.stats[id]; if(!x) return null; const raw=id===me?num(mine[C.k]):(x.coop&&x.coop.wk===b.key)?num(x.coop[C.k]):0; return {x,raw,got:Math.min(raw,cap)}; }).filter(Boolean).sort((a,b)=>b.got-a.got||b.raw-a.raw);
   const total=rows.reduce((a,r)=>a+r.got,0);
   return {C,b,n,target,cap,rows,total,done:total>=target};
 }
