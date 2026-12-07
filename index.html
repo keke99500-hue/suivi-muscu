@@ -981,7 +981,7 @@ body.modal-open .rx *{animation-play-state:paused!important}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261207140852"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261207190454"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -3909,7 +3909,7 @@ if(CFG){
   if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{ swReg=r; }).catch(()=>{});
   // vérifie s'il existe une version plus récente en ligne
   setTimeout(()=>checkUpdate(true),2500); setInterval(()=>checkUpdate(false),4*60*1000);
-  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(false); });
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) checkUpdate(true); });
 }
 /* ---------- Thème d'app Réincarnation : décor vivant ---------- */
 function rcWorld(on){
@@ -4317,12 +4317,12 @@ async function checkUpdate(atStart){
     if(pageHash==null&&(!m||m[1]===BUILD)){ pageHash=h; return; } // 1re vérif : la page chargée est la version en ligne
     if((!m||m[1]===BUILD)&&h===pageHash) return;
     const key="upd-"+(m?m[1]:"")+"-"+h;
-    // au lancement ou au retour dans l'app, hors séance en cours : on recharge tout de suite (une seule fois)
-    if(!S.current&&!sessionStorage.getItem(key)){ sessionStorage.setItem(key,"1"); await flushWrites(); location.reload(); return; }
-    updShown=true; showUpdateBar();
+    // Mise à jour silencieuse : seulement au lancement ou au retour dans l'app, jamais pendant une séance ni avec une fenêtre ouverte.
+    // Sinon on attend simplement le prochain retour dans l'app (aucun bandeau).
+    if(!atStart||S.current||document.body.classList.contains("modal-open")||sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key,"1"); updShown=true; await flushWrites(); location.reload();
   }catch(e){}
 }
-function showUpdateBar(){ const b=document.createElement("div"); b.className="upd-bar"; b.innerHTML=`<span>Nouvelle version disponible</span><button onclick="applyUpdate()">Mettre à jour</button>`; document.body.appendChild(b); }
 async function applyUpdate(){ try{ await flushWrites(); }catch(e){} location.reload(); }
 
 /* ================= Démarrage ================= */
