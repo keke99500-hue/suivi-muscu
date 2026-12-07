@@ -1445,7 +1445,12 @@ function keyToDate(k){ const [y,m,d]=k.split("-").map(Number); return new Date(y
 const fmtDate = ts => new Date(ts).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"});
 const num = v => { const n=parseFloat(String(v??"").replace(",",".")); return isNaN(n)?0:n; };
 const e1rm = (kg,r) => r<=0?0:(r===1?kg:kg*(1+r/30));
-const vol = s => s.exercises.reduce((a,e)=>isCardio(e.name)||isMinEx(e.name)||e.name.includes("(sec)")?a:a+e.sets.filter(x=>x.done).reduce((b,x)=>b+num(x.kg)*num(x.reps),0),0);
+// Tonnage d'une séance : charge × reps. Au poids du corps, la charge = part réellement soulevée de ton poids (BW_FRAC, ex. pompes 64 %, tractions 100 %) + lest.
+// Un exo à charge fait à vide (ex. squat sans barre) compte sa part de poids du corps (BW_EQ). Gainage, chrono et cardio restent exclus.
+const vol = s => { let bw=null; const W=()=>bw??(bw=weightAt(s.date)||BW_REF);
+  return s.exercises.reduce((a,e)=>{ const n=e.name; if(isCardio(n)||isMinEx(n)||n.includes("(sec)")||n==="Jumping jacks") return a;
+    const f=BW_FRAC[n], q=BW_EQ[n];
+    return a+e.sets.filter(x=>x.done).reduce((b,x)=>b+num(x.reps)*(f?W()*f+Math.max(0,num(x.kg)):!num(x.kg)&&q?W()*q:num(x.kg)),0); },0); };
 const sessKm = s => s.exercises.reduce((a,e)=>isCardio(e.name)?a+e.sets.filter(x=>x.done).reduce((b,x)=>b+cardioKm(x.kg,x.reps),0):a,0);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // chaîne JS sûre à placer dans un attribut onclick="…" (ex. onclick="f(${jsa(nom)})")
@@ -2914,7 +2919,7 @@ const WEEKLY=[
   {n:"200 tractions",d:"Cumule 200 tractions, toutes variantes confondues.",ex:"Tractions",h:20,t:200,v:w=>sumReps(w,n=>/^Traction|Muscle-up|chin-up/.test(n)),u:v=>`${fr(v)} tractions`},
   {n:"Gainage d'acier",d:"Cumule 15 minutes de gainage (toutes figures en secondes).",ex:"Gainage (sec)",h:200,t:900,v:w=>sumReps(w,n=>n.includes("(sec)")),u:v=>`${fr(Math.round(v/60))} min`},
   {n:"Les 300",d:"Cumule 300 squats et fentes, à vide ou chargés.",ex:"Squat",h:355,t:300,v:w=>sumReps(w,n=>/Squat|Fentes|Pistol/.test(n)),u:v=>`${fr(v)} reps`},
-  {n:"Tonnage lourd",d:"Soulève 15 tonnes au total cette semaine.",ex:null,h:30,t:15000,v:w=>Math.round(w.reduce((a,s)=>a+vol(s),0)),u:v=>`${fr1(v/1000)} t`},
+  {n:"Tonnage lourd",d:"Soulève 15 tonnes au total cette semaine (poids du corps compris).",ex:null,h:30,t:15000,v:w=>Math.round(w.reduce((a,s)=>a+vol(s),0)),u:v=>`${fr1(v/1000)} t`},
   {n:"Cardio fou",d:"Cumule 150 minutes de cardio (course, vélo, rameur, natation, minutes de corde…).",ex:"Corde à sauter (min)",h:320,t:150,v:w=>w.reduce((a,s)=>a+s.exercises.reduce((b,e)=>b+((isCardio(e.name)||isMinEx(e.name))?e.sets.reduce((c,x)=>c+num(x.reps),0):0),0),0),u:v=>`${fr(v)} min`}
 ];
 function sumReps(w,f){ return w.reduce((a,s)=>a+s.exercises.reduce((b,e)=>b+(f(e.name)?e.sets.reduce((c,x)=>c+num(x.reps),0):0),0),0); }
