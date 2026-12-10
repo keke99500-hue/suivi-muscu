@@ -981,7 +981,7 @@ body.modal-open .rx *{animation-play-state:paused!important}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261210121627"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261210182844"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -990,6 +990,7 @@ const PRESETS = {
   "Jambes":["Squat","Leg press","Soulevé de terre roumain","Fentes","Hip thrust","Split squat bulgare","Mollets debout","Good morning"],
   "Street workout":["Tractions assistées (élastique)","Tractions négatives","Tractions scapulaires","Tractions serviette","Pompes sur le bout des doigts","Pompes sur les poings","Suspension à un bras (sec)","Suspension serviette (sec)","Suspension false grip (sec)","Suspension sur les doigts (sec)","Tractions australiennes","Tractions supination (chin-up)","Tractions lestées","Muscle-up","Dips sur banc","Dips lestés","Pompes diamant","Pompes militaires","Pompes en suspension","Pompes déclinées","Pompes archer","Pompes claquées","Pike push-up","Handstand (sec)","Handstand push-up","Squat sauté","Pistol squat","Relevés de jambes à la barre","Toes to bar","Dragon flag","L-sit (sec)","Hollow body (sec)","Front lever tuck (sec)","Front lever (sec)","Planche tuck (sec)","Planche (sec)","Mountain climbers"],
   "Figures street":["Elbow lever (sec)","V-sit (sec)","Manna (sec)","Back lever tuck (sec)","Back lever (sec)","Front lever straddle (sec)","Planche straddle (sec)","Human flag (sec)","Victorian (sec)","Iron cross (sec)","Pompe un bras","Traction un bras","90° push-up","Muscle-up anneaux","Hefesto"],
+  "Élastiques":["Face pull (élastique)","Rowing (élastique)","Pull-apart (élastique)","Curl (élastique)","Extension triceps (élastique)","Élévations latérales (élastique)","Pompes avec élastique","Squat (élastique)","Soulevé de terre (élastique)","Good morning (élastique)","Pull-through (élastique)","Dislocations d'épaules (élastique)"],
   "Abdos":["Gainage (sec)","Planche latérale (sec)","Crunch","Sit-up","Crunch vélo","Russian twist","Crunch à la poulie","Relevés de jambes","Relevés de genoux suspendu","Relevés de jambes à la barre","Toes to bar","Windshield wipers","Ab wheel","Ab wheel debout","Dragon flag","Hollow body (sec)","V-sit (sec)","L-sit (sec)","Mountain climbers"],
   "Cardio":["Course","Marche rapide","Vélo","Rameur","Natation","Elliptique (min)","HIIT (min)","Escaliers / stepper (min)","Shadow boxing (min)","Corde à sauter (min)","Burpees","Jumping jacks","Mountain climbers"]
 };
@@ -997,6 +998,7 @@ const DIFF=[null,{n:"Facile",c:"#3ddc84"},{n:"Moyen",c:"#f5c542"},{n:"Difficile"
 const BUILTIN = [
   // ---- Street workout ----
   {id:"s-first",ty:"street",tag:"Street",d:1,name:"Objectif 1ère traction",ex:[["Suspension à la barre (sec)",3],["Tractions scapulaires",3],["Tractions négatives",3],["Tractions assistées (élastique)",3],["Tractions australiennes",3]]},
+  {id:"s-band",ty:"fullbody",tag:"Full body",d:1,name:"Full body élastiques",ex:[["Dislocations d'épaules (élastique)",2],["Squat (élastique)",4],["Rowing (élastique)",4],["Pompes avec élastique",3],["Soulevé de terre (élastique)",3],["Face pull (élastique)",3],["Curl (élastique)",3],["Extension triceps (élastique)",3]]},
   {id:"s-1",ty:"street",tag:"Street",d:1,name:"Street Débutant",ex:[["Tractions australiennes",3],["Pompes",3],["Dips sur banc",3],["Fentes",3],["Gainage (sec)",3]]},
   {id:"s-2",ty:"street",tag:"Street",d:2,name:"Street Intermédiaire",ex:[["Tractions",4],["Dips",4],["Pompes diamant",3],["Squat sauté",3],["Relevés de jambes à la barre",3],["Hollow body (sec)",3]]},
   {id:"s-3",ty:"street",tag:"Street",d:3,name:"Street Avancé",ex:[["Tractions",5],["Dips",5],["Pompes archer",4],["Pike push-up",4],["Pistol squat",3],["Toes to bar",3],["L-sit (sec)",3]]},
@@ -1178,6 +1180,7 @@ const XP_DAY_CAP = 500;          // XP max gagnable par jour
 const XP_SET_CAP = 45;           // séries max comptées par séance
 // Coefficient d'effort : plus l'exo est énergivore, plus il rapporte
 const EX_COEF = {
+  "Face pull (élastique)":0.9,"Rowing (élastique)":1.05,"Pull-apart (élastique)":0.8,"Curl (élastique)":0.75,"Extension triceps (élastique)":0.75,"Élévations latérales (élastique)":0.75,"Pompes avec élastique":1.3,"Squat (élastique)":1.2,"Soulevé de terre (élastique)":1.2,"Good morning (élastique)":1,"Pull-through (élastique)":1,"Dislocations d'épaules (élastique)":0.6,
   "Tractions assistées (élastique)":1.3,"Tractions négatives":1.35,"Tractions scapulaires":.9,
   "Planche latérale (sec)":.8,"Sit-up":.75,"Crunch vélo":.75,"Russian twist":.7,"Relevés de genoux suspendu":1.1,"Windshield wipers":1.6,"Ab wheel debout":1.6,"Crunch à la poulie":.8,
   "Squat":1.6,"Leg press":1.25,"Soulevé de terre":1.6,"Burpees":1.6,"Tractions prise large":1.65,"Elliptique (min)":1.1,"HIIT (min)":1.6,"Escaliers / stepper (min)":1.3,"Shadow boxing (min)":1.2,"Jumping jacks":1,"Mountain climbers":1.3,"Tractions":1.6,"Corde à sauter (min)":1.5,"Split squat bulgare":1.5,
@@ -1192,7 +1195,7 @@ function repsEq(name,r){ r=num(r); return name.includes("(sec)")?r/3:name==="Cor
 /* ---- Poids de corps : ajuste reps PDC (réf. 75 kg) ---- */
 const BW_REF=75;
 // part du poids du corps soulevée
-const BW_FRAC={"Tractions assistées (élastique)":1,"Tractions négatives":1,"Tractions scapulaires":.3,"Tractions serviette":1,"Pompes sur le bout des doigts":.64,"Pompes sur les poings":.64,"Traction un bras":1,"Pompe un bras":.7,"Muscle-up anneaux":1,"90° push-up":.95,"Tractions prise large":1,"Jumping jacks":.3,"Pompes":.64,"Pompes militaires":.66,"Pompes en suspension":.65,"Pompes diamant":.66,"Pompes déclinées":.7,"Pompes claquées":.64,"Pompes archer":.8,"Pompes triceps (coudes serrés)":.65,"Tractions":1,"Tractions supination (chin-up)":1,"Tractions lestées":1,"Muscle-up":1,"Dips":.9,"Dips lestés":.9,"Burpees":.6,"Handstand push-up":.9,"Pike push-up":.7,"Pistol squat":.8,"Tractions australiennes":.55,"Dips sur banc":.5,"Fentes":.5,"Squat sauté":.5};
+const BW_FRAC={"Pompes avec élastique":.64,"Tractions assistées (élastique)":1,"Tractions négatives":1,"Tractions scapulaires":.3,"Tractions serviette":1,"Pompes sur le bout des doigts":.64,"Pompes sur les poings":.64,"Traction un bras":1,"Pompe un bras":.7,"Muscle-up anneaux":1,"90° push-up":.95,"Tractions prise large":1,"Jumping jacks":.3,"Pompes":.64,"Pompes militaires":.66,"Pompes en suspension":.65,"Pompes diamant":.66,"Pompes déclinées":.7,"Pompes claquées":.64,"Pompes archer":.8,"Pompes triceps (coudes serrés)":.65,"Tractions":1,"Tractions supination (chin-up)":1,"Tractions lestées":1,"Muscle-up":1,"Dips":.9,"Dips lestés":.9,"Burpees":.6,"Handstand push-up":.9,"Pike push-up":.7,"Pistol squat":.8,"Tractions australiennes":.55,"Dips sur banc":.5,"Fentes":.5,"Squat sauté":.5};
 // exos à charge faits SANS charge (kg vide/0) : part du poids du corps retenue
 const BW_EQ={"Squat":.5,"Split squat bulgare":.3,"Hip thrust":.4,"Dips lestés":.9,"Tractions lestées":1,"Mollets debout":.5};
 // charge réelle d'une série PDC (poids de corps × part soulevée + lest)
@@ -2251,6 +2254,7 @@ function drawEmoji(t,T,id){
 /* ---------- Analyse des programmes ---------- */
 const MUSCLES={pecs:"Pectoraux",epaules:"Épaules",biceps:"Biceps",triceps:"Triceps",avbras:"Avant-bras",abdos:"Abdos",obliques:"Obliques",dorsaux:"Dorsaux",trapezes:"Trapèzes",lombaires:"Lombaires",fessiers:"Fessiers",quadri:"Quadriceps",ischios:"Ischios",mollets:"Mollets"};
 const EXM={
+  "Face pull (élastique)":{epaules:1,trapezes:.7,biceps:.2},"Rowing (élastique)":{dorsaux:1,trapezes:.6,biceps:.5,epaules:.3},"Pull-apart (élastique)":{epaules:1,trapezes:.6},"Curl (élastique)":{biceps:1,avbras:.4},"Extension triceps (élastique)":{triceps:1},"Élévations latérales (élastique)":{epaules:1},"Pompes avec élastique":{pecs:1,triceps:.5,epaules:.4,abdos:.3},"Squat (élastique)":{quadri:1,fessiers:.7,ischios:.3,abdos:.2},"Soulevé de terre (élastique)":{ischios:.9,fessiers:.9,lombaires:.8,quadri:.4,trapezes:.3},"Good morning (élastique)":{ischios:1,lombaires:.8,fessiers:.6},"Pull-through (élastique)":{fessiers:1,ischios:.7,lombaires:.3},"Dislocations d'épaules (élastique)":{epaules:1,trapezes:.3},
   "Planche latérale (sec)":{obliques:1,abdos:.5,epaules:.3},"Sit-up":{abdos:1,obliques:.3},"Crunch vélo":{abdos:1,obliques:.8},"Russian twist":{obliques:1,abdos:.6},"Relevés de genoux suspendu":{abdos:1,obliques:.3,avbras:.4},"Windshield wipers":{obliques:1,abdos:.8,dorsaux:.3,avbras:.4},"Ab wheel debout":{abdos:1,dorsaux:.5,epaules:.4,obliques:.3},"Crunch à la poulie":{abdos:1,obliques:.3},
   "Développé couché":{pecs:1,triceps:.5,epaules:.5},"Développé incliné":{pecs:1,epaules:.6,triceps:.5},"Développé militaire":{epaules:1,triceps:.6,trapezes:.3,abdos:.2},
   "Élévations latérales":{epaules:1,trapezes:.3},"Pompes":{pecs:1,triceps:.5,epaules:.4,abdos:.3},"Dips":{triceps:1,pecs:.7,epaules:.4},
@@ -2276,7 +2280,7 @@ const EXM={
   "Planche tuck (sec)":{epaules:1,pecs:.5,abdos:.5,triceps:.4},"Planche (sec)":{epaules:1,pecs:.5,abdos:.6,triceps:.5},"Mountain climbers":{abdos:.8,quadri:.5,epaules:.4,obliques:.3}
 };
 const CARDIO_FIT={"Course":1,"Vélo":1,"Rameur":1,"Natation":1,"Marche rapide":.7,"Elliptique (min)":1,"HIIT (min)":1,"Escaliers / stepper (min)":1,"Shadow boxing (min)":.9,"Jumping jacks":.9,"Burpees":1,"Corde à sauter (min)":1,"Mountain climbers":1,"Squat sauté":.9,"Pompes claquées":.7,"Fentes":.6,"Pompes":.5,"Pompes triceps (coudes serrés)":.45,"Squat":.45,"Gainage (sec)":.4,"Hollow body (sec)":.4,"Tractions australiennes":.4,"Tractions":.4,"Dips":.4,"Pistol squat":.5,"Split squat bulgare":.5,"Relevés de jambes":.35,"Toes to bar":.45,"Hip thrust":.3,"Soulevé de terre":.35};
-const BODYWEIGHT=new Set([...PRESETS["Street workout"],...PRESETS["Figures street"],"Pompes","Pompes triceps (coudes serrés)","Dips","Tractions","Burpees","Gainage (sec)","Crunch","Relevés de jambes","Ab wheel","Planche latérale (sec)","Sit-up","Crunch vélo","Russian twist","Relevés de genoux suspendu","Windshield wipers","Ab wheel debout","Corde à sauter (min)","Fentes","Jumping jacks","Mountain climbers","Tractions prise large"].filter(n=>!/lestés|lestées/.test(n)));
+const BODYWEIGHT=new Set([...PRESETS["Street workout"],...PRESETS["Figures street"],"Pompes","Pompes triceps (coudes serrés)","Pompes avec élastique","Dips","Tractions","Burpees","Gainage (sec)","Crunch","Relevés de jambes","Ab wheel","Planche latérale (sec)","Sit-up","Crunch vélo","Russian twist","Relevés de genoux suspendu","Windshield wipers","Ab wheel debout","Corde à sauter (min)","Fentes","Jumping jacks","Mountain climbers","Tractions prise large"].filter(n=>!/lestés|lestées/.test(n)));
 const PTYPES=[["fullbody","Full body","🔁"],["hypertrophie","Hypertrophie","💪"],["force","Force","🏋️"],["push","Push","👐"],["pull","Pull","🧲"],["haut","Haut du corps","🦾"],["bas","Bas du corps","🦵"],["cardio","Cardio","❤️‍🔥"],["street","Street workout","🤸"]];
 const MG={push:["pecs","epaules","triceps"],pull:["dorsaux","trapezes","biceps","avbras"],legs:["quadri","ischios","fessiers","mollets"],core:["abdos","obliques","lombaires"]};
 const MG_L={push:"pousser (pecs, épaules, triceps)",pull:"tirer (dos, biceps)",legs:"jambes",core:"gainage / abdos"};
@@ -2285,7 +2289,7 @@ const IDEAL={fullbody:{push:.27,pull:.27,legs:.33,core:.13},hypertrophie:{push:.
   cardio:{push:.2,pull:.15,legs:.4,core:.25},street:{push:.35,pull:.35,legs:.15,core:.15}};
 const COVER={fullbody:10,hypertrophie:9,force:8,push:3,pull:3,haut:6,bas:4,cardio:8,street:8};
 const VOLR={cardio:[12,30],force:[10,22],street:[14,32]};
-const ISO=new Set(["Tirage bras tendus (poulie)","Curl barre","Curl haltère","Curl marteau","Curl inversé","Curl poignets","Élévations latérales","Extension triceps barre (skull crusher)","Extension nuque (haltère)","Extension nuque (barre)","Extension couchée haltères","Kickback haltère","Extension triceps poulie (corde)","Pushdown barre (poulie)","Extension un bras (poulie)","Tate press","Shrugs","Mollets debout","Crunch","Hollow body (sec)"]);
+const ISO=new Set(["Face pull (élastique)","Pull-apart (élastique)","Curl (élastique)","Extension triceps (élastique)","Élévations latérales (élastique)","Dislocations d'épaules (élastique)","Tirage bras tendus (poulie)","Curl barre","Curl haltère","Curl marteau","Curl inversé","Curl poignets","Élévations latérales","Extension triceps barre (skull crusher)","Extension nuque (haltère)","Extension nuque (barre)","Extension couchée haltères","Kickback haltère","Extension triceps poulie (corde)","Pushdown barre (poulie)","Extension un bras (poulie)","Tate press","Shrugs","Mollets debout","Crunch","Hollow body (sec)"]);
 function isCompound(n){ const m=EXM[n]; return !!m&&!ISO.has(n)&&Object.values(m).filter(v=>v>=.5).length>=2; }
 function exFit(n,ty){
   const m=EXM[n]; if(!m) return .5;
@@ -2615,7 +2619,7 @@ function exBlock(e,i){
       ${i>0?`<button class="del" onclick="moveEx(${i},-1)">↑</button>`:""}
       <button class="del" onclick="confirmBox('Retirer cet exercice ?','rmEx(${i})')">⋯</button></div></div>
     <div class="prev"><span title="Effort">${effortTag(e.name)}</span> ${prev}${cat?` · <span style="color:var(--acc)">${cat.name}</span>`:""}</div>
-    <div class="lbl"><span>#</span><span>${CA?"km/h":isMinEx(e.name)?"":ASSIST.has(e.name)?"aide kg":bw||NOKG?"lest kg":"kg"}</span><span>${CA?"durée (min)":u}</span><span></span><span></span></div>${CA?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Vitesse moyenne et durée${e.sets.some(x=>num(x.kg)&&num(x.reps))?` · <b style="color:var(--acc)">${fr1(e.sets.reduce((a,x)=>a+cardioKm(x.kg,x.reps),0))} km</b>`:""}</div>`:""}${ASSIST.has(e.name)?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Mets l'aide de ton élastique en kg (ex. orange ≈ 40, vert ≈ 27) : elle est retirée de ton poids</div>`:bw?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Poids du corps : laisse vide (ou 0), ou mets le lest ajouté</div>`:""}
+    <div class="lbl"><span>#</span><span>${CA?"km/h":isMinEx(e.name)?"":ASSIST.has(e.name)?"aide kg":/\(élastique\)$/.test(e.name)?"élastique kg":bw||NOKG?"lest kg":"kg"}</span><span>${CA?"durée (min)":u}</span><span></span><span></span></div>${CA?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Vitesse moyenne et durée${e.sets.some(x=>num(x.kg)&&num(x.reps))?` · <b style="color:var(--acc)">${fr1(e.sets.reduce((a,x)=>a+cardioKm(x.kg,x.reps),0))} km</b>`:""}</div>`:""}${/\(élastique\)$/.test(e.name)?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Mets la résistance de ton élastique en kg (ex. orange ≈ 40, vert ≈ 27, violet ≈ 20)</div>`:e.name==="Pompes avec élastique"?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Mets la résistance de l'élastique en kg comme lest</div>`:ASSIST.has(e.name)?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Mets l'aide de ton élastique en kg (ex. orange ≈ 40, vert ≈ 27) : elle est retirée de ton poids</div>`:bw?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Poids du corps : laisse vide (ou 0), ou mets le lest ajouté</div>`:""}
     ${e.sets.map((s,j)=>`<div class="set ${s.done?"done":""}">
       <span class="n">${j+1}</span>
       <input inputmode="decimal" value="${esc(s.kg)}" placeholder="${l&&l.sets[j]&&num(l.sets[j].kg)?num(l.sets[j].kg):CA?CARDIO[e.name].ref:isMinEx(e.name)?"—":(ASSIST.has(e.name)?"aide":bw||BW_EQ[e.name]||NOKG?"PDC":"0")}"${isMinEx(e.name)?" disabled":""} oninput="setVal(${i},${j},'kg',this.value)">
@@ -2752,7 +2756,7 @@ function limitOf(n){
   if(n.includes("(sec)")) return {kg:150,v:SEC_MAX[n]||600,kgL:"kg",vL:"s"};
   if(isMinEx(n)) return {kg:0,v:300,kgL:"kg",vL:"min"};
   const bw=BODYWEIGHT.has(n)||/lesté/.test(n);
-  return {kg:bw?150:HEAVY[n]||(/haltère|Arnold|Élévations|Curl|Oiseau|Kickback/i.test(n)?100:400),v:REP_MAX[n]||(bw?200:100),kgL:"kg",vL:"reps"};
+  return {kg:bw?150:HEAVY[n]||(/haltère|Arnold|Élévations|Curl|Oiseau|Kickback|élastique/i.test(n)?100:400),v:REP_MAX[n]||(bw?200:100),kgL:"kg",vL:"reps"};
 }
 // remet dans les clous une série (données anciennes, importées ou synchronisées)
 function clampSet(n,x){ const L=limitOf(n); const k=num(x.kg), r=num(x.reps); if(k>L.kg) x.kg=L.kg; if(k<0) x.kg=0; if(r>L.v) x.reps=L.v; if(r<0) x.reps=0; return x; }
