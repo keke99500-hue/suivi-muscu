@@ -981,14 +981,14 @@ body.modal-open .rx *{animation-play-state:paused!important}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261209185909"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261210121627"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
   "Pecs / Épaules / Triceps":["Développé couché","Développé incliné","Développé militaire","Développé haltères assis","Shoulder press","Chest press","Arnold press","Push press","Élévations latérales","Élévations frontales","Oiseau (deltoïde arrière)","Face pull","Pompes","Dips","Extension triceps barre (skull crusher)","Développé serré","Extension nuque (haltère)","Extension nuque (barre)","Extension couchée haltères","Kickback haltère","Extension triceps poulie (corde)","Pushdown barre (poulie)","Extension un bras (poulie)","JM press","Tate press","Pompes triceps (coudes serrés)"],
-  "Dos / Biceps":["Rowing barre","Rowing un bras","Tractions","Tractions prise large","Tirage vertical (prise large)","Tirage vertical (prise serrée)","Tirage vertical (supination)","Tirage vertical unilatéral","Tirage horizontal (poulie)","Tirage bras tendus (poulie)","Soulevé de terre","Pull-over","Curl barre","Curl haltère","Curl marteau","Curl inversé","Curl poignets","Suspension à la barre (sec)","Shrugs"],
+  "Dos / Biceps":["Rowing barre","Rowing un bras","Tractions","Tractions assistées (élastique)","Tractions négatives","Tractions prise large","Tirage vertical (prise large)","Tirage vertical (prise serrée)","Tirage vertical (supination)","Tirage vertical unilatéral","Tirage horizontal (poulie)","Tirage bras tendus (poulie)","Soulevé de terre","Pull-over","Curl barre","Curl haltère","Curl marteau","Curl inversé","Curl poignets","Suspension à la barre (sec)","Shrugs"],
   "Jambes":["Squat","Leg press","Soulevé de terre roumain","Fentes","Hip thrust","Split squat bulgare","Mollets debout","Good morning"],
-  "Street workout":["Tractions serviette","Pompes sur le bout des doigts","Pompes sur les poings","Suspension à un bras (sec)","Suspension serviette (sec)","Suspension false grip (sec)","Suspension sur les doigts (sec)","Tractions australiennes","Tractions supination (chin-up)","Tractions lestées","Muscle-up","Dips sur banc","Dips lestés","Pompes diamant","Pompes militaires","Pompes en suspension","Pompes déclinées","Pompes archer","Pompes claquées","Pike push-up","Handstand (sec)","Handstand push-up","Squat sauté","Pistol squat","Relevés de jambes à la barre","Toes to bar","Dragon flag","L-sit (sec)","Hollow body (sec)","Front lever tuck (sec)","Front lever (sec)","Planche tuck (sec)","Planche (sec)","Mountain climbers"],
+  "Street workout":["Tractions assistées (élastique)","Tractions négatives","Tractions scapulaires","Tractions serviette","Pompes sur le bout des doigts","Pompes sur les poings","Suspension à un bras (sec)","Suspension serviette (sec)","Suspension false grip (sec)","Suspension sur les doigts (sec)","Tractions australiennes","Tractions supination (chin-up)","Tractions lestées","Muscle-up","Dips sur banc","Dips lestés","Pompes diamant","Pompes militaires","Pompes en suspension","Pompes déclinées","Pompes archer","Pompes claquées","Pike push-up","Handstand (sec)","Handstand push-up","Squat sauté","Pistol squat","Relevés de jambes à la barre","Toes to bar","Dragon flag","L-sit (sec)","Hollow body (sec)","Front lever tuck (sec)","Front lever (sec)","Planche tuck (sec)","Planche (sec)","Mountain climbers"],
   "Figures street":["Elbow lever (sec)","V-sit (sec)","Manna (sec)","Back lever tuck (sec)","Back lever (sec)","Front lever straddle (sec)","Planche straddle (sec)","Human flag (sec)","Victorian (sec)","Iron cross (sec)","Pompe un bras","Traction un bras","90° push-up","Muscle-up anneaux","Hefesto"],
   "Abdos":["Gainage (sec)","Planche latérale (sec)","Crunch","Sit-up","Crunch vélo","Russian twist","Crunch à la poulie","Relevés de jambes","Relevés de genoux suspendu","Relevés de jambes à la barre","Toes to bar","Windshield wipers","Ab wheel","Ab wheel debout","Dragon flag","Hollow body (sec)","V-sit (sec)","L-sit (sec)","Mountain climbers"],
   "Cardio":["Course","Marche rapide","Vélo","Rameur","Natation","Elliptique (min)","HIIT (min)","Escaliers / stepper (min)","Shadow boxing (min)","Corde à sauter (min)","Burpees","Jumping jacks","Mountain climbers"]
@@ -996,6 +996,7 @@ const PRESETS = {
 const DIFF=[null,{n:"Facile",c:"#3ddc84"},{n:"Moyen",c:"#f5c542"},{n:"Difficile",c:"#ff8a3d"},{n:"Très dur",c:"#ff3b4e"},{n:"Inhumain",c:"#b05cff"}];
 const BUILTIN = [
   // ---- Street workout ----
+  {id:"s-first",ty:"street",tag:"Street",d:1,name:"Objectif 1ère traction",ex:[["Suspension à la barre (sec)",3],["Tractions scapulaires",3],["Tractions négatives",3],["Tractions assistées (élastique)",3],["Tractions australiennes",3]]},
   {id:"s-1",ty:"street",tag:"Street",d:1,name:"Street Débutant",ex:[["Tractions australiennes",3],["Pompes",3],["Dips sur banc",3],["Fentes",3],["Gainage (sec)",3]]},
   {id:"s-2",ty:"street",tag:"Street",d:2,name:"Street Intermédiaire",ex:[["Tractions",4],["Dips",4],["Pompes diamant",3],["Squat sauté",3],["Relevés de jambes à la barre",3],["Hollow body (sec)",3]]},
   {id:"s-3",ty:"street",tag:"Street",d:3,name:"Street Avancé",ex:[["Tractions",5],["Dips",5],["Pompes archer",4],["Pike push-up",4],["Pistol squat",3],["Toes to bar",3],["L-sit (sec)",3]]},
@@ -1177,6 +1178,7 @@ const XP_DAY_CAP = 500;          // XP max gagnable par jour
 const XP_SET_CAP = 45;           // séries max comptées par séance
 // Coefficient d'effort : plus l'exo est énergivore, plus il rapporte
 const EX_COEF = {
+  "Tractions assistées (élastique)":1.3,"Tractions négatives":1.35,"Tractions scapulaires":.9,
   "Planche latérale (sec)":.8,"Sit-up":.75,"Crunch vélo":.75,"Russian twist":.7,"Relevés de genoux suspendu":1.1,"Windshield wipers":1.6,"Ab wheel debout":1.6,"Crunch à la poulie":.8,
   "Squat":1.6,"Leg press":1.25,"Soulevé de terre":1.6,"Burpees":1.6,"Tractions prise large":1.65,"Elliptique (min)":1.1,"HIIT (min)":1.6,"Escaliers / stepper (min)":1.3,"Shadow boxing (min)":1.2,"Jumping jacks":1,"Mountain climbers":1.3,"Tractions":1.6,"Corde à sauter (min)":1.5,"Split squat bulgare":1.5,
   "Développé couché":1.4,"Développé militaire":1.4,"Rowing barre":1.4,"Fentes":1.4,"Soulevé de terre roumain":1.4,"Hip thrust":1.3,"Dips":1.4,"Good morning":1.3,"Développé incliné":1.4,
@@ -1190,17 +1192,20 @@ function repsEq(name,r){ r=num(r); return name.includes("(sec)")?r/3:name==="Cor
 /* ---- Poids de corps : ajuste reps PDC (réf. 75 kg) ---- */
 const BW_REF=75;
 // part du poids du corps soulevée
-const BW_FRAC={"Tractions serviette":1,"Pompes sur le bout des doigts":.64,"Pompes sur les poings":.64,"Traction un bras":1,"Pompe un bras":.7,"Muscle-up anneaux":1,"90° push-up":.95,"Tractions prise large":1,"Jumping jacks":.3,"Pompes":.64,"Pompes militaires":.66,"Pompes en suspension":.65,"Pompes diamant":.66,"Pompes déclinées":.7,"Pompes claquées":.64,"Pompes archer":.8,"Pompes triceps (coudes serrés)":.65,"Tractions":1,"Tractions supination (chin-up)":1,"Tractions lestées":1,"Muscle-up":1,"Dips":.9,"Dips lestés":.9,"Burpees":.6,"Handstand push-up":.9,"Pike push-up":.7,"Pistol squat":.8,"Tractions australiennes":.55,"Dips sur banc":.5,"Fentes":.5,"Squat sauté":.5};
+const BW_FRAC={"Tractions assistées (élastique)":1,"Tractions négatives":1,"Tractions scapulaires":.3,"Tractions serviette":1,"Pompes sur le bout des doigts":.64,"Pompes sur les poings":.64,"Traction un bras":1,"Pompe un bras":.7,"Muscle-up anneaux":1,"90° push-up":.95,"Tractions prise large":1,"Jumping jacks":.3,"Pompes":.64,"Pompes militaires":.66,"Pompes en suspension":.65,"Pompes diamant":.66,"Pompes déclinées":.7,"Pompes claquées":.64,"Pompes archer":.8,"Pompes triceps (coudes serrés)":.65,"Tractions":1,"Tractions supination (chin-up)":1,"Tractions lestées":1,"Muscle-up":1,"Dips":.9,"Dips lestés":.9,"Burpees":.6,"Handstand push-up":.9,"Pike push-up":.7,"Pistol squat":.8,"Tractions australiennes":.55,"Dips sur banc":.5,"Fentes":.5,"Squat sauté":.5};
 // exos à charge faits SANS charge (kg vide/0) : part du poids du corps retenue
 const BW_EQ={"Squat":.5,"Split squat bulgare":.3,"Hip thrust":.4,"Dips lestés":.9,"Tractions lestées":1,"Mollets debout":.5};
 // charge réelle d'une série PDC (poids de corps × part soulevée + lest)
-function bwLoad(name,lest,t){ return (weightAt(t??Date.now())||BW_REF)*(BW_FRAC[name]||1)+Math.max(0,num(lest)); }
+// tractions à l'élastique : la case « kg » = aide de l'élastique, retirée du poids soulevé
+const ASSIST=new Set(["Tractions assistées (élastique)"]);
+const lestEff=(name,kg)=>ASSIST.has(name)?-Math.max(0,num(kg)):Math.max(0,num(kg));
+function bwLoad(name,lest,t){ const b=(weightAt(t??Date.now())||BW_REF)*(BW_FRAC[name]||1); return Math.max(b*.2,b+lestEff(name,lest)); }
 function weightAt(t){ const w=S.weights; if(!w.length) return null; let best=w[0]; for(const x of w){ if(x.date<=t+864e5) best=x; else break; } return num(best.kg)||null; }
 // facteur de reps équivalentes : (charge réelle / charge à 75 kg)^1.5, borné
 function bwFactor(name,lest,t,k=1.5){ const f=BW_FRAC[name]; if(!f) return 1; const bw=weightAt(t??Date.now())||BW_REF;
-  const load=bw*f+Math.max(0,num(lest)); return Math.max(.75,Math.min(1.7,Math.pow(load/(BW_REF*f),k))); }
+  const load=Math.max(bw*f*.2,bw*f+lestEff(name,lest)); return Math.max(.75,Math.min(1.7,Math.pow(load/(BW_REF*f),k))); }
 function setXP(name,kg,reps,t){ if(isCardio(name)){ const c=CARDIO[name], m=Math.min(90,num(reps)); if(m<=0) return 0; const v=num(kg)||c.ref; return c.coef*(4+m*.8)*Math.max(.6,Math.min(1.6,v/c.ref)); }
-  const r=Math.min(30,repsEq(name,reps)); if(r<=0) return 0; const bf=BW_FRAC[name]?Math.max(.85,Math.min(1.3,bwFactor(name,kg,t,1))):1; return bf*coefOf(name)*(4+r*.6)*(1+Math.min(num(kg),200)/120); }
+  const r=Math.min(30,repsEq(name,reps)); if(r<=0) return 0; const bf=BW_FRAC[name]?Math.max(.85,Math.min(1.3,bwFactor(name,kg,t,1))):1; return bf*coefOf(name)*(4+r*.6)*(ASSIST.has(name)?1:1+Math.min(num(kg),200)/120); }
 function sessionRawXP(s,durMin){
   let n=0, xp=0;
   for(const e of s.exercises) for(const x of e.sets){ if(!x.done) continue; if(++n>XP_SET_CAP) break; xp+=setXP(e.name,x.kg,x.reps,s.date); }
@@ -1450,7 +1455,7 @@ const e1rm = (kg,r) => r<=0?0:(r===1?kg:kg*(1+r/30));
 const vol = s => { let bw=null; const W=()=>bw??(bw=weightAt(s.date)||BW_REF);
   return s.exercises.reduce((a,e)=>{ const n=e.name; if(isCardio(n)||isMinEx(n)||n.includes("(sec)")||n==="Jumping jacks") return a;
     const f=BW_FRAC[n], q=BW_EQ[n];
-    return a+e.sets.filter(x=>x.done).reduce((b,x)=>b+num(x.reps)*(f?W()*f+Math.max(0,num(x.kg)):!num(x.kg)&&q?W()*q:num(x.kg)),0); },0); };
+    return a+e.sets.filter(x=>x.done).reduce((b,x)=>b+num(x.reps)*(f?Math.max(W()*f*.2,W()*f+lestEff(n,x.kg)):!num(x.kg)&&q?W()*q:num(x.kg)),0); },0); };
 const sessKm = s => s.exercises.reduce((a,e)=>isCardio(e.name)?a+e.sets.filter(x=>x.done).reduce((b,x)=>b+cardioKm(x.kg,x.reps),0):a,0);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // chaîne JS sûre à placer dans un attribut onclick="…" (ex. onclick="f(${jsa(nom)})")
@@ -2262,7 +2267,7 @@ const EXM={
   "Hip thrust":{fessiers:1,ischios:.5,quadri:.2},"Split squat bulgare":{quadri:1,fessiers:.9,ischios:.3},"Mollets debout":{mollets:1},"Good morning":{ischios:1,lombaires:.8,fessiers:.6},
   "Gainage (sec)":{abdos:1,obliques:.5,epaules:.2,lombaires:.2},"Crunch":{abdos:1,obliques:.3},"Relevés de jambes":{abdos:1,obliques:.3},"Ab wheel":{abdos:1,obliques:.3,dorsaux:.3,epaules:.2},
   "Corde à sauter (min)":{mollets:1,quadri:.4,epaules:.2,avbras:.2},"Course":{quadri:1,mollets:.8,ischios:.6,fessiers:.6,abdos:.2},"Marche rapide":{quadri:.7,mollets:.7,fessiers:.5,ischios:.4},"Vélo":{quadri:1,fessiers:.6,mollets:.5,ischios:.4},"Rameur":{dorsaux:1,quadri:.8,biceps:.4,ischios:.5,fessiers:.5,epaules:.3,abdos:.3},"Natation":{dorsaux:1,epaules:.9,pecs:.5,triceps:.5,abdos:.4,quadri:.3},"Elliptique (min)":{quadri:.9,fessiers:.6,mollets:.5,epaules:.3,biceps:.2},"HIIT (min)":{quadri:.9,fessiers:.6,abdos:.6,epaules:.4,pecs:.3,mollets:.5},"Escaliers / stepper (min)":{quadri:1,fessiers:.9,mollets:.7,ischios:.4},"Shadow boxing (min)":{epaules:1,abdos:.6,obliques:.6,triceps:.4,mollets:.5},"Jumping jacks":{mollets:1,epaules:.5,quadri:.4,fessiers:.3},"Tractions prise large":{dorsaux:1,biceps:.5,trapezes:.4,avbras:.4,epaules:.2},"Burpees":{quadri:.7,pecs:.5,epaules:.4,triceps:.3,abdos:.4,fessiers:.4},
-  "Tractions australiennes":{dorsaux:1,biceps:.5,trapezes:.4},"Tractions supination (chin-up)":{dorsaux:.9,biceps:.9,avbras:.3},"Tractions lestées":{dorsaux:1,biceps:.6,trapezes:.3,avbras:.4,abdos:.2},
+  "Tractions australiennes":{dorsaux:1,biceps:.5,trapezes:.4},"Tractions assistées (élastique)":{dorsaux:1,biceps:.6,trapezes:.3,avbras:.3},"Tractions négatives":{dorsaux:1,biceps:.7,avbras:.4,trapezes:.3},"Tractions scapulaires":{dorsaux:.7,trapezes:1,avbras:.4},"Tractions supination (chin-up)":{dorsaux:.9,biceps:.9,avbras:.3},"Tractions lestées":{dorsaux:1,biceps:.6,trapezes:.3,avbras:.4,abdos:.2},
   "Muscle-up":{dorsaux:1,triceps:.6,biceps:.5,pecs:.4,epaules:.4,abdos:.3},"Dips sur banc":{triceps:1,epaules:.3,pecs:.3},"Dips lestés":{triceps:1,pecs:.7,epaules:.4},
   "Pompes diamant":{triceps:1,pecs:.7,epaules:.3},"Pompes militaires":{pecs:1,triceps:.8,epaules:.4,abdos:.2},"Pompes en suspension":{pecs:1,triceps:.6,epaules:.6,abdos:.4},"Handstand (sec)":{epaules:1,triceps:.4,trapezes:.4,abdos:.4},"Pompes déclinées":{pecs:1,epaules:.6,triceps:.5},"Pompes archer":{pecs:1,triceps:.5,epaules:.4,abdos:.3},"Pompes claquées":{pecs:1,triceps:.6,epaules:.5},
   "Pike push-up":{epaules:1,triceps:.6,trapezes:.3},"Handstand push-up":{epaules:1,triceps:.7,trapezes:.4,abdos:.2},"Squat sauté":{quadri:1,fessiers:.7,mollets:.5},"Pistol squat":{quadri:1,fessiers:.7,abdos:.3,mollets:.2},
@@ -2610,10 +2615,10 @@ function exBlock(e,i){
       ${i>0?`<button class="del" onclick="moveEx(${i},-1)">↑</button>`:""}
       <button class="del" onclick="confirmBox('Retirer cet exercice ?','rmEx(${i})')">⋯</button></div></div>
     <div class="prev"><span title="Effort">${effortTag(e.name)}</span> ${prev}${cat?` · <span style="color:var(--acc)">${cat.name}</span>`:""}</div>
-    <div class="lbl"><span>#</span><span>${CA?"km/h":isMinEx(e.name)?"":bw||NOKG?"lest kg":"kg"}</span><span>${CA?"durée (min)":u}</span><span></span><span></span></div>${CA?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Vitesse moyenne et durée${e.sets.some(x=>num(x.kg)&&num(x.reps))?` · <b style="color:var(--acc)">${fr1(e.sets.reduce((a,x)=>a+cardioKm(x.kg,x.reps),0))} km</b>`:""}</div>`:""}${bw?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Poids du corps : laisse vide (ou 0), ou mets le lest ajouté</div>`:""}
+    <div class="lbl"><span>#</span><span>${CA?"km/h":isMinEx(e.name)?"":ASSIST.has(e.name)?"aide kg":bw||NOKG?"lest kg":"kg"}</span><span>${CA?"durée (min)":u}</span><span></span><span></span></div>${CA?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Vitesse moyenne et durée${e.sets.some(x=>num(x.kg)&&num(x.reps))?` · <b style="color:var(--acc)">${fr1(e.sets.reduce((a,x)=>a+cardioKm(x.kg,x.reps),0))} km</b>`:""}</div>`:""}${ASSIST.has(e.name)?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Mets l'aide de ton élastique en kg (ex. orange ≈ 40, vert ≈ 27) : elle est retirée de ton poids</div>`:bw?`<div class="small mut" style="text-align:center;margin:-2px 0 4px">Poids du corps : laisse vide (ou 0), ou mets le lest ajouté</div>`:""}
     ${e.sets.map((s,j)=>`<div class="set ${s.done?"done":""}">
       <span class="n">${j+1}</span>
-      <input inputmode="decimal" value="${esc(s.kg)}" placeholder="${l&&l.sets[j]&&num(l.sets[j].kg)?num(l.sets[j].kg):CA?CARDIO[e.name].ref:isMinEx(e.name)?"—":(bw||BW_EQ[e.name]||NOKG?"PDC":"0")}"${isMinEx(e.name)?" disabled":""} oninput="setVal(${i},${j},'kg',this.value)">
+      <input inputmode="decimal" value="${esc(s.kg)}" placeholder="${l&&l.sets[j]&&num(l.sets[j].kg)?num(l.sets[j].kg):CA?CARDIO[e.name].ref:isMinEx(e.name)?"—":(ASSIST.has(e.name)?"aide":bw||BW_EQ[e.name]||NOKG?"PDC":"0")}"${isMinEx(e.name)?" disabled":""} oninput="setVal(${i},${j},'kg',this.value)">
       <input inputmode="${CA?"decimal":"numeric"}" value="${esc(s.reps)}" placeholder="${l&&l.sets[j]?num(l.sets[j].reps):CA?"30":"0"}" oninput="setVal(${i},${j},'reps',this.value)">
       <button class="chk" onclick="toggleSet(${i},${j})">✓</button>
       <button class="del" onclick="rmSet(${i},${j})">×</button>
@@ -2788,8 +2793,8 @@ const DEFIS=[
   {id:"murail",ex:"Muscle-up",rem:v=>`Encore ${v} muscle-up${v>1?"s":""} d'affilée`,tag:"Passer au-dessus de la barre. Encore. Et encore.",n:()=>"Passe-muraille",d:()=>"Enchaîne des muscle-ups stricts dans une seule série.",h:330,g:"muscleup",v:()=>maxVal("Muscle-up"),lv:[5,10,20],u:v=>`${fr(v)} muscle-up${v>1?"s":""}`},
   {id:"grip",ex:"Suspension à la barre (sec)",rem:v=>`Encore ${fr(v)} s suspendu`,tag:"Tes mains lâchent avant ta tête. Pas aujourd'hui.",n:()=>"Mains de fer",d:()=>"Reste suspendu à la barre, bras tendus, le plus longtemps possible.",h:95,g:"grip",v:()=>maxVal("Suspension à la barre (sec)"),lv:[90,150,240],u:v=>`${fr(v)} s`},
   {id:"pistol",ex:"Pistol squat",rem:v=>`Encore ${v} pistol${v>1?"s":""} d'affilée`,tag:"Une jambe. Pas de rampe. Pas de pitié.",n:()=>"Pistolero",d:()=>"Enchaîne des pistol squats sur une jambe, sans appui.",h:60,g:"pistol",v:()=>maxVal("Pistol squat"),lv:[10,20,30],u:v=>`${fr(v)} pistols`},
-  {id:"heure",ex:"Tractions",rem:v=>`Encore ${fr(v)} tractions en moins d'une heure`,tag:"Soixante minutes. Une barre. Pas d'excuse.",n:()=>"L'Heure de la barre",d:()=>"Cumule un maximum de tractions dans une seule séance d'une heure maximum (toutes les variantes de tractions, hors australiennes).",h:190,g:"hourglass",
-    v:()=>Math.max(0,...S.sessions.filter(s=>num(s.duration)>0&&num(s.duration)<=60).map(s=>s.exercises.reduce((a,e)=>a+(/^Traction/i.test(e.name)&&!/australienne/i.test(e.name)?e.sets.filter(x=>x.done!==false).reduce((b,x)=>b+num(x.reps),0):0),0))),lv:[200,300,500],u:v=>`${fr(v)} tractions`},
+  {id:"heure",ex:"Tractions",rem:v=>`Encore ${fr(v)} tractions en moins d'une heure`,tag:"Soixante minutes. Une barre. Pas d'excuse.",n:()=>"L'Heure de la barre",d:()=>"Cumule un maximum de tractions dans une seule séance d'une heure maximum (toutes les variantes de tractions, hors australiennes, assistées et scapulaires).",h:190,g:"hourglass",
+    v:()=>Math.max(0,...S.sessions.filter(s=>num(s.duration)>0&&num(s.duration)<=60).map(s=>s.exercises.reduce((a,e)=>a+(/^Traction/i.test(e.name)&&!/australienne|assistée|scapulaire/i.test(e.name)?e.sets.filter(x=>x.done!==false).reduce((b,x)=>b+num(x.reps),0):0),0))),lv:[200,300,500],u:v=>`${fr(v)} tractions`},
   {id:"spartiate",ex:null,rem:v=>`Encore ${fr(v)} reps en une séance`,tag:"Ce soir, on dîne en enfer.",n:()=>"Volume spartiate",d:()=>"Accumule un nombre monstrueux de répétitions en une seule séance.",h:355,g:"spear",v:()=>Math.max(0,...S.sessions.map(s=>s.exercises.reduce((a,e)=>a+(unitFor(e.name)==="reps"&&!/Jumping jacks|Mountain climbers/.test(e.name)?e.sets.reduce((b,x)=>b+num(x.reps),0):0),0))),lv:[300,600,1000],u:v=>`${fr(v)} reps`},
   {id:"machine",ex:null,rem:v=>`Encore ${v} séance${v>1?"s":""}`,tag:"Personne ne devient une machine en une séance.",n:()=>"Machine de guerre",d:()=>"Termine un nombre colossal de séances.",h:210,g:"gear",v:()=>S.sessions.filter(realSession).length,lv:[100,300,600],u:v=>`${fr(v)} séances`},
   {id:"aube",secret:1,ex:null,rem:v=>`Encore ${v} séance${v>1?"s":""} avant 7 h`,tag:"Le monde dort. Toi, tu construis.",n:()=>"Enfant de l'aube",d:()=>"Commence des séances avant 7 h du matin.",h:28,g:"sun",v:()=>S.sessions.filter(s=>realSession(s)&&new Date(s.date).getHours()>=4&&new Date(s.date).getHours()<7).length,lv:[5,25,100],u:v=>`${fr(v)} séances`},
@@ -2863,7 +2868,7 @@ function relic(D,l,size,opts={}){
 // donc personne ne peut porter le groupe seul ; il faut que plusieurs membres participent.
 const COOP=[
   {k:"p",n:"Mur de pompes",u:"pompes",per:200,ex:"Pompes",f:n=>/^Pomp/.test(n)},
-  {k:"t",n:"Forêt de tractions",u:"tractions",per:80,ex:"Tractions",f:n=>/^Traction|Muscle-up|chin-up/.test(n)},
+  {k:"t",n:"Forêt de tractions",u:"tractions",per:80,ex:"Tractions",f:n=>/^Traction|Muscle-up|chin-up/.test(n)&&!/scapulaire/.test(n)},
   {k:"k",n:"Course de relais",u:"km",per:15,ex:"Course",km:1,cardio:1},
   {k:"s",n:"Armée de squats",u:"squats et fentes",per:250,ex:"Squat",f:n=>/Squat|Fentes|Pistol/.test(n)},
   {k:"m",n:"Minutes de feu",u:"min de cardio",per:90,ex:"Corde à sauter (min)",min:1,cardio:1},
@@ -2918,7 +2923,7 @@ const WEEKLY=[
   {n:"500 pompes",d:"Cumule 500 pompes cette semaine, en autant de séries que tu veux.",ex:"Pompes",h:5,t:500,v:w=>sumReps(w,n=>/^Pomp/.test(n)),u:v=>`${fr(v)} pompes`},
   {n:"Le 20 km",d:"Cours 20 km au total cette semaine.",ex:"Course",h:185,t:20,v:w=>Math.round(w.reduce((a,s)=>a+sessKm(s),0)*10)/10,u:v=>`${fr1(v)} km`},
   {n:"Semaine pleine",d:"Termine 4 séances cette semaine.",ex:null,h:240,t:4,v:w=>w.length,u:v=>`${v} séance${v>1?"s":""}`},
-  {n:"200 tractions",d:"Cumule 200 tractions, toutes variantes confondues.",ex:"Tractions",h:20,t:200,v:w=>sumReps(w,n=>/^Traction|Muscle-up|chin-up/.test(n)),u:v=>`${fr(v)} tractions`},
+  {n:"200 tractions",d:"Cumule 200 tractions, toutes variantes confondues.",ex:"Tractions",h:20,t:200,v:w=>sumReps(w,n=>/^Traction|Muscle-up|chin-up/.test(n)&&!/scapulaire/.test(n)),u:v=>`${fr(v)} tractions`},
   {n:"Gainage d'acier",d:"Cumule 15 minutes de gainage (toutes figures en secondes).",ex:"Gainage (sec)",h:200,t:900,v:w=>sumReps(w,n=>n.includes("(sec)")),u:v=>`${fr(Math.round(v/60))} min`},
   {n:"Les 300",d:"Cumule 300 squats et fentes, à vide ou chargés.",ex:"Squat",h:355,t:300,v:w=>sumReps(w,n=>/Squat|Fentes|Pistol/.test(n)),u:v=>`${fr(v)} reps`},
   {n:"Tonnage lourd",d:"Soulève 15 tonnes au total cette semaine (poids du corps compris).",ex:null,h:30,t:15000,v:w=>Math.round(w.reduce((a,s)=>a+vol(s),0)),u:v=>`${fr1(v/1000)} t`},
