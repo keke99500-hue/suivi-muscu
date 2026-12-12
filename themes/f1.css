@@ -1,0 +1,105 @@
+/* Thème F1 : livrée rouge et carbone, course de nuit. Chargé seulement quand le thème est actif. */
+body.th-f1{--bg:#08090c;--card:rgba(16,17,21,.92);--card2:rgba(22,23,28,.95);--line:rgba(255,255,255,.1);--txt:#f2f2f2;--mut:#9a9ea8;--acc:#e8101b;--acc-soft:rgba(232,16,27,.14);--acc-line:rgba(232,16,27,.5);--acc-ink:#ffffff;--f1c:repeating-linear-gradient(45deg,#121317 0 3px,#17181d 3px 6px);background:#08090c;padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+body.th-f1 #bgLayer{display:none}
+.th-f1 h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:1px;color:#fff}
+.th-f1 header h1{font-size:34px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.th-f1 header .grow{min-width:0}
+.th-f1 h2{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-style:italic;font-size:17px;letter-spacing:1.5px;text-transform:uppercase;color:#f2f2f2;justify-content:flex-start}
+.th-f1 h2::before{content:"";flex:none;width:14px;height:12px;margin-right:9px;background:#e8101b;transform:skewX(-20deg)}
+.th-f1 h2>a,.th-f1 h2>span:last-child{margin-left:auto}
+.th-f1 .big,.th-f1 .stat b,.th-f1 .rkh-n,.th-f1 .rk-name,.th-f1 .gauge .tn{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-style:italic;letter-spacing:.5px}
+.th-f1 .stat b,.th-f1 .big{color:#fff}
+/* cartes : fibre de carbone, liseré rouge à gauche */
+.th-f1 .card,.th-f1 .rkh,.th-f1 .defi-card,.th-f1 .wk-card,.th-f1 .coop,.th-f1 .rkn,.th-f1 .rc-tile,.th-f1 .lb-row.me{border:1px solid rgba(255,255,255,.08);border-radius:6px;box-shadow:0 8px 22px rgba(0,0,0,.4);
+  background:linear-gradient(90deg,#e8101b 0 3px,transparent 3px),linear-gradient(180deg,rgba(255,255,255,.05),transparent 40%),var(--f1c)!important}
+.th-f1 .card,.th-f1 .ex,.th-f1 .stat,.th-f1 .rk-card,.th-f1 .qa button,.th-f1 nav,.th-f1 .seg,.th-f1 .chip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.th-f1 .stat,.th-f1 .macro{border-radius:4px;border-color:rgba(255,255,255,.08);background:rgba(10,10,13,.7)}
+.th-f1 .btn:not(.sec):not(.danger){background:#e8101b;color:#fff;border-radius:4px;font-family:"Barlow Condensed",sans-serif;font-size:18px;font-weight:700;font-style:italic;letter-spacing:1px;text-transform:uppercase;box-shadow:0 4px 14px rgba(232,16,27,.35)}
+.th-f1 .btn.sec{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.18);color:#f2f2f2;border-radius:4px}
+.th-f1 .btn.danger{border-radius:4px}
+.th-f1 .chip{border-radius:4px;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+.th-f1 .chip.on,.th-f1 .seg button.on{background:#e8101b;color:#fff;border-radius:4px}
+.th-f1 .seg{border-radius:6px;background:rgba(10,10,13,.8);border-color:rgba(255,255,255,.1)}
+.th-f1 input,.th-f1 select,.th-f1 textarea{border-radius:4px!important;background:rgba(8,8,10,.8)!important;border-color:rgba(255,255,255,.14)!important}
+.th-f1 input:focus,.th-f1 select:focus{box-shadow:0 0 0 1px #e8101b}
+.th-f1 .bar,.th-f1 .xpbar{border-radius:2px!important;background:rgba(255,255,255,.08)!important}
+.th-f1 .bar i,.th-f1 .xpbar i{border-radius:2px!important;background:linear-gradient(90deg,#9a0a12,#e8101b)!important}
+.th-f1 nav{background:rgba(6,6,8,.97);border-top:1px solid rgba(255,255,255,.08)}
+.th-f1 nav button{font-family:"Barlow Condensed",sans-serif;font-style:italic;text-transform:uppercase;letter-spacing:.5px}
+.th-f1 nav button.on{color:#fff}
+.th-f1 nav button.on::before{content:"";position:absolute;left:24%;right:24%;top:-1px;height:3px;background:#e8101b;transform:skewX(-20deg)}
+.th-f1 .qa button{border-radius:6px;border-color:rgba(255,255,255,.1)}
+.th-f1 .qa button.main{background:linear-gradient(135deg,#e8101b,#8a060e)!important;border-color:#ff4a52;color:#fff!important}
+.th-f1 .qa button.main *{color:#fff!important;opacity:1}
+.th-f1 .qa button.main small,.th-f1 .qa button.main span{color:rgba(255,255,255,.85)!important}
+.th-f1 .sheet{background:linear-gradient(180deg,#16171c,#0a0a0d)!important;border-top:3px solid #e8101b}
+.th-f1 .toast{background:#0e0f12;border:1px solid rgba(255,255,255,.12);border-left:4px solid #e8101b;border-radius:4px;color:#f2f2f2;font-weight:600}
+.th-f1 .toast::before{content:attr(data-p) " ";color:#e8101b;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-style:italic;text-transform:uppercase}
+/* minuteur de repos : arrêt aux stands */
+.th-f1 .timer{background:linear-gradient(90deg,rgba(232,16,27,.4) var(--tp,100%),rgba(10,10,13,.97) var(--tp,100%))!important;color:#fff;border:1px solid #e8101b;border-radius:4px;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-style:italic;letter-spacing:1px;white-space:nowrap}
+.th-f1 .timer button{border-radius:4px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);color:#fff}
+/* record : meilleur tour en violet */
+.th-f1 .rc-skill{border-radius:6px;border:1px solid #b04dff;background:linear-gradient(90deg,#b04dff 0 4px,transparent 4px),var(--f1c);box-shadow:0 0 30px rgba(176,77,255,.35)}
+.th-f1 .rc-skill::before,.th-f1 .rc-skill::after{background:linear-gradient(90deg,transparent,#b04dff,transparent)}
+.th-f1 .rc-skill .k{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-style:italic;letter-spacing:3px;text-transform:uppercase;color:#d9a8ff}
+.th-f1 .rc-skill .t{font-family:"Barlow Condensed",sans-serif;font-size:30px;font-weight:800;font-style:italic;text-transform:uppercase;background:none;-webkit-background-clip:initial;background-clip:initial;color:#b04dff}
+.th-f1 .rc-skill .v{color:#f2f2f2}.th-f1 .rc-skill .l{color:#d9a8ff}
+/* ingénieur : bouton radio, bulle, consultation, rapports */
+.th-f1 #rpOrb{border-radius:50%;background:#0c0d10;border:0;box-shadow:0 4px 16px rgba(0,0,0,.5);width:58px;height:58px}
+.th-f1 #rpOrb .rp-sig,.th-f1 #rpOrb .rp-core{display:none}
+.th-f1 #rpOrb::after{display:none}
+.th-f1 #rpBubble{border-radius:6px;background:#0e0f12;border:1px solid rgba(255,255,255,.12);border-left:4px solid #e8101b;color:#f2f2f2;font-size:14px;font-weight:500}
+.th-f1 #rpBubble b{font-family:"Barlow Condensed",sans-serif;font-style:italic;color:#e8101b;letter-spacing:2px;font-size:12px}
+.th-f1 .rp-con h3{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:2px;font-size:30px;background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff}
+.th-f1 .rp-con .f1-av{position:relative;width:150px;height:150px;margin:0 auto 6px}
+.th-f1 .rp-ans{border-radius:6px;background:rgba(10,10,13,.9);border:1px solid rgba(255,255,255,.1);border-left:4px solid #e8101b;color:#f2f2f2;font-size:15px}
+.th-f1 .rp-ans .p{color:#e8101b;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-style:italic;letter-spacing:1px}
+.th-f1 .rp-think{color:#f2f2f2}.th-f1 .rp-think i{background:#e8101b}
+.th-f1 .rp-rep{border-radius:6px;background:rgba(10,10,13,.85);border:1px solid rgba(255,255,255,.1);border-left:4px solid #e8101b;box-shadow:none}
+.th-f1 .rp-rep-t{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-style:italic;color:#e8101b;letter-spacing:2px;text-transform:uppercase}
+.th-f1 .rp-rep-l{font-size:14.5px;color:#f2f2f2}.th-f1 .rp-rep-l i{color:#e8101b;font-style:normal}
+.th-f1 .rp-rep-f{border-top-color:rgba(255,255,255,.12);color:#cfd2d8;font-style:normal}
+.th-f1 .rp-rep-h .f1-av{position:relative;flex:none;width:70px;height:70px}
+.th-f1 .rp-rep-h .k{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-style:italic;color:#e8101b;letter-spacing:2px;text-transform:uppercase}
+.th-f1 .rp-rep-h h3{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:1px;background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff}
+.th-f1 .annonce{border-radius:6px;border-color:rgba(255,255,255,.14);background:#0e0f12f0;color:#f2f2f2;font-size:15px}
+.th-f1 .annonce::before{background:#e8101b}
+/* décor : circuit de nuit */
+#rcWorld.f1{background:linear-gradient(180deg,#05060a 0%,#0b0d16 45%,#1a0a10 66%,#08090c 100%)}
+.f1-sky{position:absolute;inset:0;background:radial-gradient(60% 30% at 50% 66%,rgba(232,16,27,.16),transparent 70%)}
+.f1-flood{position:absolute;top:8%;width:60vw;height:60vw;max-width:420px;max-height:420px;margin-left:-30vw;border-radius:50%;background:radial-gradient(circle,rgba(255,244,220,.2),rgba(255,244,220,.05) 40%,transparent 70%);will-change:opacity;animation:f1fl 6s ease-in-out infinite alternate}
+.f1-flood.a{left:12%}.f1-flood.b{left:62%;animation-delay:-2s}.f1-flood.c{left:92%;animation-delay:-4s}
+@keyframes f1fl{0%{opacity:.7}100%{opacity:1}}
+.f1-scene{position:absolute;left:0;right:0;bottom:0;height:58%}
+.f1-scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.f1-car{position:absolute;left:0;width:100%;height:4px;pointer-events:none}
+.f1-car.a{bottom:24%}.f1-car.b{bottom:17%}.f1-car.c{bottom:20.5%}
+.f1-car i{position:absolute;left:0;top:0;width:120px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,40,50,.15) 30%,#ff2a33 92%,#fff);box-shadow:0 0 10px rgba(255,40,50,.6);transform:translateX(-140px);will-change:transform;animation:f1car 5.5s cubic-bezier(.5,0,.6,1) infinite}
+.f1-car.b i{background:linear-gradient(90deg,transparent,rgba(255,255,255,.12) 30%,#f2f2f2 92%,#fff);box-shadow:0 0 10px rgba(255,255,255,.5);animation-duration:7s;animation-delay:-3s}
+.f1-car.c i{animation-duration:9s;animation-delay:-6s}
+@keyframes f1car{0%{transform:translateX(-140px)}55%,100%{transform:translateX(110vw)}}
+.f1-vig{position:absolute;inset:0;background:radial-gradient(130% 90% at 50% 40%,transparent 50%,rgba(0,0,0,.7))}
+body.modal-open #rcWorld.f1 *{animation-play-state:paused!important}
+/* transition de page et éclat au toucher */
+.f1-trans{position:fixed;inset:0;z-index:55;pointer-events:none;background:linear-gradient(100deg,transparent 0 40%,rgba(232,16,27,.35) 40% 46%,rgba(255,255,255,.18) 46% 48%,transparent 48%);will-change:transform,opacity;animation:f1tr .4s ease-out forwards}
+@keyframes f1tr{0%{transform:translateX(-60%);opacity:1}100%{transform:translateX(60%);opacity:0}}
+.f1-burst{position:fixed;width:56px;height:56px;margin:-28px 0 0 -28px;z-index:70;pointer-events:none;border-radius:50%;border:3px solid #e8101b;will-change:transform,opacity;animation:f1b .45s ease-out forwards}
+.f1-burst::before{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px dashed rgba(255,255,255,.6)}
+.f1-burst.big{width:220px;height:220px;margin:-110px 0 0 -110px;animation-duration:.8s}
+@keyframes f1b{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.4);opacity:0}}
+/* apparition : feux de départ */
+.f1-intro{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(80% 50% at 50% 30%,#1a0508,#050507);transition:opacity .35s;overflow:hidden}
+.f1-intro.out{opacity:0}
+.f1-gantry{display:flex;gap:10px;padding:10px 12px;background:#111216;border-radius:6px;border-top:6px solid #1c1d22;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.f1-pod{display:flex;flex-direction:column;gap:8px;padding:8px;background:#060607;border-radius:6px}
+.f1-pod i{position:relative;display:block;width:min(10vw,44px);height:min(10vw,44px);border-radius:50%;background:#2a0608}
+.f1-pod i::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffb3b6,#ff1a24 45%,#9a0008);box-shadow:0 0 18px #ff1a24;opacity:0;will-change:opacity;animation:f1lt calc(2.7s - var(--k) * .5s) linear calc(.3s + var(--k) * .5s) forwards}
+@keyframes f1lt{0%,99%{opacity:1}100%{opacity:0}}
+.f1-go{font-family:"Barlow Condensed",sans-serif;font-size:44px;font-weight:800;font-style:italic;letter-spacing:2px;text-transform:uppercase;color:#fff;opacity:0;will-change:transform,opacity;animation:f1go .5s 3.05s ease-out both}
+@keyframes f1go{0%{opacity:0;transform:scale(1.4)}100%{opacity:1;transform:scale(1)}}
+.f1-intro-t{position:relative;text-align:center;padding:0 26px;max-width:420px;animation:inUp .6s 3.4s both}
+.f1-intro-t .f1-av{position:relative;width:96px;height:96px;margin:0 auto 10px}
+.f1-intro-t>b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:32px;font-weight:800;font-style:italic;letter-spacing:6px;color:#e8101b}
+.f1-intro-t>span{display:block;font-size:12px;letter-spacing:2px;color:#9a9ea8;text-transform:uppercase}
+.f1-intro-t>p{font-size:16px;color:#f2f2f2;margin:12px 0 0}
+.reduce .f1-car,.reduce .f1-trans,.reduce .f1-intro{display:none}.reduce .f1-flood,.reduce .f1-led,.reduce .f1-wv>i{animation:none}

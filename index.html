@@ -899,6 +899,21 @@ body.rb-hyper #rpBubble{border-color:#ffb347;box-shadow:0 0 24px rgba(255,140,30
 .rc-tile.ts b{font-family:"Bebas Neue",sans-serif;font-weight:400;letter-spacing:2px;font-size:24px;color:#fff;text-shadow:0 0 12px #ff6a10}
 .rc-tile.ts .ts-av{inset:auto auto auto 12px;top:50%;width:72px;height:72px;margin-top:-36px}
 .rc-tile.ts.on{box-shadow:0 0 22px rgba(255,120,30,.45)}
+/* thème F1 : avatar radio et tuile (le reste est dans themes/f1.css) */
+.f1-av{position:absolute;inset:0}.f1-av svg{width:100%;height:100%;display:block}
+.f1-wv{position:absolute;left:38%;right:38%;top:40%;height:16%;display:flex;align-items:center;justify-content:space-between}
+.f1-wv>i{display:block;width:12%;height:100%;background:#fff;border-radius:2px;transform:scaleY(.3);will-change:transform}
+.f1-wv>i:nth-child(2),.f1-wv>i:nth-child(4){transform:scaleY(.6)}.f1-wv>i:nth-child(3){transform:scaleY(.9)}
+#rpOrb.talk .f1-wv>i,.f1-av.big .f1-wv>i{animation:f1wv .5s ease-in-out infinite alternate}
+.f1-wv>i:nth-child(2){animation-delay:-.15s!important}.f1-wv>i:nth-child(3){animation-delay:-.3s!important}.f1-wv>i:nth-child(4){animation-delay:-.1s!important}.f1-wv>i:nth-child(5){animation-delay:-.4s!important}
+@keyframes f1wv{0%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
+.f1-led{position:absolute;left:50%;top:13%;width:7%;height:7%;margin-left:-3.5%;border-radius:50%;background:#ff2a33;box-shadow:0 0 6px #ff2a33;will-change:opacity;animation:f1led 1.6s steps(2) infinite}
+@keyframes f1led{50%{opacity:.25}}
+.rc-tile.f1>b{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-style:italic;color:#fff;letter-spacing:2px;text-transform:uppercase}
+.rc-tile.f1{background:linear-gradient(90deg,#e8101b 0 4px,transparent 4px),repeating-linear-gradient(45deg,#121317 0 3px,#17181d 3px 6px);border-color:rgba(255,255,255,.14)}
+.rc-tile.f1 .f1-av{inset:auto auto auto 12px;top:50%;width:72px;height:72px;margin-top:-36px}
+.rc-tile.f1 span{color:#cfd2d8}.rc-tile.f1 .rc-cap{color:#ff6a70}.rc-tile.f1.on{border-color:#e8101b;box-shadow:0 0 20px rgba(232,16,27,.35)}
+.reduce .f1-led,.reduce .f1-wv>i{animation:none}
 .reduce .rb-cloud,.reduce .ts-fl,.reduce .rb-trans,.reduce .rb-intro{animation:none!important}.reduce .rb-intro{display:none}
 .cflip{position:relative;display:inline-block;flex:none;vertical-align:middle;transform-style:preserve-3d;will-change:transform;animation:cflip 7s cubic-bezier(.45,0,.25,1) infinite}
 .cf-f,.cf-b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -968,7 +983,7 @@ body.modal-open .rx *{animation-play-state:paused!important}
 </style>
 <script>/* thèmes : CSS (et vues) chargés avant le premier rendu, seulement pour le thème actif */
 (function(){ var m=null; try{ m=(localStorage.getItem("muscu")||"").match(/"special":"(\w+)"/); }catch(e){}
-  var t={raph:"raph",reinc:"raph",johnny:"cyber",tsuna:"tsuna"}[m&&m[1]], js={raph:"raphael",cyber:"johnny",tsuna:"tsuna"}[t]; if(!t) return;
+  var t={raph:"raph",reinc:"raph",johnny:"cyber",tsuna:"tsuna",f1:"f1"}[m&&m[1]], js={raph:"raphael",cyber:"johnny",tsuna:"tsuna",f1:"f1"}[t]; if(!t) return;
   document.write('<link rel="stylesheet" id="thcss-'+t+'" href="themes/'+t+'.css"><script id="thjs-'+js+'" src="themes/'+js+'.js"><\/script>');
 })();</script>
 </head>
@@ -981,7 +996,7 @@ body.modal-open .rx *{animation-play-state:paused!important}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261209185909"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261212204314"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -1119,6 +1134,7 @@ const QUICK_THEMES={
   clair:{l:"Clair",d:"Mode jour",s:{accent:"#3d7bff",bg:"clair",bgType:"grad",bgGrad:"accent",cardStyle:"solid",font:"inter",hfont:"inter",radius:"round"},pv:"linear-gradient(135deg,#ffffff,#d6e2fa)",dark:true},
   tsuna:{l:"Tsuna",d:"Reborn : Tsuna, ton coach",special:1,s:{accent:"#ff8a1f",bg:"nuit",bgType:"solid",cardStyle:"solid",font:"barlow",hfont:"bebas",radius:"normal",special:"tsuna",rankTheme:"reborn",anim:"full"},pv:"linear-gradient(180deg,#2a1446,#d0602a 70%,#0b0610)"},
   johnny:{l:"Johnny",d:"Cyberpunk : Johnny dans ta tête",special:1,s:{accent:"#36c8ff",bg:"nuit",bgType:"solid",cardStyle:"solid",font:"rajdhani",hfont:"rajdhani",radius:"sharp",special:"johnny",rankTheme:"cyber",anim:"full"},pv:"linear-gradient(160deg,#061a3a,#4a0814 60%,#05060a)"},
+  f1:{l:"Grand Prix",d:"Course de nuit : ton ingénieur à la radio",special:1,s:{accent:"#e8101b",bg:"nuit",bgType:"solid",cardStyle:"solid",font:"barlow",hfont:"barlowc",radius:"normal",special:"f1",rankTheme:"f1",anim:"full"},pv:"linear-gradient(160deg,#1a1b20,#5a0610 60%,#08090c)"},
   raphael:{l:"Raphaël",d:"Variante Réincarnation : Raphaël analyse tout",special:1,s:{accent:"#ffcf6a",bg:"nuit",bgType:"solid",cardStyle:"solid",font:"barlow",hfont:"cinzel",radius:"normal",special:"raph",rankTheme:"reinc",anim:"full"},pv:"radial-gradient(circle at 50% 40%,#e0a030,#0b4a54 45%,#01070b)"},
   tensei:{l:"Réincarnation",d:"Refonte complète, animations max",special:1,s:{accent:"#4fe3ff",bg:"nuit",bgType:"solid",cardStyle:"solid",font:"barlow",hfont:"cinzel",radius:"normal",special:"reinc",rankTheme:"reinc",anim:"full"},pv:"radial-gradient(circle at 50% 40%,#1a6a8a,#04122a 60%,#01040c)"},
   rose:{l:"Néon rose",d:"Rose et violet",s:{accent:"#ff3d8b",bg:"nuit",bgType:"grad",bgGrad:"rose",cardStyle:"glass",font:"outfit",hfont:"outfit",radius:"round"},pv:"linear-gradient(135deg,#4a0a2e,#1a0f3a)"}
@@ -1483,14 +1499,14 @@ function applyTheme(){
   r.setProperty("--font",`"${F[0]}"`); r.setProperty("--hfont",`"${HF[0]}"`); loadFont(F[0]); loadFont(HF[0]);
   const bc=document.body.classList;
   bc.toggle("light",!!b.light); bc.toggle("cs-glass",st.cardStyle==="glass"); bc.toggle("cs-outline",st.cardStyle==="outline");
-  bc.toggle("compact",st.density==="compact"); bc.toggle("bg-moving",(st.bgType||"solid")==="anim"); bc.toggle("nolabels",st.navLabels===false); bc.toggle("reduce",st.anim==="reduced"); const rcOn=st.special==="reinc"||st.special==="raph"; bc.toggle("th-reinc",rcOn); bc.toggle("th-raph",st.special==="raph"); themeFiles(st.special); if(st.special==="raph") loadFont("Outfit"); bc.toggle("th-cp",st.special==="johnny"); bc.toggle("th-rb",st.special==="tsuna"); if(st.special!=="tsuna") bc.remove("rb-hyper"); const pkOn=st.special==="johnny"||st.special==="tsuna"; rcWorld(rcOn||pkOn); rpUI(st.special==="raph"||pkOn); tsSync();
+  bc.toggle("compact",st.density==="compact"); bc.toggle("bg-moving",(st.bgType||"solid")==="anim"); bc.toggle("nolabels",st.navLabels===false); bc.toggle("reduce",st.anim==="reduced"); const rcOn=st.special==="reinc"||st.special==="raph"; bc.toggle("th-reinc",rcOn); bc.toggle("th-raph",st.special==="raph"); themeFiles(st.special); if(st.special==="raph") loadFont("Outfit"); bc.toggle("th-cp",st.special==="johnny"); bc.toggle("th-rb",st.special==="tsuna"); bc.toggle("th-f1",st.special==="f1"); if(st.special!=="tsuna") bc.remove("rb-hyper"); const pkOn=st.special==="johnny"||st.special==="tsuna"||st.special==="f1"; rcWorld(rcOn||pkOn); rpUI(st.special==="raph"||pkOn); tsSync();
   const tc=$("#themeColor"); if(tc) tc.content=b.bg;
   renderBg();
 }
 // fichiers propres à un thème (dossier themes/) : chargés à la demande, une seule fois
-function themeFiles(sp){ const t={raph:"raph",reinc:"raph",johnny:"cyber",tsuna:"tsuna"}[sp]; if(!t) return;
+function themeFiles(sp){ const t={raph:"raph",reinc:"raph",johnny:"cyber",tsuna:"tsuna",f1:"f1"}[sp]; if(!t) return;
   if(!document.getElementById("thcss-"+t)){ const l=document.createElement("link"); l.rel="stylesheet"; l.id="thcss-"+t; l.href="themes/"+t+".css?v="+BUILD; document.head.appendChild(l); }
-  const js={raph:"raphael",cyber:"johnny",tsuna:"tsuna"}[t];
+  const js={raph:"raphael",cyber:"johnny",tsuna:"tsuna",f1:"f1"}[t];
   if(!document.getElementById("thjs-"+js)){ const j=document.createElement("script"); j.id="thjs-"+js; j.src="themes/"+js+".js?v="+BUILD; document.head.appendChild(j); } }
 const loadedFonts=new Set(["Inter"]);
 function loadFont(name){ if(loadedFonts.has(name)) return; loadedFonts.add(name); const l=document.createElement("link"); l.rel="stylesheet"; l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(name).replace(/%20/g,"+")}:wght@400;500;600;700;800;900&display=swap`; document.head.appendChild(l); }
@@ -1746,6 +1762,9 @@ const RANK_THEMES={
   cyber:{l:"Cyberpunk",d:"De gonk à Silverhand",tiers:[
     {n:"Gonk",c:"#8a97a6",c2:"#252a33"},{n:"Punk",c:"#39ff88",c2:"#0a4a24"},{n:"Mercenaire",c:"#00f0ff",c2:"#04424a"},{n:"Solo",c:"#3d7bff",c2:"#0a1f66"},
     {n:"Netrunner",c:"#b84dff",c2:"#2c0a5a"},{n:"Edgerunner",c:"#ff003c",c2:"#4a0010"},{n:"Légende",c:"#fcee0a",c2:"#5a5200"},{n:"Silverhand",c:"#e8f0ff",c2:"#ff003c",ultime:true,fixed:true}]},
+  f1:{l:"Écuries",d:"De Kick Saber aux Blue Bulls",tiers:[
+    {n:"Kick Saber",c:"#52e252",c2:"#0b3a12"},{n:"Hoss",c:"#d9dde3",c2:"#3a3d44"},{n:"Willems",c:"#3d7bff",c2:"#0a1f5a"},{n:"Aston Marteau",c:"#19b48a",c2:"#04382a"},
+    {n:"Papaya",c:"#ff8a1f",c2:"#5a2600"},{n:"Merco",c:"#3fe0d0",c2:"#15302e"},{n:"Ferraro",c:"#ff2a2a",c2:"#5a0006"},{n:"Blue Bulls",c:"#2f5bff",c2:"#ffcf3a",ultime:true,fixed:true}]},
   reinc:{l:"Réincarnation",d:"Du rang F à Raphaël",tiers:[
     {n:"Rang F",lore:"Un monstre faible parmi tant d'autres. Tout commence ici.",c:"#9fb3a8",c2:"#1e2a24"},{n:"Rang D",lore:"On commence à te remarquer. Rien d'inquiétant… pour l'instant.",c:"#5fd88a",c2:"#0b3a1e"},{n:"Rang B",lore:"Une menace sérieuse pour un aventurier isolé.",c:"#3fd4d4",c2:"#063a3a"},{n:"Rang A",lore:"Il faut une équipe entière pour te tenir tête.",c:"#5b9dff",c2:"#0d2160"},
     {n:"Spécial A",lore:"Au-delà des catégories normales. Peu osent t'affronter.",c:"#b06bff",c2:"#2c0b5c"},{n:"Désastre",lore:"Une région entière se prépare quand tu approches.",c:"#ff7a2e",c2:"#4a1600"},{n:"Grand Sage",lore:"Plus rien ne t'échappe : tu analyses, tu optimises, tu progresses.",c:"#4fe3ff",c2:"#03283a"},{n:"Raphaël",lore:"La sagesse absolue. Chaque série est calculée, chaque rep est parfaite.",c:"#ffcf5a",c2:"#ff8a1a",ultime:true,fixed:true}]},
@@ -1802,7 +1821,7 @@ function emblemRaw(t,size,mys,div,shapeKey,themeKey){
   if(key==="classic"||t<0||mys) return classicEmblem(t,size,mys,div,key==="classic"?shapeKey:"medal");
   const th=RANK_THEMES[key], T=th.tiers[t], id="e"+(++embN);
   RP_EMB_SZ=size;
-  const R=key==="reinc"&&isRaph()?drawRaphRank:{reborn:drawReborn,cyber:drawCyber,belts:drawBelt,army:drawArmy,cosmos:drawCosmos,animals:drawEmoji,gym:drawEmoji,medieval:drawMedieval,sparta:drawSparta,reinc:drawReinc}[key];
+  const R=key==="reinc"&&isRaph()?drawRaphRank:{reborn:drawReborn,cyber:drawCyber,f1:drawF1,belts:drawBelt,army:drawArmy,cosmos:drawCosmos,animals:drawEmoji,gym:drawEmoji,medieval:drawMedieval,sparta:drawSparta,reinc:drawReinc}[key];
   const {art,clip,pipY,noPips}=R(t,T,id,div);
   return fxWrap(t,size,noPips?null:div,T,id,art,clip,pipY);
 }
@@ -1997,6 +2016,48 @@ function drawCyber(t,T,id){
     <path d="${oct(.86)}" fill="url(#${id}gl)" stroke="${c}" stroke-width=".7" opacity=".7"/>${scan}${tr}${corners}${glitch}${icon}
     ${t>=5?`<path d="${oct(1.06)}" fill="none" stroke="${c}" stroke-width=".6" stroke-dasharray="6 3" opacity=".6"/>`:""}`;
   return {art,clip:CYB,pipY:84}; }
+// Thème de rangs F1 : écuries parodiques, écussons originaux (aucun logo réel)
+function drawF1(t,T,id){
+  const c=T.c, W="#fff", G="#ffcf3a";
+  const SH="M50,4 L90,16 L88,58 C86,78 70,90 50,97 C30,90 14,78 12,58 L10,16Z";
+  const s=(w,col)=>`stroke="${col||W}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const icon=[
+    `<path d="M37,73 L64,41" ${s(4.2)}/><path d="M64,41 L67,37" ${s(4.2,c)}/><path d="M34,65 L45,76" ${s(3.4,c)}/><path d="M37,73 L32,78" ${s(5,c)}/>`,                    // Kick Saber : sabre
+    `<path d="M38,42 L38,58 C38,75 62,75 62,58 L62,42" ${s(6.5)}/><g fill="${T.c2}"><circle cx="38" cy="48" r="1.4"/><circle cx="38" cy="56" r="1.4"/><circle cx="62" cy="48" r="1.4"/><circle cx="62" cy="56" r="1.4"/><circle cx="43" cy="66" r="1.4"/><circle cx="57" cy="66" r="1.4"/></g>`, // Hoss : fer à cheval
+    `<path d="M31,45 L40,71 L50,53 L60,71 L69,45" stroke="${W}" stroke-width="5.4" fill="none" stroke-linejoin="miter" stroke-linecap="square"/><path d="M40,71 L50,53" ${s(1.6,c)}/>`, // Willems : double chevron
+    `<rect x="35" y="41" width="30" height="11" rx="2" fill="${W}"/><rect x="35" y="41" width="6" height="11" rx="1.5" fill="${c}"/><rect x="47" y="52" width="6" height="25" rx="2" fill="${c}" stroke="${W}" stroke-width="1.6"/>`, // Aston Marteau : marteau
+    `<ellipse cx="50" cy="58" rx="14" ry="18" fill="${c}" stroke="${W}" stroke-width="2.2"/><ellipse cx="50" cy="59" rx="8" ry="12" fill="#ffd9a0"/><g fill="#2a1406"><circle cx="50" cy="53" r="1.6"/><circle cx="47" cy="58" r="1.6"/><circle cx="53" cy="58" r="1.6"/><circle cx="50" cy="63" r="1.6"/><circle cx="47" cy="67" r="1.4"/><circle cx="53" cy="67" r="1.4"/></g>`, // Papaya : papaye
+    `<path d="M29,68 L56,50 L52,44 L71,46 L65,63 L61,57 L34,75Z" fill="${W}"/><path d="M33,62 L50,51 M30,57 L42,49" ${s(2,c)}/>`,                                          // Merco : flèche d'argent
+    `<path d="M50,35 C59,45 63,52 61,60 C59,66 55,68 50,68 C45,68 41,66 39,60 C37,52 41,45 50,35Z" fill="${c}" stroke="${W}" stroke-width="2"/><path d="M50,48 C54,53 55,57 54,61 C53,64 51.5,65 50,65 C48.5,65 47,64 46,61 C45,57 46,53 50,48Z" fill="${G}"/><path d="M43,69 L57,69 L54,81 L46,81Z" fill="${W}"/>`, // Ferraro : torche
+    `<path d="M27,40 C28,52 36,56 43,53 M73,40 C72,52 64,56 57,53" ${s(4.6)}/><path d="M41,51 L59,51 L57,70 C55,77 45,77 43,70Z" fill="${W}"/><path d="M36,50 L42,56 M64,50 L58,56" ${s(3,W)}/><circle cx="46.5" cy="70" r="1.8" fill="${T.c2}"/><circle cx="53.5" cy="70" r="1.8" fill="${T.c2}"/><path d="M45,60 L48,62 M55,60 L52,62" ${s(1.8,T.c2)}/>` // Blue Bulls : taureau
+  ][t];
+  const chk=t>=4?`<g clip-path="url(#${id}in)">${Array.from({length:20},(_,i)=>`<rect x="${10+i*4}" y="${i%2?13:9}" width="4" height="4" fill="${W}" opacity=".85"/>`).join("")}</g>`:"";
+  const art=`<defs><pattern id="${id}cf" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#0d0e11"/><rect width="2.5" height="2.5" fill="#1d1f24"/><rect x="2.5" y="2.5" width="2.5" height="2.5" fill="#1d1f24"/></pattern>
+      <linearGradient id="${id}lv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${T.c2}"/></linearGradient>
+      <clipPath id="${id}in"><path d="${SH}"/></clipPath></defs>
+    <path d="${SH}" fill="url(#${id}cf)" stroke="${T.ultime?G:c}" stroke-width="${t>=4?3.2:2.4}"/>
+    <g clip-path="url(#${id}in)"><path d="M0,30 L100,18 L100,28 L0,40Z" fill="url(#${id}lv)" opacity=".95"/>${t>=2?`<path d="M0,42 L100,30 L100,32.5 L0,44.5Z" fill="${W}" opacity=".8"/>`:""}</g>${chk}
+    ${t>=5?`<path d="M50,10 L84,20 L82.5,58 C81,74 68,84 50,90.5 C32,84 19,74 17.5,58 L16,20Z" fill="none" stroke="${c}" stroke-width=".8" opacity=".7"/>`:""}${icon}`;
+  return {art,clip:SH,pipY:80}; }
+function f1Annonce(c,it,up,divOnly){ const n=rankName(it.to), t=Math.floor(it.to/3), f=up?Math.floor(it.from/3):-1;
+  if(t===7&&f<7) return `${c.name} : ${n}. Meilleur baquet de la grille. Champion du monde, incroyable boulot.`;
+  if(t===6&&f<6) return `${c.name} signe chez ${n}. Tout le muret des stands est debout.`;
+  if(t===5&&f<5) return `${c.name} : ${n}. Voiture de pointe. Maintenant, on vise le titre.`;
+  if(divOnly) return `${c.name} gagne une place : ${n}. Bon rythme, on garde ça.`;
+  if(up) return `${c.name} passe chez ${n}. Transfert validé.`;
+  return `Premier contrat pour ${c.name} : ${n}. Bienvenue sur la grille.`; }
+// Avatar de l'ingénieur radio : casque-micro et onde, pas de visage
+var F1_AV={};
+function f1Avatar(big){ const k=big?"b":"s"; if(F1_AV[k]) return F1_AV[k];
+  const ticks=Array.from({length:big?36:18},(_,i)=>{ const a=(i*360/(big?36:18))*Math.PI/180, r2=i%(big?9:6)===0?39:42; return `<line x1="${(50+r2*Math.cos(a)).toFixed(1)}" y1="${(50+r2*Math.sin(a)).toFixed(1)}" x2="${(50+45*Math.cos(a)).toFixed(1)}" y2="${(50+45*Math.sin(a)).toFixed(1)}" stroke="#fff" stroke-width="${big?.8:1.2}" opacity=".55"/>`; }).join("");
+  const html=`<div class="f1-av${big?" big":""}"><svg viewBox="0 0 100 100"><defs><pattern id="f1c${k}" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#0c0d10"/><rect width="2" height="2" fill="#1c1e23"/><rect x="2" y="2" width="2" height="2" fill="#1c1e23"/></pattern></defs>
+      <circle cx="50" cy="50" r="47" fill="url(#f1c${k})" stroke="#e8101b" stroke-width="${big?2.4:3.2}"/>${ticks}
+      <path d="M25,55 C25,25 75,25 75,55" fill="none" stroke="#f2f2f2" stroke-width="5.5" stroke-linecap="round"/>
+      <rect x="17" y="47" width="13" height="23" rx="5" fill="#f2f2f2"/><rect x="70" y="47" width="13" height="23" rx="5" fill="#f2f2f2"/>
+      <rect x="20" y="51" width="7" height="15" rx="3" fill="#e8101b"/><rect x="73" y="51" width="7" height="15" rx="3" fill="#e8101b"/>
+      <path d="M24,69 C27,79 34,81 42,80" fill="none" stroke="#f2f2f2" stroke-width="3" stroke-linecap="round"/><rect x="41" y="77" width="8" height="6" rx="3" fill="#e8101b" stroke="#f2f2f2" stroke-width="1.4"/></svg>
+    <span class="f1-wv"><i></i><i></i><i></i><i></i><i></i></span><i class="f1-led"></i></div>`;
+  return F1_AV[k]=html; }
 // Thème Raphaël : emblèmes en sceau doré, la pierre centrale garde la couleur du rang
 // Thème Raphaël : intérieurs des 4 rangs d'élite, chacun une scène propre au cœur du sceau (dessin fixe : coût nul en continu)
 function rpInterior(t,T,id){
@@ -3059,7 +3120,7 @@ function nextRank(){
     ${RC?(isRaph()?rpManifest("rk burst"):reincCircle(tTo,T)):""}<div class="rk-rays"></div><div class="rk-flash"></div>
     <div class="rk-pre">${divOnly?"Division supérieure !":up?"Rang supérieur !":"Nouveau rang débloqué"}</div>
     <div style="color:#fff;font-weight:800;font-size:18px;margin-top:6px;position:relative">${c.name}</div>
-    ${(S.settings.rankTheme||"classic")==="reinc"?`<div class="annonce" style="--n:${annonceTxt(c,it,up,divOnly).length}">${esc(isRaph()?rpFmt(annonceTxt(c,it,up,divOnly)):annonceTxt(c,it,up,divOnly))}</div>`:({cyber:cpAnnonce,reborn:tsAnnonce}[S.settings.rankTheme]?`<div class="annonce" style="--n:${({cyber:cpAnnonce,reborn:tsAnnonce}[S.settings.rankTheme])(c,it,up,divOnly).length}">${esc(({cyber:cpAnnonce,reborn:tsAnnonce}[S.settings.rankTheme])(c,it,up,divOnly))}</div>`:"")}
+    ${(S.settings.rankTheme||"classic")==="reinc"?`<div class="annonce" style="--n:${annonceTxt(c,it,up,divOnly).length}">${esc(isRaph()?rpFmt(annonceTxt(c,it,up,divOnly)):annonceTxt(c,it,up,divOnly))}</div>`:({cyber:cpAnnonce,reborn:tsAnnonce,f1:f1Annonce}[S.settings.rankTheme]?`<div class="annonce" style="--n:${({cyber:cpAnnonce,reborn:tsAnnonce,f1:f1Annonce}[S.settings.rankTheme])(c,it,up,divOnly).length}">${esc(({cyber:cpAnnonce,reborn:tsAnnonce,f1:f1Annonce}[S.settings.rankTheme])(c,it,up,divOnly))}</div>`:"")}
     <div class="rk-stage">
       ${up?`<div class="rk-old">${EM(tFrom,170,dFrom)}</div>`:`<div class="rk-mys">${emblem(-1,150,true)}</div>`}
       <div class="rk-new">${EM(tTo,190,dTo)}</div>
@@ -3344,7 +3405,11 @@ function viewSettings(){
     ${tsAvatar(false,true)}
     <b>Tsuna</b><span>${st.special==="tsuna"?"Activé : touche pour revenir au thème classique":"Reborn : ciel du crépuscule, flammes de la Dernière Volonté, rangs de la mafia, et Tsuna en coach"}</span>
     <em>Animations au maximum : consomme plus de batterie</em><i class="rc-cap">« Je serai ton coach, jusqu'au bout. »</i></button>
-  ${st.special==="raph"||st.special==="johnny"||st.special==="tsuna"?`<div class="card" style="margin-top:10px"><div class="small mut" style="margin-bottom:8px">${st.special==="johnny"?"Johnny":st.special==="tsuna"?"Tsuna":"Raphaël"} parle</div><div class="seg"><button class="${st.rpTalk!=="low"?"on":""}" onclick="setSet('rpTalk','normal')">Souvent</button><button class="${st.rpTalk==="low"?"on":""}" onclick="setSet('rpTalk','low')">Rarement</button></div><div class="small mut" style="margin-top:8px">« Rarement » : moins de remarques sur les pages et pendant la séance. La consultation reste disponible en le touchant.</div></div>`:""}
+  <button class="rc-tile f1 ${st.special==="f1"?"on":""}" style="margin-top:10px" onclick="${st.special==="f1"?"applyQuickTheme('rouge')":"applyQuickTheme('f1')"}">
+    ${f1Avatar()}
+    <b>Grand Prix</b><span>${st.special==="f1"?"Activé : touche pour revenir au thème classique":"Course de nuit : feux de départ, livrée rouge et carbone, écuries en rangs, et ton ingénieur à la radio"}</span>
+    <em>Animations au maximum : consomme plus de batterie</em><i class="rc-cap">« Radio check. Cinq sur cinq. »</i></button>
+  ${st.special==="raph"||st.special==="johnny"||st.special==="tsuna"||st.special==="f1"?`<div class="card" style="margin-top:10px"><div class="small mut" style="margin-bottom:8px">${st.special==="johnny"?"Johnny":st.special==="tsuna"?"Tsuna":st.special==="f1"?"Ton ingénieur":"Raphaël"} parle</div><div class="seg"><button class="${st.rpTalk!=="low"?"on":""}" onclick="setSet('rpTalk','normal')">Souvent</button><button class="${st.rpTalk==="low"?"on":""}" onclick="setSet('rpTalk','low')">Rarement</button></div><div class="small mut" style="margin-top:8px">« Rarement » : moins de remarques sur les pages et pendant la séance. La consultation reste disponible en le touchant.</div></div>`:""}
   <h2>Couleur d'accent</h2>
   <div class="card"><div class="swatches">${ACCENTS.map(([n,c])=>`<button class="sw ${st.accent===c?"on":""}" style="background:${c}" title="${n}" onclick="setSet('accent','${c}')"></button>`).join("")}
     <label class="sw" style="background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;cursor:pointer" title="Perso"><input type="color" value="${st.accent}" style="opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer" onchange="setSet('accent',this.value)"></label></div></div>
@@ -3444,7 +3509,7 @@ function saveSteps(k){
   if(v>=goal&&k===todayKey()) confetti(40);
   if(ch.length) setTimeout(()=>playRanks(ch),500);
 }
-function applyQuickTheme(k){ const q=QUICK_THEMES[k]; if(k==="raphael"&&S.settings.special!=="raph") try{ localStorage.removeItem("rpIntro"); }catch(_){} if(k==="johnny"&&S.settings.special!=="johnny") try{ localStorage.removeItem("jIntro"); }catch(_){} if(k==="tsuna"&&S.settings.special!=="tsuna") try{ localStorage.removeItem("tsIntro"); }catch(_){} Object.assign(S.settings,q.s,{qtheme:k}); if(!q.s.special) S.settings.special=null; if(q.s.special) setTimeout(()=>rcBurst(innerWidth/2,innerHeight/2,true),60); applyTheme(); saveMeta(); render(); haptic(15); toast("Thème « "+q.l+" » appliqué"); }
+function applyQuickTheme(k){ const q=QUICK_THEMES[k]; if(k==="raphael"&&S.settings.special!=="raph") try{ localStorage.removeItem("rpIntro"); }catch(_){} if(k==="johnny"&&S.settings.special!=="johnny") try{ localStorage.removeItem("jIntro"); }catch(_){} if(k==="tsuna"&&S.settings.special!=="tsuna") try{ localStorage.removeItem("tsIntro"); }catch(_){} if(k==="f1"&&S.settings.special!=="f1") try{ localStorage.removeItem("f1Intro"); }catch(_){} Object.assign(S.settings,q.s,{qtheme:k}); if(!q.s.special) S.settings.special=null; if(q.s.special) setTimeout(()=>rcBurst(innerWidth/2,innerHeight/2,true),60); applyTheme(); saveMeta(); render(); haptic(15); toast("Thème « "+q.l+" » appliqué"); }
 function resetLook(){ Object.assign(S.settings,QUICK_THEMES.rouge.s,{qtheme:null,navLabels:true,anim:"on",density:"normal",bgGrad:"flamme",bgAnim:"aurora"}); applyTheme(); saveMeta(); render(); toast("Apparence réinitialisée"); }
 function applyHomePreset(k){ const p=HOME_PRESETS[k]; const rest=Object.keys(HOME_BLOCKS).filter(x=>!p.order.includes(x)); S.settings.home={order:[...p.order,...rest],hidden:[...p.hidden,...rest]}; S.settings.gaugeSize=p.gauge||"big"; saveMeta(); render(); haptic(10); toast("Mise en page « "+p.l+" »"); }
 function moveBlock(k,d){ const L=homeLayout(), o=L.order, i=o.indexOf(k), j=i+d; if(j<0||j>=o.length) return; [o[i],o[j]]=[o[j],o[i]]; S.settings.home={order:o,hidden:L.hidden}; saveMeta(); render(); haptic(8); }
@@ -3959,11 +4024,13 @@ function isRC(){ const s=S.settings&&S.settings.special; return s==="reinc"||s==
 function isRaph(){ return !!(S.settings&&S.settings.special==="raph"); }
 function isJohnny(){ return !!(S.settings&&S.settings.special==="johnny"); }
 function isTsuna(){ return !!(S.settings&&S.settings.special==="tsuna"); }
-function isAsst(){ return isRaph()||!!PK(); }   // un compagnon est actif (Raphaël, Johnny, Tsuna)
+function isF1(){ return !!(S.settings&&S.settings.special==="f1"); }
+function isAsst(){ return isRaph()||!!PK(); }   // un compagnon est actif (Raphaël, Johnny, Tsuna, ingénieur F1)
 function isFX(){ return isRC()||!!PK(); }       // thème spécial avec effets
 // ---- Profils de compagnons (Johnny, Tsuna…) : tout ce qui leur est propre au même endroit ----
 var PACK_CACHE={};
-function PK(){ const k=S.settings&&S.settings.special; if(k!=="johnny"&&k!=="tsuna") return null; if(typeof window[k==="johnny"?"packJohnny":"packTsuna"]!=="function") return null; return PACK_CACHE[k]||(PACK_CACHE[k]=k==="johnny"?packJohnny():packTsuna()); }
+var PACK_FN={johnny:"packJohnny",tsuna:"packTsuna",f1:"packF1"};
+function PK(){ const k=S.settings&&S.settings.special, f=PACK_FN[k]; if(!f||typeof window[f]!=="function") return null; return PACK_CACHE[k]||(PACK_CACHE[k]=window[f]()); }
 /* =====================  TSUNA (thème Reborn) — parodie, usage perso, visuels et répliques originaux  ===================== */
 // Hyper mode Dernière Volonté : en séance, juste après un record / un palier / un rang, ou quand la jauge du jour est haute
 function tsHyper(){ if(!isTsuna()) return false; if(S.current) return true; if((window.__tsHot||0)>Date.now()) return true; try{ return gaugeOf(todayScore().sc).t>=4; }catch(_){ return false; } }
