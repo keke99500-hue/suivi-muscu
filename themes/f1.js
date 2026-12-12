@@ -3,7 +3,7 @@
 function packF1(){ return {
   id:"f", key:"f1", name:"RADIO", title:"Ton ingénieur", aria:"Parler à ton ingénieur", cls:"th-f1", world:"f1", worldHtml:f1WorldHtml, trans:"f1-trans", burst:"f1-burst",
   avatar:f1Avatar, line:f1Line, answer:f1Answer, Q:F1_Q, setLines:f1SetLines, rest:F1_REST, voice:F1_VOICE, lore:F1_LORE, gauge:()=>F1_GAUGE, gaugeIcon:f1GaugeIcon, annonce:f1Annonce,
-  intro:f1Intro, introSel:".f1-intro", introDelay:5600,
+  intro:f1Intro, introSel:".f1-intro", introDelay:5900,
   toastP:m=>/impossible|Indique|Ajoute|erreur|Erreur|échou|Hors ligne|Pas de|Aucun/.test(m)?"Drapeau jaune :":/record|terminé|appliqué|enregistr|ajouté|C'est parti|Sauvegard|copié|Nouveau/.test(m)?"Radio :":"Stand :",
   tierSay:n=>`Tu remontes : ${n}. Bon rythme, on garde ce mode.`,
   timerIcon:"PIT", timerEnd:"Sortie des stands. Push, push.",
@@ -73,12 +73,12 @@ function f1Intro(force){
   const d=document.createElement("div"); d.className="f1-intro"; const T=[];
   const close=()=>{ T.forEach(clearTimeout); d.classList.add("out"); setTimeout(()=>d.remove(),350); }; d.onclick=close;
   const h=new Date().getHours();
-  d.innerHTML=`<div class="f1-gantry">${[0,1,2,3,4].map(i=>`<div class="f1-pod" style="--k:${i}"><i></i><i></i></div>`).join("")}</div>
-    <div class="f1-go">Lights out</div>
-    <div class="f1-intro-t">${f1Avatar(true)}<b>RADIO</b><span>Ingénieur de course · Canal 1</span><p>${h<12?"Radio check.":h<18?"Cinq sur cinq.":"Course de nuit."} Pneus chauds, voiture prête. On va chercher la victoire.</p></div>`;
+  d.innerHTML=`${f1Floor()}<div class="f1-gantry">${[0,1,2,3,4].map(i=>`<div class="f1-pod" style="--k:${i}"><i></i><i></i></div>`).join("")}</div>
+    <div class="f1-go">Lights out</div><div class="f1-sweep"></div>
+    <div class="f1-lt">${f1Avatar(true)}<div><span class="f1-tag">RADIO · CANAL 1</span><h4>Ton ingénieur</h4><p>${h<12?"Radio check.":h<18?"Cinq sur cinq.":"Course de nuit."} Pneus chauds, voiture prête. On va chercher la victoire.</p></div></div>`;
   document.body.appendChild(d);
   [0,1,2,3,4].forEach(i=>T.push(setTimeout(()=>haptic(18),300+i*500))); T.push(setTimeout(()=>haptic([40,30,80]),3000));
-  T.push(setTimeout(()=>{ if(d.isConnected) close(); },5400)); }
+  T.push(setTimeout(()=>{ if(d.isConnected) close(); },5700)); }
 // Jauge du jour : position sur la grille, de P20 au Grand Chelem
 var F1_GAUGE=[
   {min:0,n:"P20",c:"#8a8f98",t:["Fond de grille. La voiture est encore au garage.","Aucun tour aujourd'hui. Les mécanos attendent.","Pneus sous les couvertures. Il faut sortir."]},
@@ -104,19 +104,28 @@ function f1GaugeIcon(i,c,size){
     `<path d="M10,44 L10,6" ${s}/><path d="M10,7 L40,7 L40,27 L10,27" ${s}/><path d="M10,7 L17.5,7 L17.5,12 L10,12Z M25,7 L32.5,7 L32.5,12 L25,12Z M17.5,12 L25,12 L25,17 L17.5,17Z M32.5,12 L40,12 L40,17 L32.5,17Z M10,17 L17.5,17 L17.5,22 L10,22Z M25,17 L32.5,17 L32.5,22 L25,22Z M17.5,22 L25,22 L25,27 L17.5,27Z M32.5,22 L40,22 L40,27 L32.5,27Z" ${f}/>`
   ];
   return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true">${I[Math.max(0,Math.min(7,i))]}</svg>`; }
-// Décor : circuit de nuit (tribune, projecteurs, vibreurs, voitures qui passent)
+// Sol : grille de départ en perspective (emplacements, ligne de départ, vibreurs)
+function f1Floor(){
+  const V=[200,-40], L=(x)=>`M${x},300 L${(V[0]+(x-V[0])*.08).toFixed(1)},0`;
+  const rails=[-400,-160,40,200,360,560,800].map(x=>`<path d="${L(x)}" stroke="rgba(255,255,255,${x===200?.05:.08})" stroke-width="${x===200?6:1}"/>`).join("");
+  const slot=(y,left)=>{ const k=y/300, cx=200+(left?-1:1)*120*k, w=70*k, h=3*k+1; return `<path d="M${(cx-w/2).toFixed(1)},${(y-10*k).toFixed(1)} L${(cx-w/2).toFixed(1)},${y} L${(cx+w/2).toFixed(1)},${y} L${(cx+w/2).toFixed(1)},${(y-10*k).toFixed(1)}" stroke="rgba(255,255,255,.22)" stroke-width="${(h*.7).toFixed(1)}" fill="none"/>`; };
+  const slots=[60,95,140,200,275].map((y,i)=>slot(y,i%2===0)).join("");
+  return `<div class="f1-floor"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="f1fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="1"/><stop offset=".35" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <linearGradient id="f1tm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0b0e"/><stop offset="1" stop-color="#16171b"/></linearGradient></defs>
+    <rect width="400" height="300" fill="url(#f1tm)"/>${rails}${slots}
+    <path d="M-400,300 L170,0 L230,0 L800,300" fill="none" stroke="rgba(225,10,23,.5)" stroke-width="1.5"/>
+    <rect width="400" height="300" fill="url(#f1fg)"/></svg></div>`; }
+// Décor : nuit de course (lumières floues du circuit, tracé avec secteur violet, grille au sol, traînées)
 function f1WorldHtml(lite){
-  let seed=11; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
-  let stand="", x=0; while(x<400){ const w=18+rnd()*26, h=34+rnd()*22; stand+=`<rect x="${x.toFixed(1)}" y="${(200-h).toFixed(1)}" width="${(w-2).toFixed(1)}" height="${h.toFixed(1)}" fill="#0c0d12"/>`;
-    for(let k=0;k<4;k++) if(rnd()<.55) stand+=`<rect x="${(x+3+rnd()*(w-8)).toFixed(1)}" y="${(204-h+rnd()*(h-10)).toFixed(1)}" width="1.6" height="1.6" fill="${rnd()<.3?"#ff3b30":"#ffe9c2"}" opacity=".7"/>`; x+=w; }
-  const poles=[40,150,260,360].map(px=>`<path d="M${px},200 L${px},70" stroke="#16171d" stroke-width="3"/><rect x="${px-14}" y="62" width="28" height="9" rx="1" fill="#e8ecf2"/>`).join("");
-  const kerb=(y0,y1,flip)=>{ let o=""; for(let i=0;i<14;i++){ const a=i/14, b=(i+1)/14, L=v=>flip?400-v:v, xa=L(-60+a*a*240), xb=L(-60+b*b*240); o+=`<path d="M${xa.toFixed(1)},${(y0+(y1-y0)*a*a).toFixed(1)} L${xb.toFixed(1)},${(y0+(y1-y0)*b*b).toFixed(1)} L${(xb+(flip?-10:10)).toFixed(1)},${(y0+(y1-y0)*b*b).toFixed(1)} L${(xa+(flip?-10:10)).toFixed(1)},${(y0+(y1-y0)*a*a).toFixed(1)}Z" fill="${i%2?"#f2f2f2":"#e8101b"}"/>`; } return o; };
-  return `<div class="f1-sky"></div>
-    <div class="f1-flood a"></div><div class="f1-flood b"></div>${lite?"":`<div class="f1-flood c"></div>`}
-    <div class="f1-scene"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice">${poles}<g>${stand}</g>
-      <path d="M0,200 L400,200 L400,300 L0,300Z" fill="#101116"/><path d="M0,214 L400,214" stroke="#2a2c33" stroke-width="1"/>
-      <path d="M0,244 L400,244" stroke="#f2f2f2" stroke-width="1.4" stroke-dasharray="18 14" opacity=".35"/>
-      <g>${Array.from({length:20},(_,i)=>`<rect x="${i*20}" y="205" width="10" height="5" fill="${i%2?"#f2f2f2":"#e8101b"}"/>`).join("")}</g>${kerb(300,290,false)}${kerb(300,290,true)}</svg></div>
-    <div class="f1-car a"><i></i></div><div class="f1-car b"><i></i></div>${lite?"":`<div class="f1-car c"><i></i></div>`}
-    <div class="f1-vig"></div>`; }
+  let seed=5; const rnd=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  const bk=Array.from({length:lite?7:13},(_,i)=>{ const sz=40+rnd()*120, red=rnd()<.3; return `<i class="f1-bk" style="left:${(rnd()*100-10).toFixed(1)}%;top:${(rnd()*48).toFixed(1)}%;width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px;--c:${red?"rgba(255,40,50,.55)":"rgba(255,236,210,.45)"};--d:${(4+rnd()*5).toFixed(1)}s;animation-delay:-${(rnd()*6).toFixed(1)}s"></i>`; }).join("");
+  const T="M30,150 L178,150 C196,150 206,142 212,128 L238,66 C244,50 236,38 220,38 L186,38 C172,38 166,48 158,58 C150,68 138,70 128,62 L102,42 C90,32 74,34 66,46 L34,100 C22,120 16,150 30,150Z";
+  const map=`<svg viewBox="0 0 260 180"><path d="${T}" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="9" stroke-linejoin="round"/>
+    <path d="${T}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="${T}" pathLength="100" fill="none" stroke="#a855f7" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="20 80" stroke-dashoffset="-38" opacity=".9"/>
+    <path d="${T}" pathLength="100" fill="none" stroke="#e10a17" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="6 94" stroke-dashoffset="-2"/>
+    <path d="M70,144 L70,156" stroke="#fff" stroke-width="2"/>
+    <g font-family="Barlow Condensed,sans-serif" font-style="italic" font-weight="700" font-size="8" fill="rgba(255,255,255,.35)"><text x="110" y="166">S1</text><text x="246" y="92">S2</text><text x="96" y="30">S3</text></g></svg>`;
+  const sl=[[58,"",3.2],[63,"r",4.1],[71,"",2.6],[76,"",3.8],[83,"r",5.2],[90,"",3]].slice(0,lite?3:6).map(([y,c,d],i)=>`<i class="f1-sl ${c}" style="top:${y}%;--d:${d}s;animation-delay:-${(i*1.3).toFixed(1)}s"></i>`).join("");
+  return `${bk}<div class="f1-map">${map}</div>${f1Floor()}${sl}<div class="f1-grain"></div><div class="f1-vig"></div>`; }
 if(typeof applyTheme==="function"){ applyTheme(); render(); }
