@@ -996,7 +996,7 @@ body.modal-open .rx *{animation-play-state:paused!important}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261212235526"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261213013711"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -2016,36 +2016,53 @@ function drawCyber(t,T,id){
     <path d="${oct(.86)}" fill="url(#${id}gl)" stroke="${c}" stroke-width=".7" opacity=".7"/>${scan}${tr}${corners}${glitch}${icon}
     ${t>=5?`<path d="${oct(1.06)}" fill="none" stroke="${c}" stroke-width=".6" stroke-dasharray="6 3" opacity=".6"/>`:""}`;
   return {art,clip:CYB,pipY:84}; }
-// Thème de rangs F1 : écuries parodiques, écussons originaux (aucun logo réel)
+// Thème de rangs F1 : écuries parodiques. Emblème = casque de course aux couleurs de l'écurie (dessins originaux, aucun logo réel)
+// Livrées des écuries (parodies, couleurs et motifs originaux)
+var F1_LIV=[
+  {b:"#101412",b2:"#050706",s:"#52e252",s2:"#1f3a26",a:"#e8ffe8",v:0,p:"slash"},     // Kick Saber
+  {b:"#f4f5f7",b2:"#c9ccd2",s:"#2a2d33",s2:"#15171b",a:"#e10a17",v:0,p:"split"},     // Hoss
+  {b:"#0d2c72",b2:"#071a46",s:"#3d7bff",s2:"#8fb4ff",a:"#ffffff",v:1,p:"wave"},      // Willems
+  {b:"#0f5a43",b2:"#06311f",s:"#19b48a",s2:"#c8ff3a",a:"#ffffff",v:1,p:"chev"},      // Aston Marteau
+  {b:"#ff8a1f",b2:"#d9620a",s:"#16181d",s2:"#0a0b0e",a:"#3ad1ff",v:2,p:"diag"},      // Papaya
+  {b:"#d7dde4",b2:"#8a939e",s:"#101215",s2:"#3fe0d0",a:"#3fe0d0",v:2,p:"arrow"},     // Merco
+  {b:"#e1101b",b2:"#8e0610",s:"#ffffff",s2:"#ffd23a",a:"#ffd23a",v:3,p:"stripe"},    // Ferraro
+  {b:"#14215c",b2:"#0a1236",s:"#e10a17",s2:"#ffcf3a",a:"#ffcf3a",v:3,p:"bull"}       // Blue Bulls
+];
+// visières : fumée, bleutée, iridium, or
+var F1_VIS=[["#05070a","#2a313b","#0b0e13"],["#06122a","#2c5fd6","#0b1838"],["#1a0830","#8a3cff","#ff6a3a"],["#2a1a00","#ffcf3a","#ff7a1a"]];
+function f1Helmet(t,id){
+  const L=F1_LIV[t], V=F1_VIS[L.v];
+  const SH="M22,77 C12,65 9,45 17,30 C25,16 41,10 56,11 C72,12 86,22 90,38 L91.5,47 C92.5,59 90.5,70 84,78 C80,83 74,85 66,84.5 L31,81 C27,80.5 24.5,79 22,77Z";
+  const VI="M51,36.5 C63,31.5 80,32.5 90,38 L91.5,52 C82,55.5 64,56.5 53.5,52.5 C49,48.5 48.5,41 51,36.5Z";
+  const pat={
+    slash:`<path d="M28,8 L44,8 L18,90 L2,90Z" fill="${L.s}"/><path d="M48,8 L56,8 L30,90 L22,90Z" fill="${L.s}" opacity=".85"/><path d="M60,60 L100,52 L100,64 L62,72Z" fill="${L.s}"/>`,
+    split:`<path d="M0,58 C30,54 60,60 100,56 L100,100 L0,100Z" fill="${L.s}"/><path d="M0,55.5 C30,51.5 60,57.5 100,53.5 L100,56 C60,60 30,54 0,58Z" fill="${L.a}"/><path d="M14,40 C24,30 34,26 44,24" stroke="${L.a}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+    wave:`<path d="M0,62 C20,44 40,72 64,56 C76,48 88,50 100,46 L100,64 C88,66 78,64 66,72 C42,88 20,60 0,80Z" fill="${L.s}"/><path d="M0,58 C20,40 40,68 64,52 C76,44 88,46 100,42 L100,44.5 C88,48.5 76,46.5 64,54.5 C40,70.5 20,42.5 0,60.5Z" fill="${L.a}"/>`,
+    chev:`<path d="M0,70 L40,46 L100,60 L100,70 L40,56 L0,80Z" fill="${L.s}"/><path d="M0,64 L40,40 L100,54 L100,57 L40,43 L0,67Z" fill="${L.s2}"/><circle cx="36" cy="28" r="4" fill="${L.s2}"/>`,
+    diag:`<path d="M0,58 L100,30 L100,100 L0,100Z" fill="${L.s}"/><path d="M0,54 L100,26 L100,30 L0,58Z" fill="${L.a}"/><path d="M60,86 L100,72 L100,78 L62,90Z" fill="${L.b}"/>`,
+    arrow:`<path d="M0,60 L100,60 L100,100 L0,100Z" fill="${L.s}"/><path d="M8,48 L56,48 L66,56 L56,64 L8,64 L16,56Z" fill="${L.a}" opacity=".9"/><path d="M0,59 L100,59 L100,61 L0,61Z" fill="#fff" opacity=".5"/>`,
+    stripe:`<path d="M0,49 C30,45 60,46 100,44 L100,52 C60,54 30,53 0,57Z" fill="${L.s}"/><path d="M0,57 C30,53 60,54 100,52 L100,55 C60,57 30,56 0,60Z" fill="${L.s2}"/><path d="M20,24 C28,18 36,15 46,14 L48,18 C38,19 30,22 23,28Z" fill="${L.s2}"/>`,
+    bull:`<path d="M0,58 C26,50 50,66 100,48 L100,62 C50,80 26,64 0,72Z" fill="${L.s}"/><path d="M0,54 C26,46 50,62 100,44 L100,48 C50,66 26,50 0,58Z" fill="${L.s2}"/><path d="M14,36 C26,22 40,16 58,15 C46,20 34,26 24,40Z" fill="${L.s2}" opacity=".9"/>`
+  }[L.p];
+  return `<defs><linearGradient id="${id}hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${L.b}"/><stop offset="1" stop-color="${L.b2}"/></linearGradient>
+      <linearGradient id="${id}hv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${V[0]}"/><stop offset=".55" stop-color="${V[1]}"/><stop offset="1" stop-color="${V[2]}"/></linearGradient>
+      <radialGradient id="${id}hg" cx=".42" cy=".12" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="${id}hs" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+      <clipPath id="${id}hc"><path d="${SH}"/></clipPath></defs>
+    <ellipse cx="54" cy="87" rx="34" ry="3.2" fill="#000" opacity=".55"/>
+    <path d="${SH}" fill="url(#${id}hb)"/>
+    <g clip-path="url(#${id}hc)">${pat}<path d="${SH}" fill="url(#${id}hs)"/>
+      <path d="M16,32 C20,24 26,19 33,16 L38,21 C31,24 26,29 22,36Z" fill="#000" opacity=".35"/>
+      <path d="M64,62 L84,60 M66,67 L84,65 M68,72 L82,70" stroke="#000" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/></g>
+    <path d="${VI}" fill="url(#${id}hv)" stroke="#000" stroke-opacity=".6" stroke-width="1"/>
+    <path d="M55,39 C66,35.5 80,36 88,40" stroke="#fff" stroke-opacity=".45" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M86,36 L91,38.5 L91.6,43 L87,41Z" fill="${L.a}"/>
+    <path d="${SH}" fill="url(#${id}hg)"/>
+    <path d="${SH}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.3"/>
+    <path d="M20,32 C27,19 40,12.5 56,12.5 C70,13.5 82,21 88,34" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>`; }
 function drawF1(t,T,id){
-  const c=T.c, c2=T.c2, G="#ffcf3a";
-  const SH="M50,5 L88,14 C90,40 88,62 78,78 C70,89 60,94 50,97 C40,94 30,89 22,78 C12,62 10,40 12,14Z";
-  const F=`fill="url(#${id}ic)"`, sk=(w,col)=>`stroke="${col||`url(#${id}ic)`}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
-  const icon=[
-    `<g transform="rotate(40 50 58)"><path d="M48,30 L52,30 L52,63 L48,63Z" ${F}/><path d="M48,30 L50,24 L52,30Z" ${F}/><path d="M50,30 L52,30 L52,63 L50,63Z" fill="#000" opacity=".18"/><rect x="41" y="63" width="18" height="3.6" rx="1.8" fill="${c}"/><rect x="48.2" y="66.6" width="3.6" height="10" rx="1.2" fill="#2a2c31"/><circle cx="50" cy="79" r="2.6" fill="${c}"/></g>`,
-    `<path d="M37,42 L37,58 C37,76 63,76 63,58 L63,42" ${sk(8)}/><path d="M37,42 L37,58 C37,76 63,76 63,58 L63,42" stroke="#000" stroke-opacity=".2" stroke-width="2" fill="none" transform="translate(1.6 1)"/><g fill="${c2}"><circle cx="37" cy="47" r="1.3"/><circle cx="37" cy="55" r="1.3"/><circle cx="63" cy="47" r="1.3"/><circle cx="63" cy="55" r="1.3"/><circle cx="41.5" cy="66" r="1.3"/><circle cx="58.5" cy="66" r="1.3"/></g>`,
-    `<path d="M29,43 L37,43 L43.5,62 L50,48 L56.5,62 L63,43 L71,43 L60.5,73 L53.5,73 L50,65 L46.5,73 L39.5,73Z" ${F}/><path d="M50,48 L56.5,62 L53.5,73 L50,65Z" fill="#000" opacity=".16"/>`,
-    `<path d="M33,40 L62,40 L67,44 L67,50 L62,54 L33,54 L33,40Z" ${F}/><path d="M33,48 L67,48 L67,50 L62,54 L33,54Z" fill="#000" opacity=".18"/><rect x="46.5" y="54" width="7" height="25" rx="2.4" fill="${c}"/><rect x="46.5" y="54" width="3" height="25" rx="1.4" fill="#fff" opacity=".25"/>`,
-    `<ellipse cx="50" cy="59" rx="14.5" ry="19" ${F}/><ellipse cx="50" cy="59" rx="11.5" ry="16" fill="${c}"/><ellipse cx="50" cy="60" rx="6.5" ry="10.5" fill="#ffd9a6"/><g fill="#1a0a02"><circle cx="50" cy="54" r="1.5"/><circle cx="47.4" cy="58.5" r="1.5"/><circle cx="52.6" cy="58.5" r="1.5"/><circle cx="50" cy="63" r="1.5"/><circle cx="47.6" cy="67" r="1.3"/><circle cx="52.4" cy="67" r="1.3"/></g>`,
-    `<path d="M26,67 L55,49 L51,43 L74,45 L66,64 L62,58 L33,76Z" ${F}/><path d="M33,76 L62,58 L66,64 L74,45 L68,53Z" fill="#000" opacity=".16"/><path d="M25,58 L41,48 M22,51 L34,44" ${sk(2.2,c)}/>`,
-    `<path d="M50,32 C60,43 64,51 62,60 C60,67 55.5,69.5 50,69.5 C44.5,69.5 40,67 38,60 C36,51 40,43 50,32Z" ${F}/><path d="M50,42 C56,49 58,55 56.5,61 C55,65.5 52.5,67 50,67 C47.5,67 45,65.5 43.5,61 C42,55 44,49 50,42Z" fill="${c}"/><path d="M50,52 C53,56 54,59 53,62 C52.3,64 51.2,64.8 50,64.8 C48.8,64.8 47.7,64 47,62 C46,59 47,56 50,52Z" fill="${G}"/><path d="M42,71 L58,71 L55,82 L45,82Z" ${F}/>`,
-    `<path d="M24,36 C23,50 32,57 43,55 L43,50 C35,51 28,46 24,36Z" ${F}/><path d="M76,36 C77,50 68,57 57,55 L57,50 C65,51 72,46 76,36Z" ${F}/><path d="M38,49 L62,49 L59.5,69 C57.5,77 42.5,77 40.5,69Z" ${F}/><path d="M50,49 L62,49 L59.5,69 C58.5,73 54.5,75.5 50,75.5Z" fill="#000" opacity=".16"/><path d="M44,58 L47.5,60 M56,58 L52.5,60" stroke="${c2}" stroke-width="2" stroke-linecap="round"/><ellipse cx="50" cy="70" rx="6" ry="3.6" fill="${c2}" opacity=".9"/>`
-  ][t];
-  const chk=t>=4?`<g clip-path="url(#${id}in)" opacity=".9">${Array.from({length:30},(_,i)=>`<rect x="${12+(i%15)*5.2}" y="${15+Math.floor(i/15)*2.6}" width="2.6" height="2.6" fill="#fff" transform="translate(${(Math.floor(i/15)?2.6:0)} 0)"/>`).join("")}</g>`:"";
-  const rim=T.ultime||t>=6?`url(#${id}gd)`:`url(#${id}rm)`;
-  const art=`<defs><pattern id="${id}cf" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="3" fill="#0c0d10"/><rect width="1.5" height="1.5" fill="#17181c"/><rect x="1.5" y="1.5" width="1.5" height="1.5" fill="#17181c"/></pattern>
-      <linearGradient id="${id}rm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset=".35" stop-color="#8a8f98"/><stop offset=".6" stop-color="#2a2c31"/><stop offset="1" stop-color="#a4a9b1"/></linearGradient>
-      <linearGradient id="${id}gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4c2"/><stop offset=".4" stop-color="${G}"/><stop offset=".7" stop-color="#8a5a00"/><stop offset="1" stop-color="#ffd970"/></linearGradient>
-      <linearGradient id="${id}lv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${c2}"/><stop offset=".55" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></linearGradient>
-      <linearGradient id="${id}ic" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c5c9d0"/></linearGradient>
-      <radialGradient id="${id}vg" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="${c}" stop-opacity=".22"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
-      <filter id="${id}sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="1.6" stdDeviation="1.2" flood-color="#000" flood-opacity=".7"/></filter>
-      <clipPath id="${id}in"><path d="${SH}"/></clipPath></defs>
-    <path d="${SH}" fill="url(#${id}cf)"/><path d="${SH}" fill="url(#${id}vg)"/>
-    <g clip-path="url(#${id}in)"><path d="M0,84 C30,70 58,44 100,36 L100,50 C62,56 34,82 0,98Z" fill="url(#${id}lv)"/>${t>=2?`<path d="M0,80 C30,66 58,40 100,32 L100,33.6 C58,41.6 30,67.6 0,81.6Z" fill="#fff" opacity=".85"/>`:""}<path d="M0,0 L100,0 L100,30 C70,34 30,40 0,48Z" fill="#fff" opacity=".05"/></g>${chk}
-    <path d="${SH}" fill="none" stroke="${rim}" stroke-width="${t>=4?3.6:3}"/><path d="${SH}" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width=".8" transform="translate(50 52) scale(.9) translate(-50 -52)"/>
-    <g filter="url(#${id}sh)">${icon}</g>`;
-  return {art,clip:SH,pipY:82}; }
+  const SH="M22,77 C12,65 9,45 17,30 C25,16 41,10 56,11 C72,12 86,22 90,38 L91.5,47 C92.5,59 90.5,70 84,78 C80,83 74,85 66,84.5 L31,81 C27,80.5 24.5,79 22,77Z";
+  return {art:f1Helmet(t,id),clip:SH,pipY:91}; }
 function f1Annonce(c,it,up,divOnly){ const n=rankName(it.to), t=Math.floor(it.to/3), f=up?Math.floor(it.from/3):-1;
   if(t===7&&f<7) return `${c.name} : ${n}. Meilleur baquet de la grille. Champion du monde, incroyable boulot.`;
   if(t===6&&f<6) return `${c.name} signe chez ${n}. Tout le muret des stands est debout.`;
@@ -2507,7 +2524,7 @@ function render(){
   renderNav();
   const views={auth:viewAuth,home:viewHome,seance:()=>S.current?viewWorkout():viewPrograms(),rangs:viewRangs,prog:viewProg,nutri:viewNutri,reglages:viewSettings,tpl:viewTplEdit};
   const app=$("#app");
-  const RV=isRaph()&&window.RPV&&tab!=="install"&&typeof RPV[tab]==="function"?RPV[tab]:null;
+  const PV=PK()&&PK().views, RV=isRaph()&&window.RPV&&tab!=="install"&&typeof RPV[tab]==="function"?RPV[tab]:PV&&typeof PV[tab]==="function"?PV[tab]:null;
   app.innerHTML=RV?RV():(views[tab]||viewHome)(); if(isAsst()) rpVoice(app);
   if(animateNext){
     app.classList.remove("enter"); void app.offsetWidth; app.classList.add("enter");
