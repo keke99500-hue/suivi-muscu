@@ -240,8 +240,9 @@ body.modal-open #rcWorld.f1 *{animation-play-state:paused!important}
 
 /* ---- monoplace ---- */
 .gp-car{position:relative;overflow:hidden;margin:4px -12px 0}
-.gp-car svg{position:relative;display:block;width:100%;height:auto}
-.enter .gp-car svg{animation:gpcar 1s cubic-bezier(.15,.75,.25,1) both .1s}
+.gp-car svg,.gp-car img{position:relative;display:block;width:100%;height:auto}
+.gp-carimg{filter:drop-shadow(0 10px 10px rgba(0,0,0,.55))}
+.enter .gp-car img,.enter .gp-car svg{animation:gpcar 1s cubic-bezier(.15,.75,.25,1) both .1s}
 .enter .gp-car .f1-wh{animation:gpspin 1.2s cubic-bezier(.2,.6,.35,1) both .1s}
 @keyframes gpcar{from{transform:translateX(-75%)}}
 @keyframes gpspin{from{transform:rotate(-1080deg)}}

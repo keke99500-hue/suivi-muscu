@@ -997,7 +997,7 @@ body.modal-open .rx *{animation-play-state:paused!important}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261214190640"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261214194647"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -2070,8 +2070,9 @@ function f1Helmet(t,id){
     <path d="${SH}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.3"/>
     <path d="M20,32 C27,19 40,12.5 56,12.5 C70,13.5 82,21 88,34" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>`; }
 function drawF1(t,T,id){
-  const SH="M22,77 C12,65 9,45 17,30 C25,16 41,10 56,11 C72,12 86,22 90,38 L91.5,47 C92.5,59 90.5,70 84,78 C80,83 74,85 66,84.5 L31,81 C27,80.5 24.5,79 22,77Z";
-  return {art:f1Helmet(t,id),clip:SH,pipY:91}; }
+  // Casques en image (rendu 3D, themes/f1/helmet0-7.webp) ; la forme sert au reflet animé des hauts rangs
+  const SH="M7,52 C7,30 27,19 52,19 C77,19 95,31 95,52 C95,70 82,81 54,81 C27,81 7,72 7,52Z";
+  return {art:`<ellipse cx="51" cy="86" rx="42" ry="3.6" fill="#000" opacity=".5"/><image href="themes/f1/helmet${t}.webp" x="-7" y="-5" width="114" height="114"/>`,clip:SH,pipY:91}; }
 function f1Annonce(c,it,up,divOnly){ const n=rankName(it.to), t=Math.floor(it.to/3), f=up?Math.floor(it.from/3):-1;
   if(t===7&&f<7) return `${c.name} : ${n}. Meilleur baquet de la grille. Champion du monde, incroyable boulot.`;
   if(t===6&&f<6) return `${c.name} signe chez ${n}. Tout le muret des stands est debout.`;
