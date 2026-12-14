@@ -909,6 +909,7 @@ body.rb-hyper #rpBubble{border-color:#ffb347;box-shadow:0 0 24px rgba(255,140,30
 @keyframes f1wv{0%{transform:scaleY(.2)}100%{transform:scaleY(1)}}
 .f1-led{position:absolute;left:50%;top:13%;width:7%;height:7%;margin-left:-3.5%;border-radius:50%;background:#ff2a33;box-shadow:0 0 6px #ff2a33;will-change:opacity;animation:f1led 1.6s steps(2) infinite}
 @keyframes f1led{50%{opacity:.25}}
+.rc-tile .wip{display:inline-block;vertical-align:middle;margin-left:6px;padding:2px 7px;border-radius:4px;background:#ffd400;color:#111;font:800 10px/1.3 Barlow,sans-serif;letter-spacing:.6px;text-transform:uppercase;font-style:normal}
 .rc-tile.f1>b{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-style:italic;color:#fff;letter-spacing:2px;text-transform:uppercase}
 .rc-tile.f1{background:linear-gradient(105deg,transparent 14px,#e10a17 14px 44px,transparent 44px) top left/100% 2px no-repeat,radial-gradient(90% 120% at 0% 50%,rgba(225,10,23,.22),transparent 60%),repeating-linear-gradient(45deg,rgba(255,255,255,.022) 0 1px,transparent 1px 4px),linear-gradient(180deg,#15161a,#0a0b0d);border-color:rgba(255,255,255,.1);border-radius:4px}
 .rc-tile.f1 .f1-av{inset:auto auto auto 12px;top:50%;width:72px;height:72px;margin-top:-36px}
@@ -996,7 +997,7 @@ body.modal-open .rx *{animation-play-state:paused!important}
 
 <script src="config.js"></script>
 <script>
-const BUILD="20261214190324"; // remplacé automatiquement à chaque commit (hook pre-commit)
+const BUILD="20261214190557"; // remplacé automatiquement à chaque commit (hook pre-commit)
 
 /* ================= Données de base ================= */
 const PRESETS = {
@@ -3438,7 +3439,7 @@ function viewSettings(){
     <em>Animations au maximum : consomme plus de batterie</em><i class="rc-cap">« Je serai ton coach, jusqu'au bout. »</i></button>
   <button class="rc-tile f1 ${st.special==="f1"?"on":""}" style="margin-top:10px" onclick="${st.special==="f1"?"applyQuickTheme('rouge')":"applyQuickTheme('f1')"}">
     ${f1Avatar()}
-    <b>Grand Prix</b><span>${st.special==="f1"?"Activé : touche pour revenir au thème classique":"Course de nuit : feux de départ, livrée rouge et carbone, écuries en rangs, et ton ingénieur à la radio"}</span>
+    <b>Grand Prix <small class="wip">Pas fini</small></b><span>${st.special==="f1"?"Activé : touche pour revenir au thème classique":"Course de nuit : feux de départ, livrée rouge et carbone, écuries en rangs, et ton ingénieur à la radio"}</span>
     <em>Animations au maximum : consomme plus de batterie</em><i class="rc-cap">« Radio check. Cinq sur cinq. »</i></button>
   ${st.special==="raph"||st.special==="johnny"||st.special==="tsuna"||st.special==="f1"?`<div class="card" style="margin-top:10px"><div class="small mut" style="margin-bottom:8px">${st.special==="johnny"?"Johnny":st.special==="tsuna"?"Tsuna":st.special==="f1"?"Ton ingénieur":"Raphaël"} parle</div><div class="seg"><button class="${st.rpTalk!=="low"?"on":""}" onclick="setSet('rpTalk','normal')">Souvent</button><button class="${st.rpTalk==="low"?"on":""}" onclick="setSet('rpTalk','low')">Rarement</button></div><div class="small mut" style="margin-top:8px">« Rarement » : moins de remarques sur les pages et pendant la séance. La consultation reste disponible en le touchant.</div></div>`:""}
   <h2>Couleur d'accent</h2>
