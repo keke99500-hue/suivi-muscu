@@ -1224,8 +1224,20 @@ function weightAt(t){ const w=S.weights; if(!w.length) return null; let best=w[0
 // facteur de reps équivalentes : (charge réelle / charge à 75 kg)^1.5, borné
 function bwFactor(name,lest,t,k=1.5){ const f=BW_FRAC[name]; if(!f) return 1; const bw=weightAt(t??Date.now())||BW_REF;
   const load=Math.max(bw*f*.2,bw*f+lestEff(name,lest)); return Math.max(.75,Math.min(1.7,Math.pow(load/(BW_REF*f),k))); }
+/* ---- XP v2 (séances à partir du 31/12/2026) : exos chargés = effort (proche de ton record) + volume dégressif après 12 reps ---- */
+const XP2_FROM=new Date(2026,11,31).getTime();
+const xp2=(name,kg,reps,t)=>(t??Date.now())>=XP2_FROM&&num(kg)>0&&!BW_FRAC[name]&&!ASSIST.has(name)&&repsEq(name,reps)===num(reps)&&!isMinEx(name);
+let _bestIdx=null;
+// meilleur 1RM estimé sur l'exo, dans les séances AVANT t
+function bestBefore(name,t){
+  if(!_bestIdx||_bestIdx.n!==S.sessions.length){ const m={}; [...S.sessions].sort((a,b)=>a.date-b.date).forEach(s=>s.exercises.forEach(e=>{ let b=0; e.sets.forEach(x=>{ if(x.done) b=Math.max(b,e1rm(Math.min(num(x.kg),200),Math.min(30,num(x.reps)))); }); if(b>0){ const a=m[e.name]||(m[e.name]=[]); a.push([s.date,Math.max(b,a.length?a[a.length-1][1]:0)]); } })); _bestIdx={n:S.sessions.length,m}; }
+  const a=_bestIdx.m[name]; if(!a) return 0; let b=0; for(const [d,v] of a){ if(d<t) b=v; else break; } return b;
+}
 function setXP(name,kg,reps,t){ if(isCardio(name)){ const c=CARDIO[name], m=Math.min(90,num(reps)); if(m<=0) return 0; const v=num(kg)||c.ref; return c.coef*(4+m*.8)*Math.max(.6,Math.min(1.6,v/c.ref)); }
-  const r=Math.min(30,repsEq(name,reps)); if(r<=0) return 0; const bf=BW_FRAC[name]?Math.max(.85,Math.min(1.3,bwFactor(name,kg,t,1))):1; return bf*coefOf(name)*(4+r*.6)*(ASSIST.has(name)?1:1+Math.min(num(kg),200)/120); }
+  const r=Math.min(30,repsEq(name,reps)); if(r<=0) return 0;
+  if(xp2(name,kg,reps,t)){ const k=Math.min(num(kg),200), e=e1rm(k,r), b=Math.max(e,bestBefore(name,t??Date.now())), i=b>0?e/b:1, rE=r<=12?r:12+(r-12)*.5;
+    return coefOf(name)*(8+rE*.4)*(1+k/120)*(.5+.5*i*i); }
+  const bf=BW_FRAC[name]?Math.max(.85,Math.min(1.3,bwFactor(name,kg,t,1))):1; return bf*coefOf(name)*(4+r*.6)*(ASSIST.has(name)?1:1+Math.min(num(kg),200)/120); }
 function sessionRawXP(s,durMin){
   let n=0, xp=0;
   for(const e of s.exercises) for(const x of e.sets){ if(!x.done) continue; if(++n>XP_SET_CAP) break; xp+=setXP(e.name,x.kg,x.reps,s.date); }
@@ -1237,6 +1249,7 @@ function sessionRawXP(s,durMin){
 function xpNeed(L){ return Math.round(45 + 16*L + Math.pow(L,1.5)); }
 const LVL_TITLES=["Débutant","Novice","Apprenti","Initié","Confirmé","Athlète","Guerrier","Gladiateur","Titan","Spartiate","Légende vivante","Roi déchu"];
 function computeXP(){
+  _bestIdx=null;
   const per={}, dayUsed={}; let total=0;
   [...S.sessions].sort((a,b)=>a.date-b.date).forEach(s=>{
     const k=todayKey(new Date(s.date)), raw=sessionRawXP(s), used=dayUsed[k]||0, g=Math.max(0,Math.min(raw,XP_DAY_CAP-used));
